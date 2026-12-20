@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "VITAL",
+    "slug": "vital-health",
+    "version": "1.0.0",
+    "scheme": "vital",
+    "orientation": "portrait",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.vital.health",
+      "infoPlist": {
+        "NSCameraUsageDescription": "VITAL uses the live in-app camera to log meals and capture verified activity check-ins.",
+        "NSHealthShareUsageDescription": "VITAL reads steps, workouts, and sleep summaries with your permission."
+      }
+    },
+    "android": {
+      "package": "com.vital.health",
+      "permissions": [
+        "CAMERA",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_EXERCISE"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow VITAL to capture live photos for meal logging and activity verification."
+        }
+      ],
+      "expo-asset",
+      "expo-font",
+      "expo-secure-store"
+    ]
+  }
+}

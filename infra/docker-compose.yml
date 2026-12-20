@@ -1,0 +1,86 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: vital-postgres
+    environment:
+      POSTGRES_USER: vital
+      POSTGRES_PASSWORD: vital_dev_password
+      POSTGRES_DB: vital
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vital -d vital"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: vital-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  localstack:
+    image: localstack/localstack:3.4
+    container_name: vital-localstack
+    environment:
+      SERVICES: s3,sqs
+      DEFAULT_REGION: ap-south-1
+    ports:
+      - "4566:4566"
+    volumes:
+      - localstack_data:/var/lib/localstack
+
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: vital-api
+    command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    environment:
+      VITAL_DATABASE_URL: postgresql+psycopg://vital:vital_dev_password@postgres:5432/vital
+      VITAL_REDIS_URL: redis://redis:6379/0
+      VITAL_S3_ENDPOINT_URL: http://localstack:4566
+      VITAL_SECRET_KEY: dev-change-me-in-production
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: vital-worker
+    command: ["python", "-m", "app.workers.runner"]
+    environment:
+      VITAL_DATABASE_URL: postgresql+psycopg://vital:vital_dev_password@postgres:5432/vital
+      VITAL_REDIS_URL: redis://redis:6379/0
+      VITAL_S3_ENDPOINT_URL: http://localstack:4566
+      VITAL_SECRET_KEY: dev-change-me-in-production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  localstack_data:
+

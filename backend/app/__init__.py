@@ -1,0 +1,2 @@
+"""VITAL backend application package."""
+

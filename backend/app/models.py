@@ -1,0 +1,97 @@
+"""Central model registry ensuring all SQLAlchemy tables are imported for Alembic and metadata creation."""
+
+from app.core.database import Base
+from app.core.outbox import AuditLog, IdempotencyKey, OutboxEvent
+from app.modules.coach.models import (
+    CoachMemory,
+    CoachMessage,
+    CoachSession,
+    Recommendation,
+    RecommendationOutcome,
+)
+from app.modules.fitness.models import (
+    ActivitySession,
+    DailyScheduleItem,
+    Exercise,
+    PersonalRecord,
+    WorkoutPlan,
+    WorkoutSession,
+    WorkoutSet,
+)
+from app.modules.gamification.models import (
+    Achievement,
+    Challenge,
+    ChallengeMember,
+    ChallengeResult,
+    LeaderboardSnapshot,
+    Reward,
+    Streak,
+    UserAchievement,
+    UserXpBalance,
+    XpLedger,
+)
+from app.modules.health.models import (
+    HealthMeasurement,
+    HealthMetric,
+    HealthTarget,
+    ProgressRecord,
+    UserGoal,
+    UserGoalHistory,
+)
+from app.modules.identity.models import (
+    RefreshToken,
+    User,
+    UserConsent,
+    UserDevice,
+    UserPreference,
+    UserProfile,
+    UserSettings,
+)
+from app.modules.nutrition.models import (
+    CookingYieldFactor,
+    Food,
+    FoodAlias,
+    FoodNutrient,
+    FoodSource,
+    Meal,
+    MealItem,
+    Recipe,
+    RecipeIngredient,
+    UserFoodCorrection,
+)
+from app.modules.platform.models import (
+    AccountDeletionJob,
+    DataExportJob,
+    Notification,
+    NotificationPreference,
+    PaymentTransaction,
+    ScheduledTask,
+    Subscription,
+    WebhookEvent,
+)
+from app.modules.social.models import (
+    Comment,
+    Community,
+    CommunityMember,
+    Follow,
+    Friendship,
+    InboxConversation,
+    InboxMessage,
+    InboxParticipant,
+    Post,
+    PostMedia,
+    Reaction,
+    Report,
+    SavedPost,
+    Story,
+    UserBlock,
+)
+from app.modules.verification.models import (
+    ActivityEvidence,
+    CaptureSession,
+    FraudSignal,
+    VerificationResult,
+)
+
+__all__ = ["Base"]
+

@@ -1,0 +1,209 @@
+"""API routes for Authentication, Profiles, Preferences, Onboarding, and DPDP Consents."""
+
+from fastapi import APIRouter, Depends, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.core.permissions import get_current_user
+from app.modules.identity import service
+from app.modules.identity.models import User, UserConsent, UserPreference, UserProfile
+from app.modules.identity.schemas import (
+    ChangePasswordRequest,
+    ConsentUpdateRequest,
+    LoginRequest,
+    OnboardingStageRequest,
+    RefreshRequest,
+    RegisterRequest,
+    TokenPairResponse,
+    UserMeResponse,
+    UserPreferenceUpdate,
+    UserProfileUpdate,
+    UserSettingsUpdate,
+)
+
+auth_router = APIRouter(prefix="/auth", tags=["auth"])
+users_router = APIRouter(prefix="/users", tags=["users"])
+
+
+@auth_router.post("/register", response_model=TokenPairResponse, status_code=status.HTTP_201_CREATED)
+def register(payload: RegisterRequest, db: Session = Depends(get_db)):
+    return service.register_user(db, payload)
+
+
+@auth_router.post("/login", response_model=TokenPairResponse)
+def login(payload: LoginRequest, db: Session = Depends(get_db)):
+    return service.login_user(db, payload)
+
+
+@auth_router.post("/refresh", response_model=TokenPairResponse)
+def refresh(payload: RefreshRequest, db: Session = Depends(get_db)):
+    return service.refresh_tokens(db, payload.refresh_token)
+
+
+@auth_router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(payload: RefreshRequest, db: Session = Depends(get_db)):
+    service.logout_user(db, payload.refresh_token)
+    return None
+
+
+@users_router.get("/me", response_model=UserMeResponse)
+def get_me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    profile = db.scalar(select(UserProfile).where(UserProfile.user_id == user.id))
+    return UserMeResponse(
+        id=user.id,
+        email=user.email,
+        phone=user.phone,
+        role=user.role,
+        is_adult_verified=user.is_adult_verified,
+        onboarding_stage=user.onboarding_stage,
+        onboarding_completed=user.onboarding_completed,
+        display_name=profile.display_name if profile else "",
+        username=profile.username if profile else None,
+        bio=profile.bio if profile else None,
+        fitness_interests=profile.fitness_interests if profile else [],
+        highlighted_achievements=profile.highlighted_achievements if profile else [],
+        profile_theme=profile.profile_theme if profile else "vital_lime",
+        date_of_birth=profile.date_of_birth if profile else None,
+        biological_sex=profile.biological_sex if profile else None,
+        height_cm=profile.height_cm if profile else None,
+        country=profile.country if profile else "IN",
+        location_city=profile.location_city if profile else None,
+        preferred_language=profile.preferred_language if profile else "en",
+        timezone=profile.timezone if profile else "Asia/Kolkata",
+        created_at=user.created_at,
+    )
+
+
+@users_router.put("/me")
+def put_me(
+    payload: UserProfileUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    profile = service.update_profile(db, user, payload)
+    return {
+        "user_id": user.id,
+        "display_name": profile.display_name,
+        "username": profile.username,
+        "bio": profile.bio,
+        "fitness_interests": profile.fitness_interests,
+        "highlighted_achievements": profile.highlighted_achievements,
+        "profile_theme": profile.profile_theme,
+        "height_cm": profile.height_cm,
+        "biological_sex": profile.biological_sex,
+        "country": profile.country,
+        "location_city": profile.location_city,
+        "preferred_language": profile.preferred_language,
+        "timezone": profile.timezone,
+    }
+
+
+@users_router.get("/me/preferences")
+def get_preferences(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    prefs = db.scalar(select(UserPreference).where(UserPreference.user_id == user.id))
+    return {
+        "wake_time": prefs.wake_time,
+        "sleep_time": prefs.sleep_time,
+        "work_schedule": prefs.work_schedule,
+        "preferred_workout_time": prefs.preferred_workout_time,
+        "available_workout_minutes": prefs.available_workout_minutes,
+        "gym_available": prefs.gym_available,
+        "home_equipment": prefs.home_equipment,
+        "food_preferences": prefs.food_preferences,
+        "dietary_restrictions": prefs.dietary_restrictions,
+        "cooking_availability": prefs.cooking_availability,
+        "typical_meal_times": prefs.typical_meal_times,
+        "approximate_food_budget_inr": prefs.approximate_food_budget_inr,
+        "training_preferences": prefs.training_preferences,
+    }
+
+
+@users_router.put("/me/preferences")
+def put_preferences(
+    payload: UserPreferenceUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    prefs = service.update_preferences(db, user, payload)
+    return {"user_id": user.id, "updated": True, "gym_available": prefs.gym_available}
+
+
+@users_router.post("/me/onboarding/stage")
+def onboarding_stage(
+    payload: OnboardingStageRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return service.submit_onboarding_stage(db, user, payload)
+
+
+@users_router.get("/me/consents")
+def list_consents(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    rows = db.scalars(select(UserConsent).where(UserConsent.user_id == user.id)).all()
+    return [
+        {
+            "consent_type": r.consent_type,
+            "policy_version": r.policy_version,
+            "granted": r.granted,
+            "granted_at": r.granted_at,
+            "revoked_at": r.revoked_at,
+        }
+        for r in rows
+    ]
+
+
+@users_router.put("/me/consents")
+def update_consent(
+    payload: ConsentUpdateRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    row = service.upsert_consent(db, user, payload)
+    return {
+        "consent_type": row.consent_type,
+        "policy_version": row.policy_version,
+        "granted": row.granted,
+    }
+
+
+@users_router.get("/me/account-centre")
+def get_account_centre(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return service.get_account_centre(db, user)
+
+
+@users_router.put("/me/settings")
+def update_user_settings(
+    payload: UserSettingsUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    s = service.update_settings(db, user, payload.model_dump(exclude_unset=True))
+    return {
+        "default_post_visibility": s.default_post_visibility,
+        "allow_friend_requests": s.allow_friend_requests,
+        "show_on_leaderboards": s.show_on_leaderboards,
+        "units_system": s.units_system,
+        "is_private_account": s.is_private_account,
+        "allow_messages_from": s.allow_messages_from,
+        "theme_preference": s.theme_preference,
+        "two_factor_enabled": s.two_factor_enabled,
+        "reduced_motion": s.reduced_motion,
+    }
+
+
+@users_router.post("/me/change-password")
+def change_password_route(
+    payload: ChangePasswordRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    service.change_password(db, user, payload.current_password, payload.new_password)
+    return {"changed": True}
+
+
+@users_router.post("/me/logout-all")
+def logout_all_route(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    revoked = service.logout_all_sessions(db, user)
+    return {"revoked_sessions": revoked}
+
