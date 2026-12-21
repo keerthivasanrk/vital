@@ -34,6 +34,7 @@ class Food(Base):
     default_serving_g: Mapped[float] = mapped_column(Float, nullable=False, default=100.0)
     density_g_per_ml: Mapped[float] = mapped_column(Float, nullable=False, default=0.95)
     dietary_tags: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    nutrient_basis: Mapped[str] = mapped_column(String(16), nullable=False, default="cooked")
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     nutrients: Mapped["FoodNutrient | None"] = relationship(

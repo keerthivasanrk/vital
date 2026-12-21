@@ -1,18 +1,23 @@
 """FastAPI entrypoint for VITAL modular monolith."""
 
-from contextlib import asynccontextmanager
 import hashlib
 import hmac
 import time
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Query, Response, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, HTTPException, Query, Response, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
-from app.core.database import Base, engine
-from app.core.logging import configure_logging
-from app.core.storage import storage
 import app.models  # noqa: F401 - register all SQLAlchemy models
+from app.core.config import get_settings
+from app.core.database import Base, engine, get_db
+from app.core.errors import RequestIDMiddleware, register_exception_handlers
+from app.core.logging import configure_logging
+from app.core.observability import init_sentry
+from app.core.permissions import authenticate_access_token
+from app.core.storage import guess_media_type, storage
 from app.modules.coach.router import coach_router
 from app.modules.fitness.router import planner_router, workouts_router
 from app.modules.gamification.router import gamification_router
@@ -22,6 +27,7 @@ from app.modules.nutrition.router import nutrition_router
 from app.modules.platform.router import (
     admin_router,
     notifications_router,
+    platform_router,
     privacy_router,
     subscriptions_router,
     webhooks_router,
@@ -31,14 +37,29 @@ from app.modules.verification.router import verification_router
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    settings = get_settings()
     configure_logging()
-    Base.metadata.create_all(bind=engine)
+    if settings.run_create_all_on_startup:
+        Base.metadata.create_all(bind=engine)
     yield
+
+
+def _extract_ws_token(websocket: WebSocket, query_token: str | None) -> str | None:
+    if query_token and query_token.strip():
+        return query_token.strip()
+    auth_header = websocket.headers.get("authorization")
+    if auth_header:
+        parts = auth_header.strip().split(" ", 1)
+        if len(parts) == 2 and parts[0].lower() == "bearer" and parts[1].strip():
+            return parts[1].strip()
+    return None
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    init_sentry(settings)
+
     app = FastAPI(
         title=settings.app_name,
         version="1.0.0",
@@ -46,13 +67,25 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    register_exception_handlers(app)
+
+    allow_origin_regex: str | None = None
+    if settings.environment.strip().lower() != "production":
+        allow_origin_regex = (
+            r"^https?://(localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|"
+            r"172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}|"
+            r"192\.168\.\d{1,3}\.\d{1,3})(:\d+)?$"
+        )
+
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=settings.cors_origins,
+        allow_origin_regex=allow_origin_regex,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.add_middleware(RequestIDMiddleware)
 
     prefix = settings.api_v1_prefix
     for router in (
@@ -68,6 +101,7 @@ def create_app() -> FastAPI:
         gamification_router,
         coach_router,
         notifications_router,
+        platform_router,
         subscriptions_router,
         privacy_router,
         admin_router,
@@ -76,14 +110,16 @@ def create_app() -> FastAPI:
         app.include_router(router, prefix=prefix)
 
     @app.get("/healthz", tags=["system"])
-    def healthz():
+    def healthz() -> dict[str, str]:
         return {"status": "ok", "service": "vital-api"}
 
     @app.get("/media/{bucket}/{key:path}", tags=["media"])
-    def read_signed_media(bucket: str, key: str, expires: int = Query(...), sig: str = Query(...)):
+    def read_signed_media(
+        bucket: str, key: str, expires: int = Query(...), sig: str = Query(...)
+    ) -> Response:
         if expires < int(time.time()):
             raise HTTPException(status_code=403, detail="Signed URL expired")
-        payload = f"{bucket}:{key}:{expires}".encode("utf-8")
+        payload = f"{bucket}:{key}:{expires}".encode()
         expected = hmac.new(
             settings.secret_key.encode("utf-8"), payload, hashlib.sha256
         ).hexdigest()[:24]
@@ -92,15 +128,26 @@ def create_app() -> FastAPI:
         data = storage.read_bytes(bucket=bucket, key=key)
         if data is None:
             raise HTTPException(status_code=404, detail="Media object not found")
-        return Response(content=data, media_type="image/jpeg")
+        return Response(content=data, media_type=guess_media_type(key))
 
     @app.websocket("/ws/live")
-    async def live_updates(websocket: WebSocket):
+    async def live_updates(
+        websocket: WebSocket,
+        token: str | None = Query(default=None),
+        db: Session = Depends(get_db),
+    ) -> None:
+        raw_token = _extract_ws_token(websocket, token)
+        user = authenticate_access_token(db, raw_token) if raw_token else None
+        db.close()
+        if user is None:
+            await websocket.close(code=1008, reason="Authentication required")
+            return
+
         await websocket.accept()
         try:
             while True:
                 msg = await websocket.receive_text()
-                await websocket.send_json({"type": "ack", "echo": msg})
+                await websocket.send_json({"type": "ack", "user_id": user.id, "echo": msg})
         except WebSocketDisconnect:
             return
 
@@ -108,4 +155,3 @@ def create_app() -> FastAPI:
 
 
 app = create_app()
-

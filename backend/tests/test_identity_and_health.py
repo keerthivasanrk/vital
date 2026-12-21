@@ -18,6 +18,7 @@ def test_age_gate_blocks_under_18(client):
             "display_name": "Teen User",
             "date_of_birth": "2012-01-01",
             "country": "IN",
+            "dpdp_health_consent": True,
         },
     )
     assert res.status_code == 400
@@ -33,6 +34,7 @@ def test_auth_refresh_rotation_and_reuse_detection(client):
             "display_name": "Arjun",
             "date_of_birth": "1998-05-10",
             "country": "IN",
+            "dpdp_health_consent": True,
         },
     )
     assert reg.status_code == 201
@@ -115,6 +117,7 @@ def test_onboarding_goals_and_measurement_flow(client):
             "display_name": "Priya",
             "date_of_birth": "1997-08-15",
             "country": "IN",
+            "dpdp_health_consent": True,
         },
     )
     headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}

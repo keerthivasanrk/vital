@@ -2,79 +2,154 @@ import React, { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
-import { Dumbbell, MessageSquarePlus, Send, Trophy, Utensils } from "lucide-react-native";
-import { VitalBottomSheet } from "@/src/components/ui/VitalBottomSheet";
+import { MessageSquarePlus } from "lucide-react-native";
+import { InboxThreadView } from "@/src/components/inbox/InboxThreadView";
+import {
+  type InboxPersonItem,
+  NewConversationSheet,
+} from "@/src/components/inbox/NewConversationSheet";
+import { EmptyState } from "@/src/components/ui/EmptyState";
+import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
 import { VitalButton } from "@/src/components/ui/VitalButton";
-import { VitalInput } from "@/src/components/ui/VitalInput";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTheme } from "@/src/context/ThemeContext";
-import { InboxConversation, InboxMessage, vitalClient } from "@/src/lib/api";
-import { RADII, SPACING, TYPE } from "@/src/theme/tokens";
+import { type InboxConversation, type InboxMessage, vitalClient } from "@/src/lib/api";
+import { formatInboxMessageType } from "@/src/lib/copy";
+import { useTabContentPadding } from "@/src/lib/layout";
+import { SPACING, TYPE } from "@/src/theme/tokens";
 
 export default function InboxScreen() {
   const { userId } = useAuth();
   const { palette } = useTheme();
+  const tabContentPadding = useTabContentPadding();
 
   const [conversations, setConversations] = useState<InboxConversation[]>([]);
   const [activeConv, setActiveConv] = useState<InboxConversation | null>(null);
   const [messages, setMessages] = useState<InboxMessage[]>([]);
   const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [sheetError, setSheetError] = useState<string | null>(null);
   const [showNewChat, setShowNewChat] = useState(false);
-  const [people, setPeople] = useState<
-    Array<{ user_id: string; display_name: string; username: string | null }>
-  >([]);
+  const [people, setPeople] = useState<InboxPersonItem[]>([]);
 
   const loadConversations = useCallback(async () => {
-    const res = await vitalClient.getConversations();
-    setConversations(res.items);
+    setErrorMsg(null);
+    try {
+      const res = await vitalClient.getConversations();
+      setConversations(res.items);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not load Inbox conversations.");
+    }
   }, []);
 
   useFocusEffect(
     useCallback(() => {
-      loadConversations();
+      void loadConversations();
     }, [loadConversations])
   );
 
-  async function openThread(conv: InboxConversation) {
+  async function openNewChatSheet(): Promise<void> {
+    setSheetError(null);
+    setShowNewChat(true);
+    try {
+      const res = await vitalClient.discoverUsers("");
+      setPeople(res.items);
+    } catch (err) {
+      setPeople([]);
+      setSheetError(err instanceof Error ? err.message : "Could not load athletes.");
+    }
+  }
+
+  async function openThread(conv: InboxConversation): Promise<void> {
+    setErrorMsg(null);
     setActiveConv(conv);
-    const res = await vitalClient.getMessages(conv.id);
-    setMessages(res.items);
+    try {
+      const res = await vitalClient.getMessages(conv.id);
+      setMessages(res.items);
+    } catch (err) {
+      setMessages([]);
+      setErrorMsg(err instanceof Error ? err.message : "Could not load messages.");
+    }
   }
 
-  async function sendTextMessage() {
-    if (!activeConv || !draft.trim()) return;
-    await vitalClient.sendMessage(activeConv.id, { message_type: "text", content: draft.trim() });
-    setDraft("");
-    await openThread(activeConv);
-    await loadConversations();
+  async function sendTextMessage(): Promise<void> {
+    if (!activeConv || !draft.trim() || sending) return;
+    setSending(true);
+    setErrorMsg(null);
+    try {
+      await vitalClient.sendMessage(activeConv.id, {
+        message_type: "text",
+        content: draft.trim(),
+      });
+      setDraft("");
+      await Promise.all([openThread(activeConv), loadConversations()]);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not send message.");
+    } finally {
+      setSending(false);
+    }
   }
 
-  async function shareCard(kind: "shared_workout" | "shared_meal" | "shared_challenge", text: string) {
-    if (!activeConv) return;
-    await vitalClient.sendMessage(activeConv.id, {
-      message_type: kind,
-      content: text,
-      attachment: { kind },
-    });
-    await openThread(activeConv);
+  async function shareCard(
+    kind: "shared_workout" | "shared_meal" | "shared_challenge",
+    text: string
+  ): Promise<void> {
+    if (!activeConv || sending) return;
+    setSending(true);
+    setErrorMsg(null);
+    try {
+      await vitalClient.sendMessage(activeConv.id, {
+        message_type: kind,
+        content: text,
+        attachment: { kind },
+      });
+      await Promise.all([openThread(activeConv), loadConversations()]);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not share card.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function handleStartPersonChat(person: InboxPersonItem): Promise<void> {
+    setSheetError(null);
+    try {
+      const conv = await vitalClient.startConversation([person.user_id]);
+      setShowNewChat(false);
+      await openThread({
+        id: conv.id,
+        title: person.display_name,
+        is_group: false,
+        status: "accepted",
+        last_message: null,
+        last_message_type: null,
+        updated_at: new Date().toISOString(),
+      });
+    } catch (err) {
+      setSheetError(err instanceof Error ? err.message : "Could not start conversation.");
+    }
   }
 
   return (
     <SafeAreaView edges={["top"]} style={[styles.safe, { backgroundColor: palette.background }]}>
       <View style={styles.header}>
-        <Text style={[TYPE.h1, { color: palette.textPrimary }]}>
+        <Text style={[TYPE.h1, { color: palette.textPrimary, flex: 1 }]} numberOfLines={1}>
           {activeConv ? activeConv.title : "Inbox"}
         </Text>
         {activeConv ? (
-          <VitalButton label="All Chats" variant="secondary" compact onPress={() => setActiveConv(null)} />
+          <VitalButton
+            label="All Chats"
+            variant="secondary"
+            compact
+            onPress={() => setActiveConv(null)}
+          />
         ) : (
           <Pressable
-            onPress={async () => {
-              setShowNewChat(true);
-              const res = await vitalClient.discoverUsers("");
-              setPeople(res.items);
-            }}
+            onPress={() => void openNewChatSheet()}
+            accessibilityRole="button"
+            accessibilityLabel="Start new conversation"
             style={[styles.iconBtn, { backgroundColor: palette.accentLime }]}
           >
             <MessageSquarePlus size={19} color={palette.accentLimeInk} />
@@ -82,36 +157,47 @@ export default function InboxScreen() {
         )}
       </View>
 
+      {errorMsg ? (
+        <View style={styles.errorWrap}>
+          <ErrorBanner
+            message={errorMsg}
+            onRetry={activeConv ? () => openThread(activeConv) : loadConversations}
+          />
+        </View>
+      ) : null}
+
       {!activeConv ? (
-        <ScrollView contentContainerStyle={styles.scroll}>
+        <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: tabContentPadding }]}>
           {conversations.length === 0 ? (
-            <VitalSurface style={{ gap: 10 }}>
-              <Text style={[TYPE.h3, { color: palette.textPrimary }]}>No messages yet</Text>
-              <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>
-                Start a 1-to-1 or group conversation to share workouts, meals, and 7-day challenge invites.
-              </Text>
-              <VitalButton
-                label="Start Conversation"
-                onPress={async () => {
-                  setShowNewChat(true);
-                  const res = await vitalClient.discoverUsers("");
-                  setPeople(res.items);
-                }}
-              />
-            </VitalSurface>
+            <EmptyState
+              title="No messages yet"
+              description="Start a 1-to-1 or group conversation to share workouts, meals, and 7-day challenge invites."
+              actionLabel="Start Conversation"
+              onAction={() => void openNewChatSheet()}
+            />
           ) : (
             conversations.map((conv) => (
-              <Pressable key={conv.id} onPress={() => openThread(conv)}>
+              <Pressable
+                key={conv.id}
+                onPress={() => void openThread(conv)}
+                accessibilityRole="button"
+                accessibilityLabel={`Open conversation with ${conv.title}`}
+              >
                 <VitalSurface style={styles.convRow}>
                   <View style={[styles.avatar, { backgroundColor: palette.surfaceElevated }]}>
-                    <Text style={[TYPE.bodyStrong, { color: palette.accentLime }]}>
+                    <Text style={[TYPE.bodyStrong, { color: palette.accentLimeText }]}>
                       {conv.title.slice(0, 1).toUpperCase()}
                     </Text>
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>{conv.title}</Text>
+                    <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>
+                      {conv.title}
+                    </Text>
                     <Text style={[TYPE.caption, { color: palette.textSecondary }]} numberOfLines={1}>
-                      {conv.last_message ?? "Tap to start chatting"}
+                      {conv.last_message ??
+                        (conv.last_message_type
+                          ? formatInboxMessageType(conv.last_message_type)
+                          : "Tap to start chatting")}
                     </Text>
                   </View>
                 </VitalSurface>
@@ -120,108 +206,25 @@ export default function InboxScreen() {
           )}
         </ScrollView>
       ) : (
-        <View style={{ flex: 1 }}>
-          <ScrollView contentContainerStyle={styles.scroll}>
-            {messages.map((m) => {
-              const mine = m.sender_user_id === userId;
-              return (
-                <View
-                  key={m.id}
-                  style={[
-                    styles.bubble,
-                    {
-                      alignSelf: mine ? "flex-end" : "flex-start",
-                      backgroundColor: mine ? palette.accentLime : palette.surfaceElevated,
-                    },
-                  ]}
-                >
-                  {m.message_type !== "text" && (
-                    <Text
-                      style={[
-                        TYPE.caption,
-                        { color: mine ? palette.accentLimeInk : palette.accentCyan, marginBottom: 2 },
-                      ]}
-                    >
-                      {m.message_type.replace("_", " ").toUpperCase()}
-                    </Text>
-                  )}
-                  <Text style={[TYPE.body, { color: mine ? palette.accentLimeInk : palette.textPrimary }]}>
-                    {m.content}
-                  </Text>
-                </View>
-              );
-            })}
-          </ScrollView>
-
-          <View style={[styles.composerBar, { backgroundColor: palette.surface, borderTopColor: palette.borderSubtle }]}>
-            <View style={{ flexDirection: "row", gap: 8 }}>
-              <Pressable
-                onPress={() => shareCard("shared_workout", "Shared today's workout plan with you!")}
-                style={[styles.sharePill, { backgroundColor: palette.surfaceElevated }]}
-              >
-                <Dumbbell size={13} color={palette.accentLime} />
-                <Text style={[TYPE.caption, { color: palette.textPrimary }]}>Workout</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => shareCard("shared_meal", "Shared my high-protein meal card!")}
-                style={[styles.sharePill, { backgroundColor: palette.surfaceElevated }]}
-              >
-                <Utensils size={13} color={palette.accentCyan} />
-                <Text style={[TYPE.caption, { color: palette.textPrimary }]}>Meal</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => shareCard("shared_challenge", "Join my 7-Day Consistency Battle!")}
-                style={[styles.sharePill, { backgroundColor: palette.surfaceElevated }]}
-              >
-                <Trophy size={13} color={palette.accentAI} />
-                <Text style={[TYPE.caption, { color: palette.textPrimary }]}>Challenge</Text>
-              </Pressable>
-            </View>
-            <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-              <View style={{ flex: 1 }}>
-                <VitalInput placeholder="Message..." value={draft} onChangeText={setDraft} />
-              </View>
-              <Pressable onPress={sendTextMessage} style={[styles.iconBtn, { backgroundColor: palette.accentLime }]}>
-                <Send size={18} color={palette.accentLimeInk} />
-              </Pressable>
-            </View>
-          </View>
-        </View>
+        <InboxThreadView
+          userId={userId}
+          messages={messages}
+          draft={draft}
+          onChangeDraft={setDraft}
+          sending={sending}
+          onSendText={() => void sendTextMessage()}
+          onShareCard={(kind, text) => void shareCard(kind, text)}
+        />
       )}
 
-      <VitalBottomSheet visible={showNewChat} onClose={() => setShowNewChat(false)} title="New Conversation">
-        {people.length === 0 ? (
-          <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>
-            No other registered athletes found yet. Register a second account to message each other!
-          </Text>
-        ) : (
-          people.map((p) => (
-            <VitalSurface key={p.user_id} style={styles.convRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>{p.display_name}</Text>
-                <Text style={[TYPE.caption, { color: palette.textSecondary }]}>@{p.username ?? "athlete"}</Text>
-              </View>
-              <VitalButton
-                label="Message"
-                compact
-                onPress={async () => {
-                  const conv = await vitalClient.startConversation([p.user_id]);
-                  setShowNewChat(false);
-                  await openThread({
-                    id: conv.id,
-                    title: p.display_name,
-                    is_group: false,
-                    status: "accepted",
-                    last_message: null,
-                    last_message_type: null,
-                    updated_at: new Date().toISOString(),
-                  });
-                }}
-              />
-            </VitalSurface>
-          ))
-        )}
-      </VitalBottomSheet>
+      <NewConversationSheet
+        visible={showNewChat}
+        onClose={() => setShowNewChat(false)}
+        errorMsg={sheetError}
+        onRetry={() => void openNewChatSheet()}
+        people={people}
+        onSelectPerson={(person) => void handleStartPersonChat(person)}
+      />
     </SafeAreaView>
   );
 }
@@ -232,21 +235,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 12,
     paddingHorizontal: SPACING.xl,
     paddingVertical: SPACING.md,
   },
   iconBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  errorWrap: { paddingHorizontal: SPACING.xl, paddingBottom: SPACING.sm },
   scroll: { padding: SPACING.xl, gap: SPACING.md },
   convRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatar: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
-  bubble: { maxWidth: "82%", paddingHorizontal: 14, paddingVertical: 10, borderRadius: RADII.lg },
-  composerBar: { padding: SPACING.md, borderTopWidth: StyleSheet.hairlineWidth, gap: 8 },
-  sharePill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: RADII.pill,
-  },
 });

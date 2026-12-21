@@ -4,16 +4,17 @@ Revision ID: 358f865c0131
 Revises: 1b552d06bf9d
 Create Date: 2026-12-07 19:09:13.441440
 """
-from typing import Sequence, Union
-from alembic import op
+from collections.abc import Sequence
+
 import sqlalchemy as sa
+from alembic import op
 from sqlalchemy import Text
 from sqlalchemy.dialects import postgresql
 
 revision: str = '358f865c0131'
-down_revision: Union[str, Sequence[str], None] = '1b552d06bf9d'
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | Sequence[str] | None = '1b552d06bf9d'
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
@@ -90,11 +91,11 @@ def upgrade() -> None:
     op.add_column('user_profiles', sa.Column('highlighted_achievements', sa.JSON().with_variant(postgresql.JSONB(astext_type=Text()), 'postgresql'), nullable=False, server_default=sa.text("'[]'")))
     op.add_column('user_profiles', sa.Column('profile_theme', sa.String(length=32), nullable=False, server_default=sa.text("'vital_lime'")))
     op.create_index(op.f('ix_user_profiles_username'), 'user_profiles', ['username'], unique=True)
-    op.add_column('user_settings', sa.Column('is_private_account', sa.Boolean(), nullable=False, server_default=sa.text('0')))
-    op.add_column('user_settings', sa.Column('allow_messages_from', sa.String(length=24), nullable=False, server_default=sa.text("'everyone'")))
+    op.add_column('user_settings', sa.Column('is_private_account', sa.Boolean(), nullable=False, server_default=sa.false()))
+    op.add_column('user_settings', sa.Column('allow_messages_from', sa.String(length=24), nullable=False, server_default=sa.text("'chasers'")))
     op.add_column('user_settings', sa.Column('theme_preference', sa.String(length=16), nullable=False, server_default=sa.text("'system'")))
-    op.add_column('user_settings', sa.Column('two_factor_enabled', sa.Boolean(), nullable=False, server_default=sa.text('0')))
-    op.add_column('user_settings', sa.Column('reduced_motion', sa.Boolean(), nullable=False, server_default=sa.text('0')))
+    op.add_column('user_settings', sa.Column('two_factor_enabled', sa.Boolean(), nullable=False, server_default=sa.false()))
+    op.add_column('user_settings', sa.Column('reduced_motion', sa.Boolean(), nullable=False, server_default=sa.false()))
     # ### end Alembic commands ###
 
 

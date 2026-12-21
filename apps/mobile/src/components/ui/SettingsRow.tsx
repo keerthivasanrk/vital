@@ -3,17 +3,40 @@ import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { ChevronRight } from "lucide-react-native";
 import { useTheme } from "@/src/context/ThemeContext";
 import { triggerHaptic } from "@/src/lib/haptics";
-import { SPACING, TYPE } from "@/src/theme/tokens";
+import { SPACING, TYPE, VitalPalette } from "@/src/theme/tokens";
+
+export interface SwitchColors {
+  readonly trackColor: { readonly false: string; readonly true: string };
+  readonly thumbColor: string;
+  readonly ios_backgroundColor: string;
+}
+
+export function getSwitchColors(
+  palette: VitalPalette,
+  activeTrackColor?: string
+): SwitchColors {
+  const isDark = palette.mode === "dark";
+  const offTrack = isDark ? "#607185" : "#64748B";
+  const thumb = isDark ? "#F5F7FA" : "#FFFFFF";
+  return {
+    trackColor: {
+      false: offTrack,
+      true: activeTrackColor ?? palette.accentLime,
+    },
+    thumbColor: thumb,
+    ios_backgroundColor: offTrack,
+  };
+}
 
 interface SettingsRowProps {
-  title: string;
-  subtitle?: string;
-  icon?: React.ReactNode;
-  valueText?: string;
-  onPress?: () => void;
-  switchValue?: boolean;
-  onSwitchChange?: (val: boolean) => void;
-  danger?: boolean;
+  readonly title: string;
+  readonly subtitle?: string;
+  readonly icon?: React.ReactNode;
+  readonly valueText?: string;
+  readonly onPress?: () => void;
+  readonly switchValue?: boolean;
+  readonly onSwitchChange?: (val: boolean) => void;
+  readonly danger?: boolean;
 }
 
 export function SettingsRow({
@@ -27,6 +50,7 @@ export function SettingsRow({
   danger = false,
 }: SettingsRowProps) {
   const { palette } = useTheme();
+  const switchColors = getSwitchColors(palette);
 
   const content = (
     <View style={[styles.row, { borderBottomColor: palette.divider }]}>
@@ -49,12 +73,14 @@ export function SettingsRow({
       {typeof switchValue === "boolean" && onSwitchChange ? (
         <Switch
           value={switchValue}
+          accessibilityLabel={title}
           onValueChange={(v) => {
             triggerHaptic("light");
             onSwitchChange(v);
           }}
-          trackColor={{ false: palette.surfaceElevated, true: palette.accentLime }}
-          thumbColor={palette.textPrimary}
+          trackColor={switchColors.trackColor}
+          thumbColor={switchColors.thumbColor}
+          ios_backgroundColor={switchColors.ios_backgroundColor}
         />
       ) : (
         <View style={styles.rightWrap}>

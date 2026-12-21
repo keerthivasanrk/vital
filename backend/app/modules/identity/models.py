@@ -143,7 +143,7 @@ class UserConsent(Base):
     )
     consent_type: Mapped[str] = mapped_column(String(64), nullable=False)
     policy_version: Mapped[str] = mapped_column(String(32), nullable=False, default="2025.1")
-    granted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    granted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 

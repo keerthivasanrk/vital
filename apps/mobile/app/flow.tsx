@@ -1,59 +1,133 @@
 import React, { useCallback, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Switch, Text, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Camera, Droplets, ShieldAlert } from "lucide-react-native";
+import { EmptyState } from "@/src/components/ui/EmptyState";
+import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
 import { ProgressRing } from "@/src/components/ui/ProgressRing";
+import { getSwitchColors } from "@/src/components/ui/SettingsRow";
 import { VitalButton } from "@/src/components/ui/VitalButton";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useTheme } from "@/src/context/ThemeContext";
-import { HydrationToday, vitalClient } from "@/src/lib/api";
+import { type HydrationToday, vitalClient } from "@/src/lib/api";
+import { formatHydrationChip, formatHydrationMl, formatHydrationTotal } from "@/src/lib/format";
+import { triggerHaptic } from "@/src/lib/haptics";
+import { formatLocalTime } from "@/src/lib/timezone";
 import { RADII, SPACING, TYPE } from "@/src/theme/tokens";
+
+const QUICK_ADD_ML = [150, 250, 500] as const;
 
 export default function FlowScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { palette } = useTheme();
+  const { fontScale } = useWindowDimensions();
+  const stackHero = fontScale >= 1.5;
+
   const [hydration, setHydration] = useState<HydrationToday | null>(null);
   const [hotClimate, setHotClimate] = useState(false);
+  const [loggingMl, setLoggingMl] = useState<number | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadFlow = useCallback(async () => {
-    const res = await vitalClient.getHydrationToday(hotClimate);
-    setHydration(res);
+    setErrorMsg(null);
+    try {
+      const res = await vitalClient.getHydrationToday(hotClimate);
+      setHydration(res);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not load hydration data.");
+    }
   }, [hotClimate]);
 
   useFocusEffect(
     useCallback(() => {
-      loadFlow();
+      void loadFlow();
     }, [loadFlow])
   );
 
+  async function quickLogWater(ml: number): Promise<void> {
+    if (loggingMl !== null) return;
+    setLoggingMl(ml);
+    setErrorMsg(null);
+    try {
+      triggerHaptic("light");
+      await vitalClient.logHydration(ml);
+      await loadFlow();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not save hydration entry.");
+    } finally {
+      setLoggingMl(null);
+    }
+  }
+
   const progress =
     hydration && hydration.target_ml > 0 ? hydration.logged_ml / hydration.target_ml : 0;
+  const switchColors = getSwitchColors(palette, palette.accentCyan);
 
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: palette.background }}
-      contentContainerStyle={styles.scroll}
+      contentContainerStyle={[styles.scroll, { paddingBottom: Math.max(insets.bottom + 24, 40) }]}
     >
-      <VitalSurface elevated style={styles.hero}>
-        <ProgressRing
-          size={112}
-          progress={progress}
-          color={palette.accentCyan}
-          label={`${((hydration?.logged_ml ?? 0) / 1000).toFixed(2)} L`}
-          sublabel={`/ ${((hydration?.target_ml ?? 2500) / 1000).toFixed(2)} L`}
-        />
-        <View style={{ flex: 1, gap: 6 }}>
-          <Text style={[TYPE.caption, { color: palette.accentCyan }]}>FLOW · HYDRATION</Text>
-          <Text style={[TYPE.h3, { color: palette.textPrimary }]}>
-            {hydration?.remaining_ml ?? 2500} ml remaining
+      {errorMsg ? <ErrorBanner message={errorMsg} onRetry={loadFlow} /> : null}
+
+      <VitalSurface
+        elevated
+        style={{
+          ...styles.hero,
+          flexDirection: stackHero ? "column" : "row",
+          alignItems: stackHero ? "stretch" : "center",
+        }}
+      >
+        <View style={stackHero ? { alignSelf: "center" } : undefined}>
+          <ProgressRing
+            size={112}
+            progress={progress}
+            color={palette.accentCyan}
+            label={formatHydrationTotal(hydration?.logged_ml ?? 0)}
+            sublabel={`/ ${formatHydrationTotal(hydration?.target_ml ?? 2500)}`}
+          />
+        </View>
+        <View style={{ flex: 1, gap: 8 }}>
+          <Text style={[TYPE.caption, { color: palette.accentCyan, fontWeight: "700" }]}>
+            FLOW · HYDRATION
+          </Text>
+          <Text style={[TYPE.h3, styles.tabular, { color: palette.textPrimary }]}>
+            {formatHydrationMl(hydration?.remaining_ml ?? 2500)} remaining
           </Text>
           <Text style={[TYPE.caption, { color: palette.textSecondary }]}>
             {hydration?.basis ?? "Personalized daily hydration guidance."}
           </Text>
+
+          <View style={styles.chipRow}>
+            {QUICK_ADD_ML.map((ml) => (
+              <Pressable
+                key={ml}
+                onPress={() => void quickLogWater(ml)}
+                disabled={loggingMl !== null}
+                accessibilityRole="button"
+                accessibilityLabel={`Log ${formatHydrationChip(ml)}`}
+                style={[
+                  styles.quickChip,
+                  {
+                    backgroundColor: palette.accentCyan,
+                    opacity: loggingMl === ml ? 0.6 : 1,
+                  },
+                ]}
+              >
+                <Text style={[TYPE.caption, styles.tabular, { color: "#0A1017", fontWeight: "700" }]}>
+                  {formatHydrationChip(ml)}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+
           <VitalButton
-            label="Log Water (Live Camera)"
+            label="Proof Sip (Live Camera)"
+            variant="secondary"
             compact
-            icon={<Camera size={16} color={palette.accentLimeInk} />}
+            icon={<Camera size={16} color={palette.accentCyan} />}
             onPress={() =>
               router.push({ pathname: "/camera-verify", params: { activityType: "drinking_water" } })
             }
@@ -70,30 +144,34 @@ export default function FlowScreen() {
         </View>
         <Switch
           value={hotClimate}
+          accessibilityLabel="Warm or humid climate hydration adjustment"
           onValueChange={setHotClimate}
-          trackColor={{ false: palette.surfaceElevated, true: palette.accentCyan }}
+          trackColor={switchColors.trackColor}
+          thumbColor={switchColors.thumbColor}
+          ios_backgroundColor={switchColors.ios_backgroundColor}
         />
       </VitalSurface>
 
       <VitalSurface style={{ gap: SPACING.md }}>
         <Text style={[TYPE.h3, { color: palette.textPrimary }]}>Hydration Timeline</Text>
         {(hydration?.timeline ?? []).length === 0 ? (
-          <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>
-            No hydration entries logged today. Tap Log Water to capture your bottle or glass.
-          </Text>
+          <EmptyState
+            title="No hydration entries logged today"
+            description="Tap +150 ml, +250 ml, or +500 ml above to log your drink in one tap."
+            actionLabel="Quick Add +250 ml"
+            onAction={() => void quickLogWater(250)}
+            accent="cyan"
+          />
         ) : (
           (hydration?.timeline ?? []).map((entry) => (
             <View key={entry.id} style={[styles.timelineRow, { borderColor: palette.divider }]}>
               <Droplets size={16} color={palette.accentCyan} />
               <View style={{ flex: 1 }}>
-                <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>
-                  {entry.amount_ml} ml
+                <Text style={[TYPE.bodyStrong, styles.tabular, { color: palette.textPrimary }]}>
+                  {formatHydrationMl(entry.amount_ml)}
                 </Text>
                 <Text style={[TYPE.caption, { color: palette.textSecondary }]}>
-                  {new Date(entry.recorded_at).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
+                  {formatLocalTime(entry.recorded_at)}
                 </Text>
               </View>
               <View
@@ -138,9 +216,18 @@ export default function FlowScreen() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { padding: SPACING.xl, gap: SPACING.lg, paddingBottom: 40 },
-  hero: { flexDirection: "row", alignItems: "center", gap: 16 },
+  scroll: { padding: SPACING.xl, gap: SPACING.lg },
+  hero: { gap: 16 },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm },
+  quickChip: {
+    minWidth: 72,
+    minHeight: 44,
+    paddingHorizontal: SPACING.md,
+    borderRadius: RADII.pill,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   timelineRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -149,4 +236,5 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADII.pill },
+  tabular: { fontVariant: ["tabular-nums"] },
 });

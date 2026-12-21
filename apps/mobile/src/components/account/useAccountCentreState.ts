@@ -1,0 +1,192 @@
+import { useCallback, useState } from "react";
+import type { ScientificRefItem } from "@/src/components/account/AccountCentreSheets";
+import { useAuth } from "@/src/context/AuthContext";
+import { vitalClient } from "@/src/lib/api";
+import { formatNumber } from "@/src/lib/format";
+
+export interface ExportSummaryState {
+  readonly jobId: string;
+  readonly displayName: string | null;
+  readonly country: string | null;
+  readonly measurementsCount: number;
+  readonly mealsCount: number;
+  readonly workoutsCount: number;
+  readonly xpTransactionsCount: number;
+}
+
+export function useAccountCentreState() {
+  const { signOut } = useAuth();
+  const [privateAcct, setPrivateAcct] = useState(false);
+  const [leaderboards, setLeaderboards] = useState(false);
+  const [healthConsent, setHealthConsent] = useState(false);
+  const [twoFA, setTwoFA] = useState(false);
+  const [activeSessions, setActiveSessions] = useState(1);
+  const [subPlan, setSubPlan] = useState("free");
+  const [refs, setRefs] = useState<ScientificRefItem[]>([]);
+  const [showRefs, setShowRefs] = useState(false);
+  const [showPwdSheet, setShowPwdSheet] = useState(false);
+  const [updatingPwd, setUpdatingPwd] = useState(false);
+  const [pwdError, setPwdError] = useState<string | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [curPwd, setCurPwd] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [exportSummary, setExportSummary] = useState<ExportSummaryState | null>(null);
+
+  const loadAccount = useCallback(async () => {
+    setErrorMsg(null);
+    try {
+      const [ac, sub, refRes, consents] = await Promise.all([
+        vitalClient.getAccountCentre(),
+        vitalClient.getSubscription(),
+        vitalClient.getScientificReferences(),
+        vitalClient.getConsents(),
+      ]);
+      setPrivateAcct(ac.settings.is_private_account);
+      setLeaderboards(ac.settings.show_on_leaderboards);
+      setTwoFA(ac.settings.two_factor_enabled);
+      setActiveSessions(ac.security.active_sessions_count);
+      setSubPlan(sub.plan_code);
+      setRefs(refRes.references);
+      const healthRow = consents.find((c) => c.consent_type === "health_data_processing");
+      setHealthConsent(Boolean(healthRow?.granted));
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not load account details.");
+    }
+  }, []);
+
+  async function updateSetting(patch: Record<string, unknown>): Promise<void> {
+    setErrorMsg(null);
+    try {
+      await vitalClient.updateSettings(patch);
+      setStatusMsg("Settings saved.");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not update setting.");
+    }
+  }
+
+  async function toggleHealthConsent(granted: boolean): Promise<void> {
+    setErrorMsg(null);
+    const prev = healthConsent;
+    setHealthConsent(granted);
+    try {
+      const res = await vitalClient.updateConsents("health_data_processing", granted);
+      setHealthConsent(res.granted);
+      setStatusMsg(
+        res.granted
+          ? "DPDP health-data processing consent granted."
+          : "DPDP health-data processing consent revoked."
+      );
+    } catch (err) {
+      setHealthConsent(prev);
+      setErrorMsg(err instanceof Error ? err.message : "Could not update DPDP consent.");
+    }
+  }
+
+  async function handleExportData(): Promise<void> {
+    setErrorMsg(null);
+    try {
+      const res = await vitalClient.exportMyData();
+      setStatusMsg(`Data export ready (Job ${res.export_job_id.slice(0, 8)}).`);
+      if (res.data) {
+        setExportSummary({
+          jobId: res.export_job_id,
+          displayName: res.data.profile?.display_name ?? null,
+          country: res.data.profile?.country ?? null,
+          measurementsCount: res.data.measurements_count ?? 0,
+          mealsCount: res.data.meals_count ?? 0,
+          workoutsCount: res.data.workouts_count ?? 0,
+          xpTransactionsCount: res.data.xp_transactions_count ?? 0,
+        });
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not export data.");
+    }
+  }
+
+  async function handleUpdatePassword(): Promise<void> {
+    if (updatingPwd) return;
+    setPwdError(null);
+    setUpdatingPwd(true);
+    try {
+      await vitalClient.changePassword(curPwd, newPwd);
+      setShowPwdSheet(false);
+      setCurPwd("");
+      setNewPwd("");
+      setStatusMsg("Password updated.");
+    } catch (err) {
+      setPwdError(err instanceof Error ? err.message : "Could not update password.");
+    } finally {
+      setUpdatingPwd(false);
+    }
+  }
+
+  async function confirmDeleteAccount(): Promise<void> {
+    setDeleteError(null);
+    setDeleting(true);
+    try {
+      await vitalClient.deleteMyAccount();
+      setShowDeleteConfirm(false);
+      await signOut();
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : "Could not delete account.");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  async function handleLogoutAllSessions(): Promise<void> {
+    setErrorMsg(null);
+    try {
+      const res = await vitalClient.logoutAllSessions();
+      setStatusMsg(`Revoked ${formatNumber(res.revoked_sessions)} refresh session(s).`);
+      await loadAccount();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not revoke sessions.");
+    }
+  }
+
+  return {
+    signOut,
+    privateAcct,
+    setPrivateAcct,
+    leaderboards,
+    setLeaderboards,
+    healthConsent,
+    twoFA,
+    setTwoFA,
+    activeSessions,
+    subPlan,
+    refs,
+    showRefs,
+    setShowRefs,
+    showPwdSheet,
+    setShowPwdSheet,
+    updatingPwd,
+    pwdError,
+    setPwdError,
+    showDeleteConfirm,
+    setShowDeleteConfirm,
+    deleting,
+    deleteError,
+    setDeleteError,
+    curPwd,
+    setCurPwd,
+    newPwd,
+    setNewPwd,
+    statusMsg,
+    setStatusMsg,
+    errorMsg,
+    exportSummary,
+    loadAccount,
+    updateSetting,
+    toggleHealthConsent,
+    handleExportData,
+    handleUpdatePassword,
+    confirmDeleteAccount,
+    handleLogoutAllSessions,
+  };
+}

@@ -1,24 +1,36 @@
-"""API routes for Notifications, Subscriptions/Webhooks, DPDP Privacy, and Admin Dashboard."""
+"""API routes for Notifications, Subscriptions/Webhooks, and DPDP Privacy Workflows."""
 
-from typing import Literal
+from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, Header, Request, status
+from fastapi import APIRouter, Depends, Header, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import desc, func, select
+from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
-from app.core.database import get_db
-from app.core.permissions import get_current_user, require_admin, require_moderator
+from app.core.database import format_utc_iso, get_db
+from app.core.errors import VitalAppError
+from app.core.feature_flags import is_enabled
+from app.core.outbox import execute_idempotent
+from app.core.permissions import get_current_user
+from app.modules.identity.consents import list_user_consents, upsert_consent
 from app.modules.identity.models import User
+from app.modules.identity.schemas import ConsentUpdateRequest
 from app.modules.platform import service
+from app.modules.platform.admin_routes import admin_router, platform_router
 from app.modules.platform.models import Notification, NotificationPreference
-from app.modules.social.models import Post, Report
-from app.modules.verification.models import ActivityEvidence
+
+__all__ = [
+    "admin_router",
+    "notifications_router",
+    "platform_router",
+    "privacy_router",
+    "subscriptions_router",
+    "webhooks_router",
+]
 
 notifications_router = APIRouter(prefix="/notifications", tags=["notifications"])
 subscriptions_router = APIRouter(prefix="/subscriptions", tags=["subscriptions"])
 privacy_router = APIRouter(prefix="/privacy", tags=["privacy-dpdp"])
-admin_router = APIRouter(prefix="/admin", tags=["admin"])
 webhooks_router = APIRouter(prefix="/webhooks", tags=["webhooks"])
 
 
@@ -37,13 +49,10 @@ class SubscribeRequest(BaseModel):
     payment_id: str = Field(min_length=3, max_length=128)
 
 
-class EvidenceReviewRequest(BaseModel):
-    decision: Literal["evidence_accepted", "rejected"]
-    reason: str = Field(min_length=3, max_length=500)
-
-
 @notifications_router.get("")
-def list_notifications(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_notifications(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> list[dict[str, Any]]:
     rows = db.scalars(
         select(Notification)
         .where(Notification.user_id == user.id)
@@ -57,7 +66,7 @@ def list_notifications(user: User = Depends(get_current_user), db: Session = Dep
             "title": n.title,
             "body": n.body,
             "is_read": n.is_read,
-            "delivered_at": n.delivered_at,
+            "delivered_at": format_utc_iso(n.delivered_at),
         }
         for n in rows
     ]
@@ -68,7 +77,7 @@ def update_notification_prefs(
     payload: NotificationPrefUpdate,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-):
+) -> dict[str, bool]:
     pref = db.get(NotificationPreference, user.id)
     if not pref:
         pref = NotificationPreference(user_id=user.id)
@@ -80,12 +89,14 @@ def update_notification_prefs(
 
 
 @subscriptions_router.get("/plans")
-def list_plans():
+def list_plans() -> dict[str, Any]:
     return {"plans": service.PLANS_CATALOG}
 
 
 @subscriptions_router.get("/me")
-def my_subscription(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def my_subscription(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> dict[str, Any]:
     sub = service.get_or_create_subscription(db, user)
     return {
         "plan_code": sub.plan_code,
@@ -93,29 +104,49 @@ def my_subscription(user: User = Depends(get_current_user), db: Session = Depend
         "status": sub.status,
         "price_inr": sub.price_inr,
         "entitlements": sub.entitlements,
-        "current_period_end": sub.current_period_end,
+        "current_period_end": format_utc_iso(sub.current_period_end),
     }
 
 
 @subscriptions_router.post("/activate")
 def activate_plan(
     payload: SubscribeRequest,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-):
-    sub = service.activate_subscription(
+) -> dict[str, Any]:
+    if not is_enabled(db, "self_serve_plan_activation", default=False):
+        raise VitalAppError(
+            status_code=403,
+            error_code="self_serve_plan_activation_disabled",
+            title="Self-Serve Activation Disabled",
+            detail="Self-serve plan activation is disabled; subscriptions activate via verified billing webhooks.",
+        )
+
+    def _activate() -> dict[str, Any]:
+        sub = service.activate_subscription(
+            db,
+            user_id=user.id,
+            plan_code=payload.plan_code,
+            provider=payload.provider,
+            payment_id=payload.payment_id,
+        )
+        return {
+            "plan_code": sub.plan_code,
+            "provider": sub.provider,
+            "status": sub.status,
+            "entitlements": sub.entitlements,
+            "current_period_end": format_utc_iso(sub.current_period_end),
+        }
+
+    return execute_idempotent(
         db,
         user_id=user.id,
-        plan_code=payload.plan_code,
-        provider=payload.provider,
-        payment_id=payload.payment_id,
+        scope="subscriptions:activate",
+        idempotency_key=idempotency_key,
+        payload=payload,
+        fn=_activate,
     )
-    return {
-        "plan_code": sub.plan_code,
-        "status": sub.status,
-        "entitlements": sub.entitlements,
-        "current_period_end": sub.current_period_end,
-    }
 
 
 @webhooks_router.post("/razorpay")
@@ -123,7 +154,7 @@ async def razorpay_webhook(
     request: Request,
     x_razorpay_signature: str = Header(default=""),
     db: Session = Depends(get_db),
-):
+) -> dict[str, str]:
     raw_body = await request.body()
     payload = await request.json()
     return service.process_razorpay_webhook(
@@ -131,8 +162,56 @@ async def razorpay_webhook(
     )
 
 
+@webhooks_router.post("/revenuecat")
+async def revenuecat_webhook(
+    request: Request,
+    authorization: str = Header(default=""),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    payload = await request.json()
+    return service.process_revenuecat_webhook(
+        db, authorization=authorization, payload=payload
+    )
+
+
+@privacy_router.get("/consents")
+def privacy_list_consents(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> list[dict[str, Any]]:
+    return list_user_consents(db, user.id)
+
+
+@privacy_router.put("/consents")
+def privacy_update_consent(
+    payload: ConsentUpdateRequest,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    def _apply() -> dict[str, Any]:
+        row = upsert_consent(db, user, payload)
+        return {
+            "consent_type": row.consent_type,
+            "policy_version": row.policy_version,
+            "granted": row.granted,
+            "granted_at": format_utc_iso(row.granted_at),
+            "revoked_at": format_utc_iso(row.revoked_at),
+        }
+
+    return execute_idempotent(
+        db,
+        user_id=user.id,
+        scope="privacy:consents",
+        idempotency_key=idempotency_key,
+        payload=payload,
+        fn=_apply,
+    )
+
+
 @privacy_router.post("/export")
-def request_export(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def request_export(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> dict[str, Any]:
     return service.export_user_data(db, user)
 
 
@@ -141,100 +220,5 @@ def delete_account(
     reason: str | None = None,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-):
+) -> dict[str, str]:
     return service.delete_user_account_dpdp(db, user, reason=reason)
-
-
-@admin_router.get("/overview")
-def admin_overview(_: User = Depends(require_admin), db: Session = Depends(get_db)):
-    return service.get_admin_overview(db)
-
-
-@admin_router.get("/moderation/reports")
-def list_reports(_: User = Depends(require_moderator), db: Session = Depends(get_db)):
-    rows = db.scalars(select(Report).order_by(desc(Report.created_at)).limit(50)).all()
-    return [
-        {
-            "id": r.id,
-            "target_type": r.target_type,
-            "target_id": r.target_id,
-            "reason": r.reason,
-            "status": r.status,
-            "created_at": r.created_at,
-        }
-        for r in rows
-    ]
-
-
-@admin_router.post("/moderation/reports/{report_id}/hide-post")
-def hide_reported_post(
-    report_id: str,
-    _: User = Depends(require_moderator),
-    db: Session = Depends(get_db),
-):
-    rep = db.get(Report, report_id)
-    if rep and rep.target_type == "post":
-        post = db.get(Post, rep.target_id)
-        if post:
-            post.is_hidden = True
-        rep.status = "resolved_hidden"
-        db.commit()
-    return {"report_id": report_id, "status": "resolved_hidden"}
-
-
-@admin_router.get("/verification/reviews")
-def verification_review_queue(_: User = Depends(require_moderator), db: Session = Depends(get_db)):
-    rows = db.scalars(
-        select(ActivityEvidence)
-        .where(ActivityEvidence.status == "review_required")
-        .order_by(desc(ActivityEvidence.created_at))
-        .limit(50)
-    ).all()
-    return [
-        {
-            "evidence_id": e.id,
-            "user_id": e.user_id,
-            "activity_type": e.activity_type,
-            "ai_confidence": e.ai_confidence,
-            "status": e.status,
-            "created_at": e.created_at,
-        }
-        for e in rows
-    ]
-
-
-@admin_router.post("/verification/{evidence_id}/review")
-def admin_review_evidence(
-    evidence_id: str,
-    payload: EvidenceReviewRequest,
-    moderator: User = Depends(require_moderator),
-    db: Session = Depends(get_db),
-):
-    return service.review_evidence_admin(
-        db,
-        admin_user=moderator,
-        evidence_id=evidence_id,
-        decision=payload.decision,
-        reason=payload.reason,
-    )
-
-
-@admin_router.get("/ai-metrics")
-def ai_monitoring_metrics(_: User = Depends(require_admin), db: Session = Depends(get_db)):
-    avg_conf = db.scalar(select(func.avg(ActivityEvidence.ai_confidence))) or 0.0
-    total_ev = db.scalar(select(func.count(ActivityEvidence.id))) or 0
-    accepted = db.scalar(
-        select(func.count(ActivityEvidence.id)).where(ActivityEvidence.status == "evidence_accepted")
-    ) or 0
-    review_req = db.scalar(
-        select(func.count(ActivityEvidence.id)).where(ActivityEvidence.status == "review_required")
-    ) or 0
-    return {
-        "verification": {
-            "total_submissions": total_ev,
-            "accepted": accepted,
-            "review_required": review_req,
-            "avg_ai_confidence": round(float(avg_conf), 3),
-        }
-    }
-

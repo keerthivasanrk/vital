@@ -1,14 +1,15 @@
 """Pytest fixtures for isolated in-memory/temp-file SQLite VITAL backend tests."""
 
 from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+import app.models  # noqa: F401
 from app.core.database import Base, get_db
 from app.core.storage import storage
-import app.models  # noqa: F401
 from app.main import app
 
 

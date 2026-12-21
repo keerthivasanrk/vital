@@ -1,0 +1,13 @@
+.venv
+*.db
+*.db-*
+local_storage
+.pytest_cache
+__pycache__
+*.pyc
+*.pyo
+.ruff_cache
+.import_linter_cache
+.env
+.env.*
+.git

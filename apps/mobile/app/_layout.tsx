@@ -1,10 +1,14 @@
-import React from "react";
+import "@/src/lib/i18n";
+import React, { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import AuthAndSetupScreen from "@/app/auth";
 import { AuthProvider, useAuth } from "@/src/context/AuthContext";
 import { ThemeProvider, useTheme } from "@/src/context/ThemeContext";
+import { vitalQueryClient } from "@/src/lib/queryClient";
+import { initTelemetry } from "@/src/lib/telemetry";
 
 function RootNavigator() {
   const { token, needsSetup, hydrating } = useAuth();
@@ -20,7 +24,7 @@ function RootNavigator() {
           justifyContent: "center",
         }}
       >
-        <ActivityIndicator color={palette.accentLime} size="large" />
+        <ActivityIndicator color={palette.accentLimeText} size="large" />
       </View>
     );
   }
@@ -61,11 +65,17 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  useEffect(() => {
+    initTelemetry();
+  }, []);
+
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <RootNavigator />
-      </AuthProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={vitalQueryClient}>
+      <ThemeProvider>
+        <AuthProvider>
+          <RootNavigator />
+        </AuthProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }

@@ -1,0 +1,150 @@
+import React from "react";
+import { Text } from "react-native";
+import {
+  Bell,
+  BookOpen,
+  CreditCard,
+  Download,
+  HeartPulse,
+  Lock,
+  LogOut,
+  Shield,
+  Trash2,
+} from "lucide-react-native";
+import { SettingsRow } from "@/src/components/ui/SettingsRow";
+import { VitalSurface } from "@/src/components/ui/VitalSurface";
+import { useTheme } from "@/src/context/ThemeContext";
+import { formatSubscriptionPlan } from "@/src/lib/copy";
+import { formatNumber } from "@/src/lib/format";
+import { TYPE } from "@/src/theme/tokens";
+
+interface AccountSettingsSectionsProps {
+  readonly privateAcct: boolean;
+  readonly onTogglePrivateAcct: (val: boolean) => void;
+  readonly leaderboards: boolean;
+  readonly onToggleLeaderboards: (val: boolean) => void;
+  readonly twoFA: boolean;
+  readonly onToggleTwoFA: (val: boolean) => void;
+  readonly activeSessions: number;
+  readonly subPlan: string;
+  readonly healthConsent: boolean;
+  readonly onToggleHealthConsent: (val: boolean) => void;
+  readonly onOpenPassword: () => void;
+  readonly onLogoutAllSessions: () => void;
+  readonly onHealthInfo: () => void;
+  readonly onNotificationsInfo: () => void;
+  readonly onOpenRefs: () => void;
+  readonly onSubscriptionInfo: () => void;
+  readonly onExportData: () => void;
+  readonly onSignOut: () => void;
+  readonly onOpenDeleteConfirm: () => void;
+}
+
+export function AccountSettingsSections(props: AccountSettingsSectionsProps) {
+  const { palette } = useTheme();
+
+  return (
+    <>
+      <Text style={[TYPE.caption, { color: palette.textSecondary }]}>PRIVACY</Text>
+      <VitalSurface>
+        <SettingsRow
+          title="Private Account"
+          subtitle="Only approved chasers view your Pulse posts"
+          icon={<Lock size={18} color={palette.accentCyan} />}
+          switchValue={props.privateAcct}
+          onSwitchChange={props.onTogglePrivateAcct}
+        />
+        <SettingsRow
+          title="Show on Leaderboards"
+          subtitle="Opt in/out of category rankings"
+          icon={<Shield size={18} color={palette.accentLimeText} />}
+          switchValue={props.leaderboards}
+          onSwitchChange={props.onToggleLeaderboards}
+        />
+      </VitalSurface>
+
+      <Text style={[TYPE.caption, { color: palette.textSecondary }]}>SECURITY</Text>
+      <VitalSurface>
+        <SettingsRow
+          title="Two-Factor Authentication"
+          subtitle="Extra verification for sensitive actions"
+          switchValue={props.twoFA}
+          onSwitchChange={props.onToggleTwoFA}
+        />
+        <SettingsRow title="Change Password" onPress={props.onOpenPassword} />
+        <SettingsRow
+          title="Logout All Other Devices"
+          valueText={`${formatNumber(props.activeSessions)} active`}
+          onPress={props.onLogoutAllSessions}
+        />
+      </VitalSurface>
+
+      <Text style={[TYPE.caption, { color: palette.textSecondary }]}>
+        HEALTH DATA &amp; EVIDENCE
+      </Text>
+      <VitalSurface>
+        <SettingsRow
+          title="Health Connect / Apple Health"
+          subtitle="Granular activity & sleep sync permissions"
+          icon={<HeartPulse size={18} color={palette.accentLimeText} />}
+          valueText="On-Demand"
+          onPress={props.onHealthInfo}
+        />
+        <SettingsRow
+          title="Notifications & Quiet Hours"
+          icon={<Bell size={18} color={palette.accentCyan} />}
+          valueText="22:30 – 07:00"
+          onPress={props.onNotificationsInfo}
+        />
+        <SettingsRow
+          title="Scientific Reference Registry"
+          subtitle="WHO, ACSM, ICMR-NIN 2024, ISSN"
+          icon={<BookOpen size={18} color={palette.accentAI} />}
+          onPress={props.onOpenRefs}
+        />
+      </VitalSurface>
+
+      <Text style={[TYPE.caption, { color: palette.textSecondary }]}>MEMBERSHIP</Text>
+      <VitalSurface>
+        <SettingsRow
+          title="Current Plan"
+          subtitle="Plus (₹99/mo) · Pro (₹199/mo) · Annual plans available"
+          icon={<CreditCard size={18} color={palette.accentLimeText} />}
+          valueText={formatSubscriptionPlan(props.subPlan)}
+          onPress={props.onSubscriptionInfo}
+        />
+      </VitalSurface>
+
+      <Text style={[TYPE.caption, { color: palette.textSecondary }]}>
+        DATA &amp; PRIVACY (DPDP)
+      </Text>
+      <VitalSurface>
+        <SettingsRow
+          title="Health Data Processing (DPDP)"
+          subtitle="Consent for measurements, meals, workouts & private verification"
+          icon={<Shield size={18} color={palette.accentLimeText} />}
+          switchValue={props.healthConsent}
+          onSwitchChange={props.onToggleHealthConsent}
+        />
+        <SettingsRow
+          title="Export My Data"
+          subtitle="Portable JSON export of profile, meals, workouts, XP"
+          icon={<Download size={18} color={palette.accentCyan} />}
+          onPress={props.onExportData}
+        />
+        <SettingsRow
+          title="Sign Out"
+          icon={<LogOut size={18} color={palette.textPrimary} />}
+          onPress={props.onSignOut}
+        />
+        <SettingsRow
+          title="Delete Account & Evidence"
+          subtitle="Permanently deletes private photos and deactivates account"
+          icon={<Trash2 size={18} color={palette.error} />}
+          danger
+          onPress={props.onOpenDeleteConfirm}
+        />
+      </VitalSurface>
+    </>
+  );
+}

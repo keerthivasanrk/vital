@@ -3,7 +3,9 @@
 from datetime import date, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+from app.core.database import validate_iana_timezone
 
 
 class RegisterRequest(BaseModel):
@@ -15,7 +17,13 @@ class RegisterRequest(BaseModel):
     country: str = Field(default="IN", max_length=64)
     preferred_language: str = Field(default="en", max_length=16)
     timezone: str = Field(default="Asia/Kolkata", max_length=64)
-    dpdp_health_consent: bool = True
+    dpdp_health_consent: bool
+
+    @field_validator("timezone")
+    @classmethod
+    def check_timezone(cls, value: str) -> str:
+        """Require a valid IANA timezone identifier."""
+        return validate_iana_timezone(value)
 
     @model_validator(mode="after")
     def validate_identifier(self) -> "RegisterRequest":
@@ -56,6 +64,14 @@ class UserProfileUpdate(BaseModel):
     fitness_interests: list[str] | None = None
     highlighted_achievements: list[str] | None = None
     profile_theme: str | None = None
+
+    @field_validator("timezone")
+    @classmethod
+    def check_optional_timezone(cls, value: str | None) -> str | None:
+        """Validate optional IANA timezone update."""
+        if value is None:
+            return None
+        return validate_iana_timezone(value)
 
 
 class UserSettingsUpdate(BaseModel):
@@ -124,4 +140,3 @@ class UserMeResponse(BaseModel):
     preferred_language: str
     timezone: str
     created_at: datetime
-

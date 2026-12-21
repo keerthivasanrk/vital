@@ -1,59 +1,69 @@
 import React, { useCallback, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
-import { Check, Mic, MicOff, Send, Sparkles, Trash2 } from "lucide-react-native";
-import { VitalButton } from "@/src/components/ui/VitalButton";
+import { Send } from "lucide-react-native";
+import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
 import { VitalInput } from "@/src/components/ui/VitalInput";
-import { VitalSurface } from "@/src/components/ui/VitalSurface";
+import {
+  type VitaChatMessage,
+  VitaChatMessages,
+} from "@/src/components/vita/VitaChatMessages";
+import { VitaIdentityHeader } from "@/src/components/vita/VitaIdentityHeader";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTheme } from "@/src/context/ThemeContext";
-import { CoachPendingAction, vitalClient } from "@/src/lib/api";
+import { type CoachPendingAction, vitalClient } from "@/src/lib/api";
 import { triggerHaptic } from "@/src/lib/haptics";
-import { RADII, SPACING, TYPE } from "@/src/theme/tokens";
-
-const QUICK_PROMPTS = [
-  "What should I eat next?",
-  "Generate a calisthenics workout",
-  "I have no gym today",
-  "How much protein remains?",
-  "Create a 7-day challenge",
-  "Review my progress",
-  "I don't want eggs",
-];
+import { SPACING } from "@/src/theme/tokens";
 
 export default function VitaCoachModal() {
   const { displayName } = useAuth();
+  const insets = useSafeAreaInsets();
   const { palette } = useTheme();
 
   const [input, setInput] = useState("");
   const [voiceActive, setVoiceActive] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [messages, setMessages] = useState<
-    Array<{ id: string; role: "user" | "assistant"; text: string; action?: CoachPendingAction | null }>
-  >([
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [messages, setMessages] = useState<VitaChatMessage[]>([
     {
       id: "welcome",
       role: "assistant",
       text: `Hey ${displayName.split(" ")[0]}. What are we working on today? I can inspect your Fuel targets, adapt workouts, create battles, and remember your preferences.`,
     },
   ]);
-  const [memories, setMemories] = useState<Array<{ id: string; memory_key: string; memory_value: string }>>([]);
+  const [memories, setMemories] = useState<
+    { id: string; memory_key: string; memory_value: string }[]
+  >([]);
 
   const loadMemories = useCallback(async () => {
-    const res = await vitalClient.getCoachMemories();
-    setMemories(res.items);
+    setErrorMsg(null);
+    try {
+      const res = await vitalClient.getCoachMemories();
+      setMemories(res.items);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not load VITA memories.");
+    }
   }, []);
 
   useFocusEffect(
     useCallback(() => {
-      loadMemories();
+      void loadMemories();
     }, [loadMemories])
   );
 
-  async function sendPrompt(text: string) {
+  async function sendPrompt(text: string): Promise<void> {
     const clean = text.trim();
     if (!clean || busy) return;
     setInput("");
+    setErrorMsg(null);
     setBusy(true);
     setMessages((prev) => [...prev, { id: String(Date.now()), role: "user", text: clean }]);
     try {
@@ -82,140 +92,71 @@ export default function VitaCoachModal() {
     }
   }
 
-  async function confirmAction(msgId: string, action: CoachPendingAction) {
-    triggerHaptic("success");
-    await vitalClient.executeCoachAction(action.action_type, action.payload);
-    setMessages((prev) =>
-      prev.map((m) => (m.id === msgId ? { ...m, action: null } : m))
-    );
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-done`,
-        role: "assistant",
-        text: `Done — executed "${action.title}". You can adjust or reverse this anytime in Today or Train.`,
-      },
-    ]);
+  async function confirmAction(msgId: string, action: CoachPendingAction): Promise<void> {
+    setErrorMsg(null);
+    try {
+      triggerHaptic("success");
+      await vitalClient.executeCoachAction(action.action_type, action.payload);
+      setMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, action: null } : m)));
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-done`,
+          role: "assistant",
+          text: `Done — executed "${action.title}". You can adjust or reverse this anytime in Today or Train.`,
+        },
+      ]);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not apply VITA action.");
+    }
+  }
+
+  async function deleteMemory(memoryId: string): Promise<void> {
+    setErrorMsg(null);
+    try {
+      await vitalClient.deleteCoachMemory(memoryId);
+      await loadMemories();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not remove memory.");
+    }
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: palette.background }]}>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        {/* AI Identity & Listening Banner */}
-        <VitalSurface elevated style={styles.identityCard}>
-          <View style={[styles.orb, { backgroundColor: palette.accentAISoft, borderColor: palette.accentAI }]}>
-            <Sparkles size={22} color={palette.accentAI} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[TYPE.caption, { color: palette.accentAI }]}>
-              VITA · PERSONAL HEALTH INTELLIGENCE
-            </Text>
-            <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>
-              {voiceActive
-                ? "Listening mode active — speak or type your request below."
-                : "Grounded in your real targets. Sensitive actions always ask confirmation."}
-            </Text>
-          </View>
-          <Pressable
-            onPress={() => {
-              triggerHaptic("medium");
-              setVoiceActive(!voiceActive);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Toggle voice listening"
-            style={[
-              styles.micBtn,
-              { backgroundColor: voiceActive ? palette.accentAI : palette.surface },
-            ]}
-          >
-            {voiceActive ? (
-              <MicOff size={18} color="#0A1017" />
-            ) : (
-              <Mic size={18} color={palette.accentAI} />
-            )}
-          </Pressable>
-        </VitalSurface>
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: palette.background }]}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 88 : 0}
+    >
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        {errorMsg ? <ErrorBanner message={errorMsg} onRetry={loadMemories} /> : null}
 
-        {/* Quick Prompts */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          {QUICK_PROMPTS.map((q) => (
-            <Pressable
-              key={q}
-              onPress={() => sendPrompt(q)}
-              style={[styles.promptPill, { backgroundColor: palette.surfaceElevated, borderColor: palette.borderSubtle }]}
-            >
-              <Text style={[TYPE.caption, { color: palette.textPrimary }]}>{q}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
+        <VitaIdentityHeader
+          voiceActive={voiceActive}
+          onToggleVoice={() => {
+            triggerHaptic("medium");
+            setVoiceActive((prev) => !prev);
+          }}
+          onSelectPrompt={(q) => void sendPrompt(q)}
+        />
 
-        {/* Conversation */}
-        {messages.map((m) => (
-          <View
-            key={m.id}
-            style={[
-              styles.bubble,
-              {
-                alignSelf: m.role === "user" ? "flex-end" : "flex-start",
-                backgroundColor: m.role === "user" ? palette.accentAI : palette.surface,
-                borderColor: palette.borderSubtle,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                TYPE.body,
-                { color: m.role === "user" ? "#0A1017" : palette.textPrimary },
-              ]}
-            >
-              {m.text}
-            </Text>
-
-            {m.action ? (
-              <View style={[styles.actionBox, { backgroundColor: palette.surfaceElevated }]}>
-                <Text style={[TYPE.caption, { color: palette.accentAI }]}>ACTION PREVIEW</Text>
-                <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>{m.action.title}</Text>
-                <Text style={[TYPE.caption, { color: palette.textSecondary }]}>{m.action.summary}</Text>
-                <VitalButton
-                  label="Confirm & Apply"
-                  variant="ai"
-                  compact
-                  icon={<Check size={15} color="#0A1017" />}
-                  onPress={() => confirmAction(m.id, m.action!)}
-                />
-              </View>
-            ) : null}
-          </View>
-        ))}
-
-        {/* User-Approved Memories */}
-        {memories.length > 0 && (
-          <VitalSurface style={{ gap: 8 }}>
-            <Text style={[TYPE.caption, { color: palette.textSecondary }]}>APPROVED VITA MEMORY</Text>
-            {memories.map((mem) => (
-              <View key={mem.id} style={styles.memRow}>
-                <Text style={[TYPE.secondary, { color: palette.textPrimary, flex: 1 }]}>
-                  • {mem.memory_value}
-                </Text>
-                <Pressable
-                  onPress={async () => {
-                    await vitalClient.deleteCoachMemory(mem.id);
-                    await loadMemories();
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Delete memory ${mem.memory_key}`}
-                  style={styles.deleteMemBtn}
-                >
-                  <Trash2 size={15} color={palette.textMuted} />
-                </Pressable>
-              </View>
-            ))}
-          </VitalSurface>
-        )}
+        <VitaChatMessages
+          messages={messages}
+          memories={memories}
+          onConfirmAction={(msgId, action) => void confirmAction(msgId, action)}
+          onDeleteMemory={(memId) => void deleteMemory(memId)}
+        />
       </ScrollView>
 
-      {/* Bottom Input */}
-      <View style={[styles.inputBar, { backgroundColor: palette.surface, borderTopColor: palette.borderSubtle }]}>
+      <View
+        style={[
+          styles.inputBar,
+          {
+            backgroundColor: palette.surface,
+            borderTopColor: palette.borderSubtle,
+            paddingBottom: Math.max(insets.bottom, SPACING.md),
+          },
+        ]}
+      >
         <View style={{ flex: 1 }}>
           <VitalInput
             placeholder={voiceActive ? "Listening... or type here" : "Ask VITA anything..."}
@@ -224,48 +165,31 @@ export default function VitaCoachModal() {
           />
         </View>
         <Pressable
-          onPress={() => sendPrompt(input)}
+          onPress={() => void sendPrompt(input)}
           disabled={busy}
           accessibilityRole="button"
           accessibilityLabel="Send message"
-          style={[styles.sendBtn, { backgroundColor: palette.accentAI }]}
+          style={[
+            styles.sendBtn,
+            { backgroundColor: palette.accentAI, opacity: busy ? 0.6 : 1 },
+          ]}
         >
           <Send size={18} color="#0A1017" />
         </Pressable>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scroll: { padding: SPACING.xl, gap: SPACING.md, paddingBottom: 24 },
-  identityCard: { flexDirection: "row", alignItems: "center", gap: 12 },
-  orb: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 1.5,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  micBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
-  deleteMemBtn: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
-  promptPill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADII.pill, borderWidth: 1 },
-  bubble: {
-    maxWidth: "88%",
-    padding: 14,
-    borderRadius: RADII.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    gap: 10,
-  },
-  actionBox: { padding: 12, borderRadius: RADII.md, gap: 6 },
-  memRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   inputBar: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    padding: SPACING.md,
+    paddingHorizontal: SPACING.md,
+    paddingTop: SPACING.md,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   sendBtn: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },

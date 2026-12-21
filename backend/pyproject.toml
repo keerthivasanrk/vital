@@ -1,0 +1,39 @@
+[project]
+name = "vital-backend"
+version = "1.0.0"
+description = "VITAL FastAPI modular monolith backend"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+# B008: FastAPI uses Depends()/Query()/Header() in endpoint parameter defaults.
+# E501: Existing nutrition catalog/test lines exceed 100 chars; enforce formatting gradually.
+ignore = ["B008", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# app/models.py intentionally imports all ORM models for SQLAlchemy metadata registration.
+"app/models.py" = ["F401"]
+"app/modules/platform/models.py" = ["F401"]
+
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "Core must never import domain modules"
+type = "forbidden"
+source_modules = ["app.core"]
+forbidden_modules = ["app.modules"]
+
+[[tool.importlinter.contracts]]
+name = "Prevent circular identity <-> health coupling"
+type = "forbidden"
+source_modules = ["app.modules.identity"]
+forbidden_modules = ["app.modules.health"]

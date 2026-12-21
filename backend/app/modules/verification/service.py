@@ -1,18 +1,23 @@
-"""Service layer for live camera capture sessions, evidence upload, anti-cheat, and review."""
+"""Service layer for live evidence upload, anti-duplicate checks, and capture session facade."""
 
-from datetime import timedelta, timezone
 import base64
+import binascii
+from typing import Any
 
-from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.database import utcnow
-from app.core.outbox import emit_event, record_audit
-from app.core.security import generate_nonce
+from app.core.database import ensure_utc, format_utc_iso, utcnow
+from app.core.errors import VitalAppError
+from app.core.outbox import emit_event
 from app.core.storage import storage
 from app.modules.identity.models import User
+from app.modules.verification.capture_sessions import (
+    create_capture_session,
+    delete_evidence,
+    has_integrity_failure_signal,
+)
 from app.modules.verification.image_checks import (
     analyze_image_bytes,
     compute_sha256,
@@ -24,38 +29,23 @@ from app.modules.verification.models import (
     FraudSignal,
     VerificationResult,
 )
+from app.modules.verification.quality_policy import evaluate_evidence_decision
 
-EXPECTED_CONTEXT_LABELS: dict[str, list[str]] = {
-    "drinking_water": ["water_container", "bottle_or_glass"],
-    "eating_breakfast": ["meal_plate_or_bowl", "food"],
-    "eating_lunch": ["meal_plate_or_bowl", "food"],
-    "eating_dinner": ["meal_plate_or_bowl", "food"],
-    "gym": ["gym_equipment_or_context"],
-    "home_workout": ["workout_mat_or_space"],
-    "calisthenics": ["bar_or_bodyweight_space"],
-    "yoga": ["yoga_mat_or_session"],
-    "running": ["outdoor_route_or_shoes"],
-    "cycling": ["bicycle_or_route"],
-    "weight_measurement": ["weighing_scale"],
-    "cooking": ["ingredients_or_prep"],
-}
+__all__ = [
+    "create_capture_session",
+    "delete_evidence",
+    "submit_live_evidence",
+]
+
+_ALLOWED_CAPTURE_SOURCES = {"in_app_camera", "attested_camera"}
 
 
-def create_capture_session(
-    db: Session, user: User, *, activity_type: str, device_integrity_ok: bool = True
-) -> CaptureSession:
-    settings = get_settings()
-    session = CaptureSession(
-        user_id=user.id,
-        activity_type=activity_type,
-        nonce=generate_nonce(24),
-        device_integrity_ok=device_integrity_ok,
-        expires_at=utcnow() + timedelta(minutes=settings.capture_nonce_expire_minutes),
-    )
-    db.add(session)
-    db.commit()
-    db.refresh(session)
-    return session
+def _storage_extension(raw_bytes: bytes) -> str:
+    if raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if raw_bytes.startswith(b"RIFF") and raw_bytes[8:12] == b"WEBP":
+        return "webp"
+    return "jpg"
 
 
 def submit_live_evidence(
@@ -66,9 +56,10 @@ def submit_live_evidence(
     nonce: str,
     capture_source: str,
     image_base64: str,
-    sensor_metadata: dict | None = None,
-) -> dict:
-    if capture_source != "in_app_camera":
+    sensor_metadata: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Validate live capture session, inspect real image quality, and store evidence truthfully."""
+    if capture_source not in _ALLOWED_CAPTURE_SOURCES:
         db.add(
             FraudSignal(
                 user_id=user.id,
@@ -78,60 +69,91 @@ def submit_live_evidence(
             )
         )
         db.commit()
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+        raise VitalAppError(
+            status_code=400,
+            error_code="invalid_capture_source",
+            title="Live Capture Required",
             detail="Only live in-app camera captures are accepted for verified activity evidence.",
         )
 
     cap_session = db.get(CaptureSession, session_id)
     if not cap_session or cap_session.user_id != user.id:
-        raise HTTPException(status_code=404, detail="Capture session not found")
+        raise VitalAppError(
+            status_code=404,
+            error_code="capture_session_not_found",
+            title="Capture Session Not Found",
+            detail="Capture session not found.",
+        )
     if cap_session.nonce != nonce:
-        raise HTTPException(status_code=403, detail="Invalid capture nonce")
+        raise VitalAppError(
+            status_code=403,
+            error_code="invalid_capture_nonce",
+            title="Invalid Capture Nonce",
+            detail="Invalid capture nonce.",
+        )
     if cap_session.used_at is not None:
-        raise HTTPException(status_code=409, detail="Capture session already used")
+        raise VitalAppError(
+            status_code=409,
+            error_code="capture_session_used",
+            title="Capture Session Already Used",
+            detail="Capture session has already been used.",
+        )
 
-    exp = cap_session.expires_at
-    if exp.tzinfo is None:
-        exp = exp.replace(tzinfo=timezone.utc)
-    if exp < utcnow():
-        raise HTTPException(status_code=400, detail="Capture session expired")
+    exp = ensure_utc(cap_session.expires_at)
+    if exp is not None and exp < utcnow():
+        raise VitalAppError(
+            status_code=400,
+            error_code="capture_session_expired",
+            title="Capture Session Expired",
+            detail="Capture session expired.",
+        )
 
     try:
         raw_bytes = base64.b64decode(image_base64, validate=True)
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail="Invalid base64 image payload") from exc
+    except (ValueError, binascii.Error) as exc:
+        raise VitalAppError(
+            status_code=400,
+            error_code="invalid_base64_image",
+            title="Invalid Image Payload",
+            detail="Invalid base64 image payload.",
+        ) from exc
 
+    settings = get_settings()
     sha256_hex = compute_sha256(raw_bytes)
     img_info = analyze_image_bytes(raw_bytes)
 
-    # Check duplicate exact or perceptual hash against user's prior evidence
     prior_rows = db.scalars(
         select(ActivityEvidence).where(ActivityEvidence.user_id == user.id)
     ).all()
     is_duplicate = any(
-        r.sha256_hash == sha256_hex or hamming_distance_hex(r.phash_hex, img_info["phash_hex"]) <= 4
+        r.sha256_hash == sha256_hex
+        or (img_info["valid_image"] and hamming_distance_hex(r.phash_hex, img_info["phash_hex"]) <= 4)
         for r in prior_rows
     )
 
-    storage_key = f"users/{user.id}/{cap_session.id}.jpg"
+    storage_key = f"users/{user.id}/{cap_session.id}.{_storage_extension(raw_bytes)}"
     storage.put_bytes(bucket=storage.evidence_bucket, key=storage_key, data=raw_bytes)
 
-    sensor_meta = sensor_metadata or {}
-    sensor_supported = bool(sensor_meta.get("steps") or sensor_meta.get("gps") or sensor_meta.get("heart_rate"))
+    sensor_meta = dict(sensor_metadata or {})
+    sensor_supported = bool(
+        sensor_meta.get("steps") or sensor_meta.get("gps") or sensor_meta.get("heart_rate")
+    )
+    integrity_failed = (
+        has_integrity_failure_signal(db, user_id=user.id, session_id=cap_session.id)
+        or sensor_meta.get("integrity_compromised") is True
+        or sensor_meta.get("device_integrity_ok") is False
+    )
 
-    if is_duplicate:
-        ev_status = "review_required"
-        ai_conf = 0.25
-        reason = "Near-duplicate image detected; queued for review instead of auto-accepting."
-    elif not img_info["quality_ok"] or not cap_session.device_integrity_ok:
-        ev_status = "review_required"
-        ai_conf = 0.45
-        reason = "Low image quality or unverified device integrity; retry or manual review allowed."
-    else:
-        ev_status = "evidence_accepted"
-        ai_conf = 0.88 if not sensor_supported else 0.94
-        reason = "In-app live capture validated with context & anti-duplicate checks."
+    decision = evaluate_evidence_decision(
+        img_info=img_info,
+        is_duplicate=is_duplicate,
+        integrity_failed=integrity_failed,
+        capture_source=capture_source,
+        device_integrity_attested=bool(cap_session.device_integrity_ok),
+        sensor_supported=sensor_supported,
+        env_name=settings.environment,
+        configured_provider=settings.food_provider,
+    )
 
     evidence = ActivityEvidence(
         user_id=user.id,
@@ -142,11 +164,14 @@ def submit_live_evidence(
         is_private=True,
         sha256_hash=sha256_hex,
         phash_hex=img_info["phash_hex"],
-        status=ev_status,
-        ai_confidence=ai_conf,
-        detected_objects=EXPECTED_CONTEXT_LABELS.get(cap_session.activity_type, ["activity_context"]),
+        status=decision.status,
+        ai_confidence=decision.ai_confidence,
+        detected_objects=[],
         sensor_supported=sensor_supported,
         sensor_metadata=sensor_meta,
+        is_demo=decision.is_demo,
+        provider_name=decision.provider_name,
+        quality_metrics=decision.quality_metrics,
     )
     cap_session.used_at = utcnow()
     db.add(evidence)
@@ -156,8 +181,8 @@ def submit_live_evidence(
         VerificationResult(
             evidence_id=evidence.id,
             reviewer_type="ai_pipeline",
-            decision=ev_status,
-            reason=reason,
+            decision=decision.status,
+            reason=decision.reason,
         )
     )
     if is_duplicate:
@@ -173,14 +198,20 @@ def submit_live_evidence(
 
     emit_event(
         db,
-        event_type="EVIDENCE_VERIFIED" if ev_status == "evidence_accepted" else "EVIDENCE_REVIEW_REQUIRED",
+        event_type=(
+            "EVIDENCE_VERIFIED"
+            if decision.status == "evidence_accepted"
+            else "EVIDENCE_REVIEW_REQUIRED"
+        ),
         aggregate_type="activity_evidence",
         aggregate_id=evidence.id,
         payload={
             "user_id": user.id,
             "activity_type": evidence.activity_type,
-            "status": ev_status,
-            "ai_confidence": ai_conf,
+            "status": decision.status,
+            "ai_confidence": decision.ai_confidence,
+            "is_demo": decision.is_demo,
+            "leaderboard_verified": decision.leaderboard_verified,
         },
     )
     db.commit()
@@ -193,25 +224,14 @@ def submit_live_evidence(
         "detected_objects": evidence.detected_objects,
         "sensor_supported": evidence.sensor_supported,
         "is_private": evidence.is_private,
+        "is_demo": evidence.is_demo,
+        "provider_name": evidence.provider_name,
+        "quality_metrics": evidence.quality_metrics,
+        "leaderboard_verified": decision.leaderboard_verified,
         "signed_media_url": storage.create_signed_url(
             bucket=evidence.storage_bucket, key=evidence.storage_key
         ),
-        "reason": reason,
+        "reason": decision.reason,
+        "guidance": decision.reason,
+        "created_at": format_utc_iso(evidence.created_at),
     }
-
-
-def delete_evidence(db: Session, user: User, evidence_id: str) -> None:
-    ev = db.get(ActivityEvidence, evidence_id)
-    if not ev or ev.user_id != user.id:
-        raise HTTPException(status_code=404, detail="Evidence not found")
-    storage.delete_object(bucket=ev.storage_bucket, key=ev.storage_key)
-    db.delete(ev)
-    record_audit(
-        db,
-        actor_user_id=user.id,
-        action="EVIDENCE_DELETED",
-        target_type="activity_evidence",
-        target_id=evidence_id,
-    )
-    db.commit()
-

@@ -9,6 +9,7 @@ def _auth_headers(client, email="rohan@example.com"):
             "display_name": "Rohan",
             "date_of_birth": "1996-03-20",
             "country": "IN",
+            "dpdp_health_consent": True,
         },
     )
     return {"Authorization": f"Bearer {reg.json()['access_token']}"}

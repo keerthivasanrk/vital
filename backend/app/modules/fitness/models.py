@@ -133,4 +133,7 @@ class DailyScheduleItem(Base):
     title: Mapped[str] = mapped_column(String(160), nullable=False)
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="pending")
     details: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
+    updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, default=utcnow, onupdate=utcnow
+    )
 

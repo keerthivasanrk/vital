@@ -1,16 +1,16 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { useTheme } from "@/src/context/ThemeContext";
 import { TYPE } from "@/src/theme/tokens";
 
 interface ProgressRingProps {
-  size?: number;
-  strokeWidth?: number;
-  progress: number; // 0..1
-  color?: string;
-  label?: string;
-  sublabel?: string;
+  readonly size?: number;
+  readonly strokeWidth?: number;
+  readonly progress: number;
+  readonly color?: string;
+  readonly label?: string;
+  readonly sublabel?: string;
 }
 
 export function ProgressRing({
@@ -22,8 +22,12 @@ export function ProgressRing({
   sublabel,
 }: ProgressRingProps) {
   const { palette } = useTheme();
-  const clamped = Math.max(0, Math.min(1, progress));
-  const radius = (size - strokeWidth) / 2;
+  const { fontScale } = useWindowDimensions();
+  const ringScale = fontScale > 1.25 ? Math.min(1.4, 1 + (fontScale - 1.25) * 0.5) : 1;
+  const effectiveSize = Math.round(size * ringScale);
+
+  const clamped = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
+  const radius = (effectiveSize - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference * (1 - clamped);
   const strokeColor = color ?? palette.accentLime;
@@ -31,38 +35,70 @@ export function ProgressRing({
 
   return (
     <View
-      style={[styles.wrap, { width: size, height: size }]}
+      style={[styles.wrap, { minWidth: effectiveSize, minHeight: effectiveSize }]}
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={sublabel ?? label ?? "Progress"}
       accessibilityValue={{ min: 0, max: 100, now: pct }}
     >
-      <Svg width={size} height={size}>
+      <Svg width={effectiveSize} height={effectiveSize}>
         <Circle
-          cx={size / 2}
-          cy={size / 2}
+          cx={effectiveSize / 2}
+          cy={effectiveSize / 2}
           r={radius}
           stroke={palette.borderSubtle}
           strokeWidth={strokeWidth}
           fill="none"
         />
         <Circle
-          cx={size / 2}
-          cy={size / 2}
+          cx={effectiveSize / 2}
+          cy={effectiveSize / 2}
           r={radius}
           stroke={strokeColor}
           strokeWidth={strokeWidth}
           strokeDasharray={`${circumference} ${circumference}`}
           strokeDashoffset={strokeDashoffset}
           strokeLinecap="round"
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          transform={`rotate(-90 ${effectiveSize / 2} ${effectiveSize / 2})`}
           fill="none"
         />
       </Svg>
-      <View style={styles.center}>
-        {label ? <Text style={[TYPE.h3, { color: palette.textPrimary }]}>{label}</Text> : null}
+      <View
+        style={[
+          styles.center,
+          {
+            paddingHorizontal: strokeWidth + 4,
+            maxWidth: effectiveSize,
+          },
+        ]}
+      >
+        {label ? (
+          <Text
+            style={[
+              TYPE.h3,
+              styles.tabular,
+              { color: palette.textPrimary, textAlign: "center" },
+            ]}
+            numberOfLines={2}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+          >
+            {label}
+          </Text>
+        ) : null}
         {sublabel ? (
-          <Text style={[TYPE.caption, { color: palette.textSecondary }]}>{sublabel}</Text>
+          <Text
+            style={[
+              TYPE.caption,
+              styles.tabular,
+              { color: palette.textSecondary, textAlign: "center" },
+            ]}
+            numberOfLines={2}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+          >
+            {sublabel}
+          </Text>
         ) : null}
       </View>
     </View>
@@ -71,5 +107,13 @@ export function ProgressRing({
 
 const styles = StyleSheet.create({
   wrap: { alignItems: "center", justifyContent: "center" },
-  center: { position: "absolute", alignItems: "center", justifyContent: "center" },
+  center: {
+    position: "absolute",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 1,
+  },
+  tabular: {
+    fontVariant: ["tabular-nums"],
+  },
 });

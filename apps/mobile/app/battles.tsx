@@ -1,173 +1,259 @@
 import React, { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useFocusEffect } from "expo-router";
-import { Award, Swords, Trophy, Users } from "lucide-react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useFocusEffect, useRouter } from "expo-router";
+import { Swords, Trophy } from "lucide-react-native";
+import { BattlesCommunitySections } from "@/src/components/battles/BattlesCommunitySections";
+import { EmptyState } from "@/src/components/ui/EmptyState";
+import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
 import { VitalButton } from "@/src/components/ui/VitalButton";
 import { VitalInput } from "@/src/components/ui/VitalInput";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useTheme } from "@/src/context/ThemeContext";
 import { vitalClient } from "@/src/lib/api";
+import { formatLeaderboardCategory, type LeaderboardCategory } from "@/src/lib/copy";
+import { formatNumber } from "@/src/lib/format";
 import { RADII, SPACING, TYPE } from "@/src/theme/tokens";
 
+const LEADERBOARD_CATEGORIES: readonly LeaderboardCategory[] = [
+  "consistency",
+  "walking",
+  "calisthenics",
+  "nutrition",
+];
+
 export default function BattlesScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { palette } = useTheme();
   const [title, setTitle] = useState("");
-  const [lbCategory, setLbCategory] = useState("consistency");
+  const [lbCategory, setLbCategory] = useState<LeaderboardCategory>("consistency");
   const [challenges, setChallenges] = useState<
-    Array<{ id: string; title: string; category: string; participants: Array<{ user_id: string; score: number }> }>
+    {
+      id: string;
+      title: string;
+      category: string;
+      participants: { user_id: string; score: number }[];
+    }[]
   >([]);
   const [leaderboard, setLeaderboard] = useState<
-    Array<{ rank: number; display_name: string; level: number; score: number }>
+    { rank: number; display_name: string; level: number; score: number }[]
   >([]);
   const [achievements, setAchievements] = useState<
-    Array<{ id: string; name: string; description: string; xp_bonus: number; unlocked: boolean }>
+    { id: string; name: string; description: string; xp_bonus: number; unlocked: boolean }[]
   >([]);
   const [communities, setCommunities] = useState<
-    Array<{ id: string; name: string; category: string; description: string }>
+    { id: string; name: string; category: string; description: string }[]
   >([]);
+  const [busy, setBusy] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadAll = useCallback(async () => {
-    const [ch, lb, ach, comm] = await Promise.all([
-      vitalClient.getChallenges(),
-      vitalClient.getLeaderboard(lbCategory),
-      vitalClient.getAchievements(),
-      vitalClient.getCommunities(),
-    ]);
-    setChallenges(ch);
-    setLeaderboard(lb.entries);
-    setAchievements(ach);
-    setCommunities(comm);
+    setErrorMsg(null);
+    try {
+      const [ch, lb, ach, comm] = await Promise.all([
+        vitalClient.getChallenges(),
+        vitalClient.getLeaderboard(lbCategory),
+        vitalClient.getAchievements(),
+        vitalClient.getCommunities(),
+      ]);
+      setChallenges(ch);
+      setLeaderboard(lb.entries);
+      setAchievements(ach);
+      setCommunities(comm);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not load Battles & Trophies.");
+    }
   }, [lbCategory]);
 
   useFocusEffect(
     useCallback(() => {
-      loadAll();
+      void loadAll();
     }, [loadAll])
   );
 
+  async function handleCreateChallenge(): Promise<void> {
+    if (!title.trim() || busy) return;
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      await vitalClient.createChallenge(title.trim());
+      setTitle("");
+      setStatusMsg("7-day Friend Battle created.");
+      await loadAll();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not create battle.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleJoinChallenge(id: string): Promise<void> {
+    if (busy) return;
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      await vitalClient.joinChallenge(id);
+      setStatusMsg("Joined battle.");
+      await loadAll();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not join battle.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleJoinCommunity(id: string, name: string): Promise<void> {
+    if (busy) return;
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      await vitalClient.joinCommunity(id);
+      setStatusMsg(`Joined ${name}.`);
+      await loadAll();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not join community.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: palette.background }} contentContainerStyle={styles.scroll}>
-      {/* Active Friend Battles */}
+    <ScrollView
+      style={{ flex: 1, backgroundColor: palette.background }}
+      contentContainerStyle={[
+        styles.scroll,
+        { paddingBottom: Math.max(insets.bottom + 24, 40) },
+      ]}
+    >
+      {errorMsg ? <ErrorBanner message={errorMsg} onRetry={loadAll} /> : null}
+      {statusMsg ? <Text style={[TYPE.secondary, { color: palette.success }]}>{statusMsg}</Text> : null}
+
       <VitalSurface elevated style={{ gap: SPACING.md }}>
         <View style={styles.rowBetween}>
           <Text style={[TYPE.h3, { color: palette.textPrimary }]}>7-Day Friend Battles</Text>
-          <Swords size={18} color={palette.accentLime} />
+          <Swords size={18} color={palette.accentLimeText} />
         </View>
-        <View style={{ flexDirection: "row", gap: 8 }}>
+        <View style={styles.createRow}>
           <View style={{ flex: 1 }}>
             <VitalInput placeholder="New battle title..." value={title} onChangeText={setTitle} />
           </View>
           <VitalButton
             label="Create"
             compact
-            onPress={async () => {
-              if (!title.trim()) return;
-              await vitalClient.createChallenge(title.trim());
-              setTitle("");
-              await loadAll();
-            }}
+            loading={busy}
+            onPress={() => void handleCreateChallenge()}
           />
         </View>
-        {challenges.map((c) => (
-          <View key={c.id} style={[styles.rowBetween, { paddingVertical: 8 }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>{c.title}</Text>
-              <Text style={[TYPE.caption, { color: palette.textSecondary }]}>
-                {c.participants.length} participant(s) · {c.category}
-              </Text>
+        {challenges.length === 0 ? (
+          <EmptyState
+            title="No active battles yet"
+            description="Create a 7-day consistency battle above and invite chasers from Pulse."
+          />
+        ) : (
+          challenges.map((c) => (
+            <View key={c.id} style={[styles.rowBetween, { paddingVertical: 8 }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>{c.title}</Text>
+                <Text style={[TYPE.caption, { color: palette.textSecondary }]}>
+                  {formatNumber(c.participants.length)} participant(s) ·{" "}
+                  {formatLeaderboardCategory(c.category)}
+                </Text>
+              </View>
+              <VitalButton
+                label="Join"
+                variant="secondary"
+                compact
+                disabled={busy}
+                onPress={() => void handleJoinChallenge(c.id)}
+              />
             </View>
-            <VitalButton
-              label="Join"
-              variant="secondary"
-              compact
-              onPress={async () => {
-                await vitalClient.joinChallenge(c.id);
-                await loadAll();
-              }}
-            />
-          </View>
-        ))}
+          ))
+        )}
       </VitalSurface>
 
-      {/* Category-Fair Leaderboards */}
       <VitalSurface style={{ gap: SPACING.md }}>
         <View style={styles.rowBetween}>
           <Text style={[TYPE.h3, { color: palette.textPrimary }]}>Category Leaderboards</Text>
           <Trophy size={18} color={palette.accentCyan} />
         </View>
-        <View style={styles.chipRow}>
-          {["consistency", "walking", "calisthenics", "nutrition"].map((cat) => (
-            <Pressable
-              key={cat}
-              onPress={() => setLbCategory(cat)}
-              style={[
-                styles.chip,
-                { backgroundColor: lbCategory === cat ? palette.accentCyanSoft : palette.surfaceElevated },
-              ]}
-            >
-              <Text style={[TYPE.caption, { color: lbCategory === cat ? palette.accentCyan : palette.textPrimary }]}>
-                {cat}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+          {LEADERBOARD_CATEGORIES.map((cat) => {
+            const active = lbCategory === cat;
+            return (
+              <Pressable
+                key={cat}
+                onPress={() => setLbCategory(cat)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                style={[
+                  styles.chip,
+                  { backgroundColor: active ? palette.accentCyanSoft : palette.surfaceElevated },
+                ]}
+              >
+                <Text
+                  style={[
+                    TYPE.caption,
+                    { color: active ? palette.accentCyan : palette.textPrimary, fontWeight: "700" },
+                  ]}
+                >
+                  {formatLeaderboardCategory(cat)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+        {leaderboard.length === 0 ? (
+          <EmptyState
+            title="No ranked entries yet"
+            description="Opt into leaderboards in Account Centre and complete live camera verification to rank here."
+            actionLabel="Open Account Centre"
+            onAction={() => router.push("/account-centre")}
+            accent="cyan"
+          />
+        ) : (
+          leaderboard.map((e) => (
+            <View key={`${e.rank}-${e.display_name}`} style={styles.rowBetween}>
+              <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>
+                {formatNumber(e.rank)}. {e.display_name} · Rank {formatNumber(e.level)}
               </Text>
-            </Pressable>
-          ))}
-        </View>
-        {leaderboard.map((e) => (
-          <View key={`${e.rank}-${e.display_name}`} style={styles.rowBetween}>
-            <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>
-              {e.rank}. {e.display_name} · Rank {e.level}
-            </Text>
-            <Text style={[TYPE.bodyStrong, { color: palette.accentLime }]}>{e.score} XP</Text>
-          </View>
-        ))}
+              <Text style={[TYPE.bodyStrong, styles.tabular, { color: palette.accentLimeText }]}>
+                {formatNumber(e.score)} XP
+              </Text>
+            </View>
+          ))
+        )}
       </VitalSurface>
 
-      {/* Trophies */}
-      <VitalSurface style={{ gap: SPACING.sm }}>
-        <View style={styles.rowBetween}>
-          <Text style={[TYPE.h3, { color: palette.textPrimary }]}>VITAL Trophies</Text>
-          <Award size={18} color={palette.accentAI} />
-        </View>
-        {achievements.map((a) => (
-          <View key={a.id} style={[styles.rowBetween, { paddingVertical: 6 }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={[TYPE.bodyStrong, { color: a.unlocked ? palette.accentLime : palette.textPrimary }]}>
-                {a.name} {a.unlocked ? "· UNLOCKED" : ""}
-              </Text>
-              <Text style={[TYPE.caption, { color: palette.textSecondary }]}>{a.description}</Text>
-            </View>
-            <Text style={[TYPE.caption, { color: palette.textSecondary }]}>+{a.xp_bonus} XP</Text>
-          </View>
-        ))}
-      </VitalSurface>
-
-      {/* Communities */}
-      <VitalSurface style={{ gap: SPACING.sm }}>
-        <View style={styles.rowBetween}>
-          <Text style={[TYPE.h3, { color: palette.textPrimary }]}>Communities</Text>
-          <Users size={18} color={palette.accentLime} />
-        </View>
-        {communities.map((comm) => (
-          <View key={comm.id} style={[styles.rowBetween, { paddingVertical: 6 }]}>
-            <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>{comm.name}</Text>
-              <Text style={[TYPE.caption, { color: palette.textSecondary }]}>{comm.description}</Text>
-            </View>
-            <VitalButton
-              label="Join"
-              variant="secondary"
-              compact
-              onPress={() => vitalClient.joinCommunity(comm.id)}
-            />
-          </View>
-        ))}
-      </VitalSurface>
+      <BattlesCommunitySections
+        achievements={achievements}
+        communities={communities}
+        busy={busy}
+        onJoinCommunity={(id, name) => void handleJoinCommunity(id, name)}
+      />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { padding: SPACING.xl, gap: SPACING.lg, paddingBottom: 36 },
-  rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: RADII.pill },
+  scroll: { padding: SPACING.xl, gap: SPACING.lg },
+  createRow: { flexDirection: "row", gap: 8, alignItems: "center" },
+  rowBetween: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  chipRow: { flexDirection: "row", gap: 8, paddingVertical: 2 },
+  chip: {
+    minWidth: 44,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: RADII.pill,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  tabular: { fontVariant: ["tabular-nums"] },
 });

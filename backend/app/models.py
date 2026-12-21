@@ -1,6 +1,7 @@
 """Central model registry ensuring all SQLAlchemy tables are imported for Alembic and metadata creation."""
 
 from app.core.database import Base
+from app.core.feature_flags import FeatureFlag
 from app.core.outbox import AuditLog, IdempotencyKey, OutboxEvent
 from app.modules.coach.models import (
     CoachMemory,

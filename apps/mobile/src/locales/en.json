@@ -1,0 +1,60 @@
+{
+  "common": {
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "confirmApply": "Confirm & Apply",
+    "save": "Save",
+    "showAll": "Show all",
+    "showLess": "Show less",
+    "demoEstimate": "Demo estimate",
+    "offlineQueued": "Pending Sync (Queued Offline)",
+    "loading": "Loading..."
+  },
+  "tabs": {
+    "today": "Today",
+    "inbox": "Inbox",
+    "vita": "VITA",
+    "pulse": "Pulse",
+    "you": "You"
+  },
+  "missions": {
+    "upcoming": "Upcoming",
+    "due": "Due now",
+    "overdue": "Still open",
+    "skipped": "Skipped",
+    "adapted": "Adapted",
+    "done": "Done",
+    "now": "Now",
+    "next": "Next",
+    "later": "Later",
+    "markDone": "Mark done",
+    "adapt": "Adapt",
+    "verify": "Verify"
+  },
+  "hydration": {
+    "title": "FLOW · Hydration",
+    "remainingToday": "remaining today",
+    "proofSip": "Proof Sip (Live Camera)",
+    "disclaimer": "Photo-logged hydration records container presence and user-confirmed volume; it does not prove swallowing."
+  },
+  "fuel": {
+    "title": "FUEL · Adaptive Nutrition",
+    "scanFood": "Scan Your Food",
+    "emptySearch": "Search for a food or dish to build a meal.",
+    "emptyRecs": "No meal suggestions yet. Log a meal or adjust targets to personalize.",
+    "emptyMicros": "Single-day micronutrient estimates appear once you log meals today.",
+    "emptyHistory": "No meals logged in the past 7 days yet."
+  },
+  "train": {
+    "title": "TRAIN · Personal Engine",
+    "proposalTitle": "Review Plan Proposal",
+    "confirmApply": "Confirm & Apply",
+    "markCompleted": "Mark Completed",
+    "verifyProof": "Verify (Battle/XP Proof)"
+  },
+  "auth": {
+    "dpdpConsentTitle": "DPDP Health-Data Consent (Required)",
+    "signIn": "Sign In",
+    "createAccount": "Create Account"
+  }
+}

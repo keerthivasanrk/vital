@@ -10,7 +10,9 @@ class WorkoutGenerateRequest(BaseModel):
     training_style: Literal["gym", "calisthenics", "home", "cardio", "yoga", "general_fitness"] | None = None
     weekly_days: int = Field(default=4, ge=1, le=7)
     session_minutes: int | None = Field(default=None, ge=15, le=180)
-    calisthenics_baseline: dict[str, int] | None = None  # e.g. {"pushups": 5, "pullups": 0, "plank_seconds": 20}
+    calisthenics_baseline: dict[str, int] | None = None
+    preview_only: bool = False
+    confirm: bool | None = None
 
 
 class SetLogInput(BaseModel):
@@ -24,7 +26,7 @@ class SetLogInput(BaseModel):
 
 
 class WorkoutSessionUpdateRequest(BaseModel):
-    status: Literal["scheduled", "in_progress", "completed", "rescheduled", "skipped"] | None = None
+    status: Literal["scheduled", "in_progress", "completed", "rescheduled", "skipped", "cancelled"] | None = None
     planned_exercises: list[dict[str, Any]] | None = None
     switch_to_home: bool = False
     evidence_id: str | None = None
@@ -47,4 +49,3 @@ class RescheduleRequest(BaseModel):
     action: Literal["reschedule", "shorter_session", "recovery_day", "update_weekly_plan"]
     new_time: str | None = None
     target_date: date | None = None
-

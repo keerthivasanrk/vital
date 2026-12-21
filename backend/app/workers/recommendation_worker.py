@@ -1,6 +1,7 @@
 """Recommendation worker refreshing coach suggestions on health/meal updates."""
 
 from sqlalchemy.orm import Session
+
 from app.core.outbox import OutboxEvent
 
 

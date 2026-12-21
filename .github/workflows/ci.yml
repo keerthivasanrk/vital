@@ -9,6 +9,20 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: vital
+          POSTGRES_PASSWORD: vital_dev_password
+          POSTGRES_DB: vital
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd="pg_isready -U vital -d vital"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,17 +38,45 @@ jobs:
         working-directory: backend
         run: pip install -r requirements.txt
 
-      - name: Run Alembic migrations
+      - name: Lint backend Python with Ruff
         working-directory: backend
-        run: alembic upgrade head
+        run: ruff check app tests migrations scripts
 
-      - name: Run backend tests
+      - name: Enforce architecture boundaries (import-linter)
+        working-directory: backend
+        run: lint-imports
+
+      - name: Audit Python dependencies (pip-audit)
+        working-directory: backend
+        run: pip-audit -r requirements.txt
+
+      - name: Verify PostgreSQL 16 Alembic migration round-trip
+        working-directory: backend
+        env:
+          VITAL_DATABASE_URL: postgresql+psycopg://vital:vital_dev_password@127.0.0.1:5432/vital
+        run: |
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+
+      - name: Verify SQLite Alembic migration round-trip
+        working-directory: backend
+        env:
+          VITAL_DATABASE_URL: sqlite:///./ci_roundtrip.db
+        run: |
+          rm -f ci_roundtrip.db
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+          rm -f ci_roundtrip.db
+
+      - name: Run backend test suite
         working-directory: backend
         run: pytest -v
 
-      - name: Validate FastAPI OpenAPI schema
+      - name: Verify OpenAPI schema freshness and generated client types
         working-directory: backend
-        run: python -c "from app.main import app; spec = app.openapi(); assert len(spec['paths']) > 0"
+        run: python ../scripts/ci/check_openapi_sync.py
 
   mobile:
     runs-on: ubuntu-latest
@@ -57,12 +99,25 @@ jobs:
         working-directory: apps/mobile
         run: npm run typecheck
 
-      - name: Check for hardcoded LAN IPs in mobile source
-        run: |
-          if grep -rnE "192\.168\.|10\.0\." apps/mobile/src apps/mobile/app; then
-            echo "Error: Hardcoded LAN IP address detected in mobile app source."
-            exit 1
-          fi
+      - name: Lint mobile app
+        working-directory: apps/mobile
+        run: npm run lint
+
+      - name: Run mobile tests
+        working-directory: apps/mobile
+        run: npm test
+
+      - name: Verify mobile OpenAPI TypeScript types are up to date
+        working-directory: apps/mobile
+        run: npm run codegen:api && git diff --exit-code src/lib/api-generated.d.ts
+
+      - name: Export mobile Android bundle
+        working-directory: apps/mobile
+        run: npx expo export --platform android --output-dir dist
+
+      - name: Check mobile bundle budget
+        working-directory: apps/mobile
+        run: node ../../scripts/ci/check_bundle_budget.mjs --mobile-only
 
   admin:
     runs-on: ubuntu-latest
@@ -85,28 +140,58 @@ jobs:
         working-directory: apps/admin
         run: npm run typecheck
 
+      - name: Lint admin app
+        working-directory: apps/admin
+        run: npm run lint
+
       - name: Build admin app
         working-directory: apps/admin
         run: npm run build
 
-  devops-validate:
+      - name: Verify admin OpenAPI TypeScript types are up to date
+        working-directory: apps/admin
+        run: npm run codegen:api && git diff --exit-code src/lib/api-generated.d.ts
+
+      - name: Check admin bundle budget
+        working-directory: apps/admin
+        run: node ../../scripts/ci/check_bundle_budget.mjs --admin-only
+
+  security-and-a11y:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check WCAG 2.2 AA color contrast
+        run: python scripts/ci/check_contrast.py
+
+      - name: Check mobile raw enum copy lint
+        run: python scripts/ci/check_enum_copy_lint.py
+
+      - name: Check cross-repo env hygiene and private IP literals
+        run: python scripts/ci/check_hygiene.py
+
       - name: Validate Docker Compose configuration
         run: docker compose -f infra/docker-compose.yml config -q
 
-      - name: Validate .env.example files exist and contain no real secrets or LAN IPs
+      - name: Audit mobile npm dependencies (warn on high severity)
+        working-directory: apps/mobile
         run: |
-          for file in .env.example apps/mobile/.env.example apps/admin/.env.example; do
-            if [ ! -f "$file" ]; then
-              echo "Error: Missing required env template: $file"
-              exit 1
-            fi
-            if grep -nE "192\.168\.|10\.0\.|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]+|sk_live_|rk_live_|-----BEGIN" "$file"; then
-              echo "Error: Real secret or hardcoded LAN IP detected in $file"
-              exit 1
-            fi
-          done
+          npm ci --ignore-scripts
+          npm audit --audit-level=high || echo "::warning::High-severity npm advisories detected in apps/mobile"
+
+      - name: Audit admin npm dependencies (warn on high severity)
+        working-directory: apps/admin
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high || echo "::warning::High-severity npm advisories detected in apps/admin"

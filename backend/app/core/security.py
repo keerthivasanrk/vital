@@ -1,9 +1,9 @@
 """Cryptographic utilities for passwords, JWTs, capture nonces, and token hashes."""
 
-from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
 import secrets
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import jwt
@@ -48,7 +48,7 @@ def create_access_token(
     expires_delta: timedelta | None = None,
 ) -> str:
     settings = get_settings()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expire = now + (expires_delta or timedelta(minutes=settings.access_token_expire_minutes))
     payload: dict[str, Any] = {
         "sub": subject,

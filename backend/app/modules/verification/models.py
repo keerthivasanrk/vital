@@ -18,7 +18,7 @@ class CaptureSession(Base):
     )
     activity_type: Mapped[str] = mapped_column(String(48), nullable=False)
     nonce: Mapped[str] = mapped_column(String(96), unique=True, nullable=False, index=True)
-    device_integrity_ok: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    device_integrity_ok: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
@@ -45,6 +45,9 @@ class ActivityEvidence(Base):
     detected_objects: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
     sensor_supported: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     sensor_metadata: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    provider_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    quality_metrics: Mapped[dict[str, Any] | None] = mapped_column(JSONVariant, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
 

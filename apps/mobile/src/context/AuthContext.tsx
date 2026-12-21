@@ -1,42 +1,63 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import * as SecureStore from "expo-secure-store";
-import { UserMe, vitalClient } from "@/src/lib/api";
+import { type TokenPair, type UserMe, vitalClient } from "@/src/lib/api";
+import { vitalQueryClient } from "@/src/lib/queryClient";
+import { setTelemetryConsent } from "@/src/lib/telemetry";
 
 const KEY_REFRESH = "vital_refresh_token";
 const KEY_BASE_URL = "vital_api_base_url";
 
 interface AuthState {
-  token: string | null;
-  userId: string | null;
-  me: UserMe | null;
-  displayName: string;
-  needsSetup: boolean;
-  hydrating: boolean;
-  apiBaseUrl: string;
-  signIn: (email: string, password: string, baseUrl?: string) => Promise<void>;
-  register: (payload: {
-    email: string;
-    password: string;
-    displayName: string;
-    dob: string;
-    dpdpHealthConsent?: boolean;
-    baseUrl?: string;
+  readonly token: string | null;
+  readonly userId: string | null;
+  readonly me: UserMe | null;
+  readonly displayName: string;
+  readonly needsSetup: boolean;
+  readonly hydrating: boolean;
+  readonly apiBaseUrl: string;
+  readonly signIn: (email: string, password: string, baseUrl?: string) => Promise<void>;
+  readonly register: (payload: {
+    readonly email: string;
+    readonly password: string;
+    readonly displayName: string;
+    readonly dob: string;
+    readonly dpdpHealthConsent?: boolean;
+    readonly baseUrl?: string;
   }) => Promise<void>;
-  refreshMe: () => Promise<void>;
-  completeSetup: () => void;
-  signOut: () => Promise<void>;
-  setApiBaseUrl: (url: string) => Promise<void>;
+  readonly refreshMe: () => Promise<void>;
+  readonly completeSetup: () => void;
+  readonly signOut: () => Promise<void>;
+  readonly setApiBaseUrl: (url: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({ children }: { readonly children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [me, setMe] = useState<UserMe | null>(null);
   const [needsSetup, setNeedsSetup] = useState<boolean>(false);
   const [hydrating, setHydrating] = useState<boolean>(true);
   const [apiBaseUrl, setApiBaseState] = useState<string>(vitalClient.getBaseUrl());
+
+  useEffect(() => {
+    vitalClient.setAuthHandlers({
+      onTokensUpdated: async (pair: TokenPair) => {
+        setToken(pair.access_token);
+        setUserId(pair.user_id);
+        await SecureStore.setItemAsync(KEY_REFRESH, pair.refresh_token).catch(() => {});
+      },
+      onAuthCleared: async () => {
+        await SecureStore.deleteItemAsync(KEY_REFRESH).catch(() => {});
+        vitalQueryClient.clear();
+        setTelemetryConsent(false);
+        setToken(null);
+        setUserId(null);
+        setMe(null);
+        setNeedsSetup(false);
+      },
+    });
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -50,6 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (savedRefresh) {
           const pair = await vitalClient.refreshToken(savedRefresh);
           vitalClient.setToken(pair.access_token);
+          vitalClient.setRefreshToken(pair.refresh_token);
           await SecureStore.setItemAsync(KEY_REFRESH, pair.refresh_token);
           setToken(pair.access_token);
           setUserId(pair.user_id);
@@ -58,29 +80,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setNeedsSetup(!profile.onboarding_completed);
         }
       } catch {
+        // Clear corrupt or expired refresh token cleanly on startup
         await SecureStore.deleteItemAsync(KEY_REFRESH).catch(() => {});
+        vitalClient.setToken(null);
+        vitalClient.setRefreshToken(null);
       } finally {
         setHydrating(false);
       }
     })();
   }, []);
 
-  async function setApiBaseUrl(url: string) {
+  async function setApiBaseUrl(url: string): Promise<void> {
     vitalClient.setBaseUrl(url);
     const resolved = vitalClient.getBaseUrl();
     setApiBaseState(resolved);
     await SecureStore.setItemAsync(KEY_BASE_URL, resolved).catch(() => {});
   }
 
-  async function refreshMe() {
+  async function refreshMe(): Promise<void> {
     const profile = await vitalClient.getMe();
     setMe(profile);
   }
 
-  async function signIn(email: string, password: string, baseUrl?: string) {
+  async function signIn(email: string, password: string, baseUrl?: string): Promise<void> {
     if (baseUrl) await setApiBaseUrl(baseUrl);
     const pair = await vitalClient.login({ email, password });
     vitalClient.setToken(pair.access_token);
+    vitalClient.setRefreshToken(pair.refresh_token);
     await SecureStore.setItemAsync(KEY_REFRESH, pair.refresh_token).catch(() => {});
     setToken(pair.access_token);
     setUserId(pair.user_id);
@@ -90,13 +116,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function register(payload: {
-    email: string;
-    password: string;
-    displayName: string;
-    dob: string;
-    dpdpHealthConsent?: boolean;
-    baseUrl?: string;
-  }) {
+    readonly email: string;
+    readonly password: string;
+    readonly displayName: string;
+    readonly dob: string;
+    readonly dpdpHealthConsent?: boolean;
+    readonly baseUrl?: string;
+  }): Promise<void> {
     if (payload.baseUrl) await setApiBaseUrl(payload.baseUrl);
     const pair = await vitalClient.register({
       email: payload.email,
@@ -106,6 +132,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       dpdp_health_consent: payload.dpdpHealthConsent,
     });
     vitalClient.setToken(pair.access_token);
+    vitalClient.setRefreshToken(pair.refresh_token);
     await SecureStore.setItemAsync(KEY_REFRESH, pair.refresh_token).catch(() => {});
     setToken(pair.access_token);
     setUserId(pair.user_id);
@@ -114,19 +141,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setNeedsSetup(true);
   }
 
-  function completeSetup() {
+  function completeSetup(): void {
     setNeedsSetup(false);
   }
 
-  async function signOut() {
+  async function signOut(): Promise<void> {
     try {
       const savedRefresh = await SecureStore.getItemAsync(KEY_REFRESH);
       if (savedRefresh) await vitalClient.logout(savedRefresh);
     } catch {
-      // ignore network error on logout
+      // Ignore network errors while tearing down local credentials
     }
     await SecureStore.deleteItemAsync(KEY_REFRESH).catch(() => {});
     vitalClient.setToken(null);
+    vitalClient.setRefreshToken(null);
+    vitalQueryClient.clear();
+    setTelemetryConsent(false);
     setToken(null);
     setUserId(null);
     setMe(null);

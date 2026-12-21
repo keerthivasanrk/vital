@@ -5,6 +5,7 @@ import hashlib
 import hmac
 import io
 import json
+
 from PIL import Image
 
 from app.core.config import get_settings
@@ -36,6 +37,7 @@ def _register(client, email: str, name: str):
             "display_name": name,
             "date_of_birth": "1995-02-14",
             "country": "IN",
+            "dpdp_health_consent": True,
         },
     )
     assert reg.status_code == 201

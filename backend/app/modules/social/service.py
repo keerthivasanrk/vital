@@ -1,6 +1,7 @@
 """Service layer for Pulse social feed, Clips, stories, Chasers/Chasing, Inbox, communities, and moderation."""
 
 from datetime import timedelta
+
 from fastapi import HTTPException
 from sqlalchemy import desc, func, or_, select
 from sqlalchemy.orm import Session
@@ -141,14 +142,14 @@ def get_feed(
         if tab == "following" and p.user_id not in (chasing_ids | friend_ids | {user.id}):
             continue
 
-        if p.user_id == user.id:
-            allowed = True
-        elif p.visibility == "public":
-            allowed = True
-        elif p.visibility == "friends" and (p.user_id in friend_ids or p.user_id in chasing_ids):
-            allowed = True
-        else:
-            allowed = False
+        allowed = (
+            p.user_id == user.id
+            or p.visibility == "public"
+            or (
+                p.visibility == "friends"
+                and (p.user_id in friend_ids or p.user_id in chasing_ids)
+            )
+        )
         if not allowed:
             continue
 

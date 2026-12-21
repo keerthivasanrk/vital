@@ -6,18 +6,25 @@
     "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start -p 3001",
-    "typecheck": "tsc --noEmit"
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "codegen:api": "openapi-typescript ../../backend/openapi.json -o src/lib/api-generated.d.ts"
   },
   "dependencies": {
+    "@sentry/nextjs": "^11.28.0",
     "next": "15.1.0",
+    "openapi-fetch": "^0.17.0",
     "react": "19.0.0",
     "react-dom": "19.0.0"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.1.0",
+    "openapi-typescript": "^7.13.0",
     "typescript": "^5.7.2"
   }
 }
-

@@ -1,13 +1,16 @@
 """API routes for Authentication, Profiles, Preferences, Onboarding, and DPDP Consents."""
 
-from fastapi import APIRouter, Depends, status
+from typing import Any
+
+from fastapi import APIRouter, Depends, Header, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.database import get_db
+from app.core.database import format_utc_iso, get_db
+from app.core.outbox import execute_idempotent
 from app.core.permissions import get_current_user
 from app.modules.identity import service
-from app.modules.identity.models import User, UserConsent, UserPreference, UserProfile
+from app.modules.identity.models import User, UserProfile
 from app.modules.identity.schemas import (
     ChangePasswordRequest,
     ConsentUpdateRequest,
@@ -27,28 +30,31 @@ users_router = APIRouter(prefix="/users", tags=["users"])
 
 
 @auth_router.post("/register", response_model=TokenPairResponse, status_code=status.HTTP_201_CREATED)
-def register(payload: RegisterRequest, db: Session = Depends(get_db)):
+def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> TokenPairResponse:
     return service.register_user(db, payload)
 
 
 @auth_router.post("/login", response_model=TokenPairResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)):
+def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenPairResponse:
     return service.login_user(db, payload)
 
 
 @auth_router.post("/refresh", response_model=TokenPairResponse)
-def refresh(payload: RefreshRequest, db: Session = Depends(get_db)):
+def refresh(payload: RefreshRequest, db: Session = Depends(get_db)) -> TokenPairResponse:
     return service.refresh_tokens(db, payload.refresh_token)
 
 
 @auth_router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-def logout(payload: RefreshRequest, db: Session = Depends(get_db)):
-    service.logout_user(db, payload.refresh_token)
-    return None
+def logout(
+    payload: RefreshRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> None:
+    service.logout_user(db, user=user, raw_refresh_token=payload.refresh_token)
 
 
 @users_router.get("/me", response_model=UserMeResponse)
-def get_me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_me(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> UserMeResponse:
     profile = db.scalar(select(UserProfile).where(UserProfile.user_id == user.id))
     return UserMeResponse(
         id=user.id,
@@ -80,7 +86,7 @@ def put_me(
     payload: UserProfileUpdate,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-):
+) -> dict[str, Any]:
     profile = service.update_profile(db, user, payload)
     return {
         "user_id": user.id,
@@ -100,8 +106,10 @@ def put_me(
 
 
 @users_router.get("/me/preferences")
-def get_preferences(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    prefs = db.scalar(select(UserPreference).where(UserPreference.user_id == user.id))
+def get_preferences(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> dict[str, Any]:
+    prefs = service.get_or_create_preferences(db, user)
     return {
         "wake_time": prefs.wake_time,
         "sleep_time": prefs.sleep_time,
@@ -124,7 +132,7 @@ def put_preferences(
     payload: UserPreferenceUpdate,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-):
+) -> dict[str, Any]:
     prefs = service.update_preferences(db, user, payload)
     return {"user_id": user.id, "updated": True, "gym_available": prefs.gym_available}
 
@@ -134,41 +142,48 @@ def onboarding_stage(
     payload: OnboardingStageRequest,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-):
+) -> dict[str, object]:
     return service.submit_onboarding_stage(db, user, payload)
 
 
 @users_router.get("/me/consents")
-def list_consents(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    rows = db.scalars(select(UserConsent).where(UserConsent.user_id == user.id)).all()
-    return [
-        {
-            "consent_type": r.consent_type,
-            "policy_version": r.policy_version,
-            "granted": r.granted,
-            "granted_at": r.granted_at,
-            "revoked_at": r.revoked_at,
-        }
-        for r in rows
-    ]
+def list_consents(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> list[dict[str, Any]]:
+    return service.list_user_consents(db, user.id)
 
 
 @users_router.put("/me/consents")
 def update_consent(
     payload: ConsentUpdateRequest,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-):
-    row = service.upsert_consent(db, user, payload)
-    return {
-        "consent_type": row.consent_type,
-        "policy_version": row.policy_version,
-        "granted": row.granted,
-    }
+) -> dict[str, Any]:
+    def _apply() -> dict[str, Any]:
+        row = service.upsert_consent(db, user, payload)
+        return {
+            "consent_type": row.consent_type,
+            "policy_version": row.policy_version,
+            "granted": row.granted,
+            "granted_at": format_utc_iso(row.granted_at),
+            "revoked_at": format_utc_iso(row.revoked_at),
+        }
+
+    return execute_idempotent(
+        db,
+        user_id=user.id,
+        scope="identity:consent",
+        idempotency_key=idempotency_key,
+        payload=payload,
+        fn=_apply,
+    )
 
 
 @users_router.get("/me/account-centre")
-def get_account_centre(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_account_centre(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> dict[str, Any]:
     return service.get_account_centre(db, user)
 
 
@@ -177,7 +192,7 @@ def update_user_settings(
     payload: UserSettingsUpdate,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-):
+) -> dict[str, Any]:
     s = service.update_settings(db, user, payload.model_dump(exclude_unset=True))
     return {
         "default_post_visibility": s.default_post_visibility,
@@ -197,13 +212,14 @@ def change_password_route(
     payload: ChangePasswordRequest,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-):
+) -> dict[str, bool]:
     service.change_password(db, user, payload.current_password, payload.new_password)
     return {"changed": True}
 
 
 @users_router.post("/me/logout-all")
-def logout_all_route(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def logout_all_route(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> dict[str, int]:
     revoked = service.logout_all_sessions(db, user)
     return {"revoked_sessions": revoked}
-

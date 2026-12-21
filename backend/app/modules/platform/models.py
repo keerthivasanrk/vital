@@ -7,6 +7,7 @@ from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, JSONVariant, new_uuid, utcnow
+from app.core.feature_flags import FeatureFlag  # noqa: F401 - re-export FeatureFlag model
 
 
 class Notification(Base):
