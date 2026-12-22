@@ -1,5 +1,5 @@
 import "@/src/lib/i18n";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import {
@@ -18,14 +18,25 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import AuthAndSetupScreen from "@/app/auth";
+import WelcomeScreen from "@/app/welcome";
+import { OnboardingFlow } from "@/src/components/auth/OnboardingFlow";
 import { ToastProvider } from "@/src/components/ui/Toast";
 import { AuthProvider, useAuth } from "@/src/context/AuthContext";
 import { ThemeProvider, useTheme } from "@/src/context/ThemeContext";
 import { vitalQueryClient } from "@/src/lib/queryClient";
 import { initTelemetry } from "@/src/lib/telemetry";
 
+function UnauthenticatedGate() {
+  const [showAuth, setShowAuth] = useState(false);
+
+  if (showAuth) {
+    return <AuthAndSetupScreen onBackToWelcome={() => setShowAuth(false)} />;
+  }
+  return <WelcomeScreen onContinueToAuth={() => setShowAuth(true)} />;
+}
+
 function RootNavigator({ fontsReady }: { readonly fontsReady: boolean }) {
-  const { token, needsSetup, hydrating } = useAuth();
+  const { token, needsSetup, hydrating, completeSetup } = useAuth();
   const { palette } = useTheme();
 
   if (hydrating || !fontsReady) {
@@ -43,8 +54,22 @@ function RootNavigator({ fontsReady }: { readonly fontsReady: boolean }) {
     );
   }
 
-  if (!token || needsSetup) {
-    return <AuthAndSetupScreen />;
+  if (!token) {
+    return (
+      <>
+        <StatusBar style={palette.mode === "dark" ? "light" : "dark"} />
+        <UnauthenticatedGate />
+      </>
+    );
+  }
+
+  if (needsSetup) {
+    return (
+      <>
+        <StatusBar style={palette.mode === "dark" ? "light" : "dark"} />
+        <OnboardingFlow onComplete={completeSetup} />
+      </>
+    );
   }
 
   return (
@@ -59,6 +84,9 @@ function RootNavigator({ fontsReady }: { readonly fontsReady: boolean }) {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="welcome" options={{ headerShown: false }} />
+        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+        <Stack.Screen name="scientific-references" options={{ headerShown: false }} />
         <Stack.Screen name="fuel" options={{ title: "FUEL · Nutrition" }} />
         <Stack.Screen name="flow" options={{ title: "FLOW · Hydration" }} />
         <Stack.Screen name="train" options={{ title: "TRAIN · Fitness Engine" }} />

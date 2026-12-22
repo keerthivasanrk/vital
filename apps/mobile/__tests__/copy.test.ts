@@ -1,6 +1,8 @@
 import {
   formatActivityType,
+  formatConsentLabel,
   formatCookingRichness,
+  formatDietaryPattern,
   formatDifficulty,
   formatEvidenceStatus,
   formatExerciseCategory,
@@ -8,8 +10,10 @@ import {
   formatLeaderboardCategory,
   formatMealType,
   formatMissionStatus,
+  formatModality,
   formatNutrientConfidence,
   formatPostType,
+  formatReviewStatus,
   formatSubscriptionPlan,
   formatThemeMode,
   formatTrainingStyle,
@@ -117,6 +121,33 @@ describe("copy enum formatters", () => {
       formatNutrientConfidence,
       ["direct_match", "estimated", "reference_derived"],
     ],
+    [
+      "DietaryPattern",
+      formatDietaryPattern,
+      ["vegetarian", "eggitarian", "non_vegetarian", "vegan", "jain"],
+    ],
+    [
+      "TrainingModality",
+      formatModality,
+      ["gym", "home", "calisthenics", "running", "cycling", "yoga", "walking", "sports"],
+    ],
+    [
+      "ReferenceReviewStatus",
+      formatReviewStatus,
+      ["pending_clinical_signoff", "approved"],
+    ],
+    [
+      "ConsentType",
+      formatConsentLabel,
+      [
+        "health_data_processing",
+        "photo_analysis",
+        "ai_personalization",
+        "sensor_health_sync",
+        "analytics_telemetry",
+        "marketing_updates",
+      ],
+    ],
   ];
 
   it.each(cases)(
@@ -138,5 +169,9 @@ describe("copy enum formatters", () => {
     expect(formatEvidenceStatus("evidence_accepted")).toBe("Verified");
     expect(formatUtensilPreset("small_katori")).toBe("Small Katori");
     expect(formatTrainingStyle("general_fitness")).toBe("General Fitness");
+    expect(formatReviewStatus("pending_clinical_signoff")).toBe("Pending Clinical Review");
+    expect(formatReviewStatus("approved")).toBe("Clinician Reviewed");
+    expect(formatDietaryPattern("non_vegetarian")).toBe("Non-Vegetarian");
+    expect(formatConsentLabel("health_data_processing")).toBe("Health Data Processing (DPDP)");
   });
 });

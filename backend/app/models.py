@@ -36,8 +36,10 @@ from app.modules.health.models import (
     HealthMetric,
     HealthTarget,
     ProgressRecord,
+    SourceRegistry,
     UserGoal,
     UserGoalHistory,
+    UserHealthScreening,
 )
 from app.modules.identity.models import (
     RefreshToken,

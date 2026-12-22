@@ -72,6 +72,140 @@
         "title": "ActivityLogRequest",
         "type": "object"
       },
+      "AuraPlanResponse": {
+        "properties": {
+          "active_target": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Target"
+          },
+          "bmr_uncertainty_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bmr Uncertainty Note"
+          },
+          "calorie_range": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calorie Range"
+          },
+          "conservative_mode": {
+            "title": "Conservative Mode",
+            "type": "boolean"
+          },
+          "conservative_notices": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conservative Notices",
+            "type": "array"
+          },
+          "conservative_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conservative Reasons",
+            "type": "array"
+          },
+          "engine_version": {
+            "title": "Engine Version",
+            "type": "string"
+          },
+          "explanations": {
+            "additionalProperties": true,
+            "title": "Explanations",
+            "type": "object"
+          },
+          "formula_version": {
+            "title": "Formula Version",
+            "type": "string"
+          },
+          "hide_weight_trends": {
+            "title": "Hide Weight Trends",
+            "type": "boolean"
+          },
+          "is_qualitative_baseline": {
+            "title": "Is Qualitative Baseline",
+            "type": "boolean"
+          },
+          "metrics": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metrics"
+          },
+          "needs_clinical_review": {
+            "title": "Needs Clinical Review",
+            "type": "boolean"
+          },
+          "no_numbers_mode": {
+            "title": "No Numbers Mode",
+            "type": "boolean"
+          },
+          "non_diagnostic_notice": {
+            "default": "VITAL estimates are wellness guidance only, not medical diagnosis or treatment.",
+            "title": "Non Diagnostic Notice",
+            "type": "string"
+          },
+          "references": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "References",
+            "type": "array"
+          },
+          "screening": {
+            "$ref": "#/components/schemas/HealthScreeningResponse"
+          }
+        },
+        "required": [
+          "formula_version",
+          "engine_version",
+          "active_target",
+          "calorie_range",
+          "metrics",
+          "bmr_uncertainty_note",
+          "conservative_mode",
+          "conservative_reasons",
+          "conservative_notices",
+          "needs_clinical_review",
+          "no_numbers_mode",
+          "hide_weight_trends",
+          "is_qualitative_baseline",
+          "explanations",
+          "screening",
+          "references"
+        ],
+        "title": "AuraPlanResponse",
+        "type": "object"
+      },
       "AwardActivityRequest": {
         "properties": {
           "activity_code": {
@@ -728,6 +862,23 @@
         "title": "FeatureFlagUpdateRequest",
         "type": "object"
       },
+      "FirstWinRequest": {
+        "properties": {
+          "choice": {
+            "enum": [
+              "log_water",
+              "mobility_starter"
+            ],
+            "title": "Choice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "choice"
+        ],
+        "title": "FirstWinRequest",
+        "type": "object"
+      },
       "FoodRecognitionRequest": {
         "properties": {
           "bowl_mode": {
@@ -985,6 +1136,204 @@
           "active_targets"
         ],
         "title": "HealthOverviewResponse",
+        "type": "object"
+      },
+      "HealthScreeningRequest": {
+        "properties": {
+          "apply_no_numbers_suggestion": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apply No Numbers Suggestion"
+          },
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conditions",
+            "type": "array"
+          },
+          "ed_safeguard_flag": {
+            "default": false,
+            "title": "Ed Safeguard Flag",
+            "type": "boolean"
+          },
+          "injuries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Injuries",
+            "type": "array"
+          },
+          "medications": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Medications",
+            "type": "array"
+          },
+          "parq_flagged": {
+            "default": false,
+            "title": "Parq Flagged",
+            "type": "boolean"
+          },
+          "parq_responses": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Parq Responses",
+            "type": "object"
+          },
+          "pregnancy_or_breastfeeding": {
+            "default": false,
+            "title": "Pregnancy Or Breastfeeding",
+            "type": "boolean"
+          }
+        },
+        "title": "HealthScreeningRequest",
+        "type": "object"
+      },
+      "HealthScreeningResponse": {
+        "properties": {
+          "block_deficit": {
+            "title": "Block Deficit",
+            "type": "boolean"
+          },
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conditions",
+            "type": "array"
+          },
+          "conservative_mode": {
+            "title": "Conservative Mode",
+            "type": "boolean"
+          },
+          "conservative_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conservative Reasons",
+            "type": "array"
+          },
+          "ed_safeguard_flag": {
+            "title": "Ed Safeguard Flag",
+            "type": "boolean"
+          },
+          "injuries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Injuries",
+            "type": "array"
+          },
+          "max_deficit_kcal": {
+            "title": "Max Deficit Kcal",
+            "type": "integer"
+          },
+          "max_protein_per_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Protein Per Kg"
+          },
+          "medications": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Medications",
+            "type": "array"
+          },
+          "needs_clinical_review": {
+            "title": "Needs Clinical Review",
+            "type": "boolean"
+          },
+          "no_numbers_mode": {
+            "title": "No Numbers Mode",
+            "type": "boolean"
+          },
+          "notices": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notices",
+            "type": "array"
+          },
+          "parq_flagged": {
+            "title": "Parq Flagged",
+            "type": "boolean"
+          },
+          "parq_responses": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Parq Responses",
+            "type": "object"
+          },
+          "pregnancy_or_breastfeeding": {
+            "title": "Pregnancy Or Breastfeeding",
+            "type": "boolean"
+          },
+          "source_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "suggest_no_numbers": {
+            "title": "Suggest No Numbers",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "parq_responses",
+          "parq_flagged",
+          "conditions",
+          "medications",
+          "pregnancy_or_breastfeeding",
+          "injuries",
+          "ed_safeguard_flag",
+          "conservative_mode",
+          "conservative_reasons",
+          "needs_clinical_review",
+          "block_deficit",
+          "max_deficit_kcal",
+          "max_protein_per_kg",
+          "suggest_no_numbers",
+          "no_numbers_mode",
+          "notices",
+          "source_ids",
+          "updated_at"
+        ],
+        "title": "HealthScreeningResponse",
         "type": "object"
       },
       "HydrationLogRequest": {
@@ -1287,6 +1636,18 @@
             ],
             "title": "Muscle Mass Kg"
           },
+          "skip_reason": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip Reason"
+          },
           "waist_cm": {
             "anyOf": [
               {
@@ -1301,15 +1662,19 @@
             "title": "Waist Cm"
           },
           "weight_kg": {
-            "exclusiveMaximum": 400.0,
-            "exclusiveMinimum": 20.0,
-            "title": "Weight Kg",
-            "type": "number"
+            "anyOf": [
+              {
+                "exclusiveMaximum": 400.0,
+                "exclusiveMinimum": 20.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
           }
         },
-        "required": [
-          "weight_kg"
-        ],
         "title": "MeasurementCreateRequest",
         "type": "object"
       },
@@ -1392,16 +1757,43 @@
             "title": "Data",
             "type": "object"
           },
+          "finalize": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finalize"
+          },
+          "skipped": {
+            "default": false,
+            "title": "Skipped",
+            "type": "boolean"
+          },
           "stage": {
-            "maximum": 5.0,
+            "maximum": 13.0,
             "minimum": 1.0,
             "title": "Stage",
             "type": "integer"
+          },
+          "step_key": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Key"
           }
         },
         "required": [
-          "stage",
-          "data"
+          "stage"
         ],
         "title": "OnboardingStageRequest",
         "type": "object"
@@ -2013,6 +2405,11 @@
             "title": "Created At",
             "type": "string"
           },
+          "daily_reminder_cap": {
+            "default": 4,
+            "title": "Daily Reminder Cap",
+            "type": "integer"
+          },
           "date_of_birth": {
             "anyOf": [
               {
@@ -2024,6 +2421,17 @@
               }
             ],
             "title": "Date Of Birth"
+          },
+          "dietary_pattern": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dietary Pattern"
           },
           "display_name": {
             "title": "Display Name",
@@ -2058,6 +2466,11 @@
             ],
             "title": "Height Cm"
           },
+          "hide_weight_trends": {
+            "default": false,
+            "title": "Hide Weight Trends",
+            "type": "boolean"
+          },
           "highlighted_achievements": {
             "items": {
               "type": "string"
@@ -2084,9 +2497,31 @@
             ],
             "title": "Location City"
           },
+          "modalities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Modalities",
+            "type": "array"
+          },
+          "no_numbers_mode": {
+            "default": false,
+            "title": "No Numbers Mode",
+            "type": "boolean"
+          },
+          "notification_tone": {
+            "default": "gentle",
+            "title": "Notification Tone",
+            "type": "string"
+          },
           "onboarding_completed": {
             "title": "Onboarding Completed",
             "type": "boolean"
+          },
+          "onboarding_draft": {
+            "additionalProperties": true,
+            "title": "Onboarding Draft",
+            "type": "object"
           },
           "onboarding_stage": {
             "title": "Onboarding Stage",
@@ -2109,6 +2544,16 @@
           },
           "profile_theme": {
             "title": "Profile Theme",
+            "type": "string"
+          },
+          "quiet_hours_end": {
+            "default": "07:00",
+            "title": "Quiet Hours End",
+            "type": "string"
+          },
+          "quiet_hours_start": {
+            "default": "22:30",
+            "title": "Quiet Hours Start",
             "type": "string"
           },
           "role": {
@@ -2195,6 +2640,37 @@
             ],
             "title": "Cooking Availability"
           },
+          "daily_reminder_cap": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Reminder Cap"
+          },
+          "dietary_pattern": {
+            "anyOf": [
+              {
+                "enum": [
+                  "vegetarian",
+                  "eggitarian",
+                  "non_vegetarian",
+                  "vegan",
+                  "jain"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dietary Pattern"
+          },
           "dietary_restrictions": {
             "anyOf": [
               {
@@ -2248,6 +2724,36 @@
             ],
             "title": "Home Equipment"
           },
+          "modalities": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modalities"
+          },
+          "notification_tone": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gentle",
+                  "direct",
+                  "quiet"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notification Tone"
+          },
           "preferred_workout_time": {
             "anyOf": [
               {
@@ -2258,6 +2764,28 @@
               }
             ],
             "title": "Preferred Workout Time"
+          },
+          "quiet_hours_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quiet Hours End"
+          },
+          "quiet_hours_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quiet Hours Start"
           },
           "sleep_time": {
             "anyOf": [
@@ -2536,6 +3064,17 @@
             ],
             "title": "Default Post Visibility"
           },
+          "hide_weight_trends": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hide Weight Trends"
+          },
           "is_private_account": {
             "anyOf": [
               {
@@ -2546,6 +3085,17 @@
               }
             ],
             "title": "Is Private Account"
+          },
+          "no_numbers_mode": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Numbers Mode"
           },
           "reduced_motion": {
             "anyOf": [
@@ -4026,6 +4576,32 @@
         ]
       }
     },
+    "/api/v1/health/aura-plan": {
+      "get": {
+        "operationId": "aura_plan_api_v1_health_aura_plan_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuraPlanResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Aura Plan",
+        "tags": [
+          "health"
+        ]
+      }
+    },
     "/api/v1/health/calculate/bmi": {
       "post": {
         "operationId": "calc_bmi_api_v1_health_calculate_bmi_post",
@@ -4261,6 +4837,25 @@
         ]
       }
     },
+    "/api/v1/health/sample-day": {
+      "get": {
+        "operationId": "sample_day_api_v1_health_sample_day_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sample Day",
+        "tags": [
+          "health"
+        ]
+      }
+    },
     "/api/v1/health/scientific-references": {
       "get": {
         "operationId": "scientific_references_api_v1_health_scientific_references_get",
@@ -4275,6 +4870,76 @@
           }
         },
         "summary": "Scientific References",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/health/screening": {
+      "get": {
+        "operationId": "read_screening_api_v1_health_screening_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthScreeningResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Screening",
+        "tags": [
+          "health"
+        ]
+      },
+      "post": {
+        "operationId": "submit_screening_api_v1_health_screening_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HealthScreeningRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthScreeningResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Screening",
         "tags": [
           "health"
         ]
@@ -5061,6 +5726,72 @@
         "summary": "Nutrition Targets",
         "tags": [
           "nutrition"
+        ]
+      }
+    },
+    "/api/v1/onboarding/first-win": {
+      "post": {
+        "operationId": "onboarding_first_win_api_v1_onboarding_first_win_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirstWinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Onboarding First Win Api V1 Onboarding First Win Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Onboarding First Win",
+        "tags": [
+          "onboarding"
         ]
       }
     },

@@ -96,6 +96,13 @@ class UserPreference(Base):
     home_equipment: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
     food_preferences: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
     dietary_restrictions: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    dietary_pattern: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    modalities: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    onboarding_draft: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
+    notification_tone: Mapped[str] = mapped_column(String(24), nullable=False, default="gentle")
+    daily_reminder_cap: Mapped[int] = mapped_column(Integer, nullable=False, default=4)
+    quiet_hours_start: Mapped[str] = mapped_column(String(16), nullable=False, default="22:30")
+    quiet_hours_end: Mapped[str] = mapped_column(String(16), nullable=False, default="07:00")
     cooking_availability: Mapped[str] = mapped_column(String(32), nullable=False, default="moderate")
     typical_meal_times: Mapped[dict[str, str]] = mapped_column(
         JSONVariant,
@@ -127,6 +134,8 @@ class UserSettings(Base):
     theme_preference: Mapped[str] = mapped_column(String(16), nullable=False, default="system")
     two_factor_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     reduced_motion: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    no_numbers_mode: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    hide_weight_trends: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow
     )

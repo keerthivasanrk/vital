@@ -10,7 +10,7 @@ from app.core.database import format_utc_iso, get_db
 from app.core.outbox import execute_idempotent
 from app.core.permissions import get_current_user
 from app.modules.identity import service
-from app.modules.identity.models import User, UserProfile
+from app.modules.identity.models import User, UserPreference, UserProfile, UserSettings
 from app.modules.identity.schemas import (
     ChangePasswordRequest,
     ConsentUpdateRequest,
@@ -56,6 +56,8 @@ def logout(
 @users_router.get("/me", response_model=UserMeResponse)
 def get_me(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> UserMeResponse:
     profile = db.scalar(select(UserProfile).where(UserProfile.user_id == user.id))
+    prefs = db.scalar(select(UserPreference).where(UserPreference.user_id == user.id))
+    settings = db.scalar(select(UserSettings).where(UserSettings.user_id == user.id))
     return UserMeResponse(
         id=user.id,
         email=user.email,
@@ -77,6 +79,15 @@ def get_me(user: User = Depends(get_current_user), db: Session = Depends(get_db)
         location_city=profile.location_city if profile else None,
         preferred_language=profile.preferred_language if profile else "en",
         timezone=profile.timezone if profile else "Asia/Kolkata",
+        no_numbers_mode=settings.no_numbers_mode if settings else False,
+        hide_weight_trends=settings.hide_weight_trends if settings else False,
+        dietary_pattern=prefs.dietary_pattern if prefs else None,
+        modalities=prefs.modalities if prefs else [],
+        onboarding_draft=prefs.onboarding_draft if prefs else {},
+        notification_tone=prefs.notification_tone if prefs else "gentle",
+        daily_reminder_cap=prefs.daily_reminder_cap if prefs else 4,
+        quiet_hours_start=prefs.quiet_hours_start if prefs else "22:30",
+        quiet_hours_end=prefs.quiet_hours_end if prefs else "07:00",
         created_at=user.created_at,
     )
 
@@ -120,6 +131,13 @@ def get_preferences(
         "home_equipment": prefs.home_equipment,
         "food_preferences": prefs.food_preferences,
         "dietary_restrictions": prefs.dietary_restrictions,
+        "dietary_pattern": prefs.dietary_pattern,
+        "modalities": prefs.modalities,
+        "onboarding_draft": prefs.onboarding_draft,
+        "notification_tone": prefs.notification_tone,
+        "daily_reminder_cap": prefs.daily_reminder_cap,
+        "quiet_hours_start": prefs.quiet_hours_start,
+        "quiet_hours_end": prefs.quiet_hours_end,
         "cooking_availability": prefs.cooking_availability,
         "typical_meal_times": prefs.typical_meal_times,
         "approximate_food_budget_inr": prefs.approximate_food_budget_inr,
@@ -204,6 +222,8 @@ def update_user_settings(
         "theme_preference": s.theme_preference,
         "two_factor_enabled": s.two_factor_enabled,
         "reduced_motion": s.reduced_motion,
+        "no_numbers_mode": s.no_numbers_mode,
+        "hide_weight_trends": s.hide_weight_trends,
     }
 
 

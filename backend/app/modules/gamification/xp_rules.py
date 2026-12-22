@@ -30,6 +30,7 @@ XP_ACTIVITY_VALUES: Final[dict[str, int]] = {
     "weekly_challenge": 100,
     "weekly_consistency": 150,
     "personal_milestone": 75,
+    "onboarding_first_win": 15,
 }
 
 T0_SELF_REPORT_XP_VALUES: Final[dict[str, int]] = {
@@ -37,6 +38,7 @@ T0_SELF_REPORT_XP_VALUES: Final[dict[str, int]] = {
     "movement_goal": 10,
     "hydration_target": 5,
     "meal_logging": 5,
+    "onboarding_first_win": 15,
 }
 
 DAILY_XP_CAPS_BY_CODE: Final[dict[str, int]] = {
@@ -47,6 +49,7 @@ DAILY_XP_CAPS_BY_CODE: Final[dict[str, int]] = {
     "weekly_challenge": 100,
     "weekly_consistency": 150,
     "personal_milestone": 150,
+    "onboarding_first_win": 15,
 }
 
 T0_DAILY_XP_CAPS_BY_CODE: Final[dict[str, int]] = {
@@ -54,6 +57,7 @@ T0_DAILY_XP_CAPS_BY_CODE: Final[dict[str, int]] = {
     "movement_goal": 10,
     "hydration_target": 5,
     "meal_logging": 5,
+    "onboarding_first_win": 15,
 }
 
 EVIDENCE_ALLOWED_ACTIVITY_CODES: Final[dict[str, set[str]]] = {

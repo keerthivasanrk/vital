@@ -25,7 +25,6 @@ from app.modules.identity.consents import (
 from app.modules.identity.models import (
     RefreshToken,
     User,
-    UserConsent,
     UserPreference,
     UserProfile,
     UserSettings,
@@ -136,7 +135,6 @@ def get_account_centre(db: Session, user: User) -> dict[str, Any]:
         db.add(settings)
         db.commit()
         db.refresh(settings)
-    consents = db.scalars(select(UserConsent).where(UserConsent.user_id == user.id)).all()
     active_sessions = db.scalars(
         select(RefreshToken).where(
             RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None)
@@ -161,6 +159,8 @@ def get_account_centre(db: Session, user: User) -> dict[str, Any]:
             "theme_preference": settings.theme_preference,
             "two_factor_enabled": settings.two_factor_enabled,
             "reduced_motion": settings.reduced_motion,
+            "no_numbers_mode": settings.no_numbers_mode,
+            "hide_weight_trends": settings.hide_weight_trends,
         },
         "security": {
             "active_sessions_count": len(active_sessions),
@@ -173,16 +173,7 @@ def get_account_centre(db: Session, user: User) -> dict[str, Any]:
                 for s in active_sessions[:10]
             ],
         },
-        "consents": [
-            {
-                "consent_type": c.consent_type,
-                "policy_version": c.policy_version,
-                "granted": c.granted,
-                "granted_at": format_utc_iso(c.granted_at),
-                "revoked_at": format_utc_iso(c.revoked_at),
-            }
-            for c in consents
-        ],
+        "consents": list_user_consents(db, user.id),
     }
 
 

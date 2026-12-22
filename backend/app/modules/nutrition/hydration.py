@@ -45,7 +45,11 @@ def get_hydration_today(
         .where(HealthMeasurement.user_id == user.id)
         .order_by(desc(HealthMeasurement.recorded_at))
     )
-    base_ml = target_row.hydration_ml if target_row else round((meas.weight_kg if meas else 68.0) * 35.0)
+    base_ml = (
+        target_row.hydration_ml
+        if target_row
+        else round((meas.weight_kg if meas and meas.weight_kg is not None else 68.0) * 35.0)
+    )
     extra_heat = 350 if hot_climate else 0
     extra_sweat = round((exercise_minutes / 30.0) * 250) if exercise_minutes > 0 else 0
     personalized_target_ml = max(1500, min(4800, base_ml + extra_heat + extra_sweat))

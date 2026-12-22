@@ -1,7 +1,7 @@
-"""Pydantic schemas for Health Calculations, Measurements, and Goals."""
+"""Pydantic schemas for Health Calculations, Measurements, Goals, Screening, and Aura Plan."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -35,7 +35,7 @@ class TDEECalcRequest(BaseModel):
 
 
 class MeasurementCreateRequest(BaseModel):
-    weight_kg: float = Field(gt=20, lt=400)
+    weight_kg: float | None = Field(default=None, gt=20, lt=400)
     height_cm: float | None = Field(default=None, gt=80, lt=260)
     waist_cm: float | None = Field(default=None, gt=30, lt=250)
     body_fat_pct: float | None = Field(default=None, ge=3, le=70)
@@ -49,6 +49,7 @@ class MeasurementCreateRequest(BaseModel):
     ] = "moderately_active"
     is_clinical_measured: bool = False
     body_measurements: dict[str, float] = Field(default_factory=dict)
+    skip_reason: str | None = Field(default=None, max_length=64)
 
 
 class GoalCreateRequest(BaseModel):
@@ -82,4 +83,59 @@ class ProgressWindowResponse(BaseModel):
     weight_delta_kg: float | None
     waist_delta_cm: float | None
     recorded_at_latest: datetime | None
+
+
+class HealthScreeningRequest(BaseModel):
+    parq_responses: dict[str, bool] = Field(default_factory=dict)
+    parq_flagged: bool = False
+    conditions: list[str] = Field(default_factory=list)
+    medications: list[str] = Field(default_factory=list)
+    pregnancy_or_breastfeeding: bool = False
+    injuries: list[str] = Field(default_factory=list)
+    ed_safeguard_flag: bool = False
+    apply_no_numbers_suggestion: bool | None = None
+
+
+class HealthScreeningResponse(BaseModel):
+    user_id: str
+    parq_responses: dict[str, bool]
+    parq_flagged: bool
+    conditions: list[str]
+    medications: list[str]
+    pregnancy_or_breastfeeding: bool
+    injuries: list[str]
+    ed_safeguard_flag: bool
+    conservative_mode: bool
+    conservative_reasons: list[str]
+    needs_clinical_review: bool
+    block_deficit: bool
+    max_deficit_kcal: int
+    max_protein_per_kg: float | None
+    suggest_no_numbers: bool
+    no_numbers_mode: bool
+    notices: list[str]
+    source_ids: list[str]
+    updated_at: str | None
+
+
+class AuraPlanResponse(BaseModel):
+    formula_version: str
+    engine_version: str
+    active_target: dict[str, Any] | None
+    calorie_range: dict[str, Any] | None
+    metrics: dict[str, Any] | None
+    bmr_uncertainty_note: str | None
+    conservative_mode: bool
+    conservative_reasons: list[str]
+    conservative_notices: list[str]
+    needs_clinical_review: bool
+    no_numbers_mode: bool
+    hide_weight_trends: bool
+    is_qualitative_baseline: bool
+    explanations: dict[str, Any]
+    screening: HealthScreeningResponse
+    references: list[dict[str, Any]]
+    non_diagnostic_notice: str = (
+        "VITAL estimates are wellness guidance only, not medical diagnosis or treatment."
+    )
 

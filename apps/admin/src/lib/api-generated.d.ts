@@ -483,6 +483,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/health/aura-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Aura Plan */
+        get: operations["aura_plan_api_v1_health_aura_plan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/calculate/bmi": {
         parameters: {
             query?: never;
@@ -585,6 +602,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/health/sample-day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sample Day */
+        get: operations["sample_day_api_v1_health_sample_day_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/scientific-references": {
         parameters: {
             query?: never;
@@ -596,6 +630,24 @@ export interface paths {
         get: operations["scientific_references_api_v1_health_scientific_references_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/health/screening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Screening */
+        get: operations["read_screening_api_v1_health_screening_get"];
+        put?: never;
+        /** Submit Screening */
+        post: operations["submit_screening_api_v1_health_screening_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -869,6 +921,23 @@ export interface paths {
         get: operations["nutrition_targets_api_v1_nutrition_targets_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding/first-win": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Onboarding First Win */
+        post: operations["onboarding_first_win_api_v1_onboarding_first_win_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1895,6 +1964,55 @@ export interface components {
              */
             steps: number;
         };
+        /** AuraPlanResponse */
+        AuraPlanResponse: {
+            /** Active Target */
+            active_target: {
+                [key: string]: unknown;
+            } | null;
+            /** Bmr Uncertainty Note */
+            bmr_uncertainty_note: string | null;
+            /** Calorie Range */
+            calorie_range: {
+                [key: string]: unknown;
+            } | null;
+            /** Conservative Mode */
+            conservative_mode: boolean;
+            /** Conservative Notices */
+            conservative_notices: string[];
+            /** Conservative Reasons */
+            conservative_reasons: string[];
+            /** Engine Version */
+            engine_version: string;
+            /** Explanations */
+            explanations: {
+                [key: string]: unknown;
+            };
+            /** Formula Version */
+            formula_version: string;
+            /** Hide Weight Trends */
+            hide_weight_trends: boolean;
+            /** Is Qualitative Baseline */
+            is_qualitative_baseline: boolean;
+            /** Metrics */
+            metrics: {
+                [key: string]: unknown;
+            } | null;
+            /** Needs Clinical Review */
+            needs_clinical_review: boolean;
+            /** No Numbers Mode */
+            no_numbers_mode: boolean;
+            /**
+             * Non Diagnostic Notice
+             * @default VITAL estimates are wellness guidance only, not medical diagnosis or treatment.
+             */
+            non_diagnostic_notice: string;
+            /** References */
+            references: {
+                [key: string]: unknown;
+            }[];
+            screening: components["schemas"]["HealthScreeningResponse"];
+        };
         /** AwardActivityRequest */
         AwardActivityRequest: {
             /** Activity Code */
@@ -2107,6 +2225,14 @@ export interface components {
             /** Enabled */
             enabled: boolean;
         };
+        /** FirstWinRequest */
+        FirstWinRequest: {
+            /**
+             * Choice
+             * @enum {string}
+             */
+            choice: "log_water" | "mobility_starter";
+        };
         /** FoodRecognitionRequest */
         FoodRecognitionRequest: {
             /**
@@ -2198,6 +2324,79 @@ export interface components {
             latest_metrics: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** HealthScreeningRequest */
+        HealthScreeningRequest: {
+            /** Apply No Numbers Suggestion */
+            apply_no_numbers_suggestion?: boolean | null;
+            /** Conditions */
+            conditions?: string[];
+            /**
+             * Ed Safeguard Flag
+             * @default false
+             */
+            ed_safeguard_flag: boolean;
+            /** Injuries */
+            injuries?: string[];
+            /** Medications */
+            medications?: string[];
+            /**
+             * Parq Flagged
+             * @default false
+             */
+            parq_flagged: boolean;
+            /** Parq Responses */
+            parq_responses?: {
+                [key: string]: boolean;
+            };
+            /**
+             * Pregnancy Or Breastfeeding
+             * @default false
+             */
+            pregnancy_or_breastfeeding: boolean;
+        };
+        /** HealthScreeningResponse */
+        HealthScreeningResponse: {
+            /** Block Deficit */
+            block_deficit: boolean;
+            /** Conditions */
+            conditions: string[];
+            /** Conservative Mode */
+            conservative_mode: boolean;
+            /** Conservative Reasons */
+            conservative_reasons: string[];
+            /** Ed Safeguard Flag */
+            ed_safeguard_flag: boolean;
+            /** Injuries */
+            injuries: string[];
+            /** Max Deficit Kcal */
+            max_deficit_kcal: number;
+            /** Max Protein Per Kg */
+            max_protein_per_kg: number | null;
+            /** Medications */
+            medications: string[];
+            /** Needs Clinical Review */
+            needs_clinical_review: boolean;
+            /** No Numbers Mode */
+            no_numbers_mode: boolean;
+            /** Notices */
+            notices: string[];
+            /** Parq Flagged */
+            parq_flagged: boolean;
+            /** Parq Responses */
+            parq_responses: {
+                [key: string]: boolean;
+            };
+            /** Pregnancy Or Breastfeeding */
+            pregnancy_or_breastfeeding: boolean;
+            /** Source Ids */
+            source_ids: string[];
+            /** Suggest No Numbers */
+            suggest_no_numbers: boolean;
+            /** Updated At */
+            updated_at: string | null;
+            /** User Id */
+            user_id: string;
         };
         /** HydrationLogRequest */
         HydrationLogRequest: {
@@ -2297,10 +2496,12 @@ export interface components {
             is_clinical_measured: boolean;
             /** Muscle Mass Kg */
             muscle_mass_kg?: number | null;
+            /** Skip Reason */
+            skip_reason?: string | null;
             /** Waist Cm */
             waist_cm?: number | null;
             /** Weight Kg */
-            weight_kg: number;
+            weight_kg?: number | null;
         };
         /** NotificationPrefUpdate */
         NotificationPrefUpdate: {
@@ -2320,11 +2521,20 @@ export interface components {
         /** OnboardingStageRequest */
         OnboardingStageRequest: {
             /** Data */
-            data: {
+            data?: {
                 [key: string]: unknown;
             };
+            /** Finalize */
+            finalize?: boolean | null;
+            /**
+             * Skipped
+             * @default false
+             */
+            skipped: boolean;
             /** Stage */
             stage: number;
+            /** Step Key */
+            step_key?: string | null;
         };
         /** PostCreateRequest */
         PostCreateRequest: {
@@ -2581,8 +2791,15 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Daily Reminder Cap
+             * @default 4
+             */
+            daily_reminder_cap: number;
             /** Date Of Birth */
             date_of_birth: string | null;
+            /** Dietary Pattern */
+            dietary_pattern?: string | null;
             /** Display Name */
             display_name: string;
             /** Email */
@@ -2591,6 +2808,11 @@ export interface components {
             fitness_interests: string[];
             /** Height Cm */
             height_cm: number | null;
+            /**
+             * Hide Weight Trends
+             * @default false
+             */
+            hide_weight_trends: boolean;
             /** Highlighted Achievements */
             highlighted_achievements: string[];
             /** Id */
@@ -2599,8 +2821,24 @@ export interface components {
             is_adult_verified: boolean;
             /** Location City */
             location_city: string | null;
+            /** Modalities */
+            modalities?: string[];
+            /**
+             * No Numbers Mode
+             * @default false
+             */
+            no_numbers_mode: boolean;
+            /**
+             * Notification Tone
+             * @default gentle
+             */
+            notification_tone: string;
             /** Onboarding Completed */
             onboarding_completed: boolean;
+            /** Onboarding Draft */
+            onboarding_draft?: {
+                [key: string]: unknown;
+            };
             /** Onboarding Stage */
             onboarding_stage: number;
             /** Phone */
@@ -2609,6 +2847,16 @@ export interface components {
             preferred_language: string;
             /** Profile Theme */
             profile_theme: string;
+            /**
+             * Quiet Hours End
+             * @default 07:00
+             */
+            quiet_hours_end: string;
+            /**
+             * Quiet Hours Start
+             * @default 22:30
+             */
+            quiet_hours_start: string;
             /** Role */
             role: string;
             /** Timezone */
@@ -2624,6 +2872,10 @@ export interface components {
             available_workout_minutes?: number | null;
             /** Cooking Availability */
             cooking_availability?: string | null;
+            /** Daily Reminder Cap */
+            daily_reminder_cap?: number | null;
+            /** Dietary Pattern */
+            dietary_pattern?: ("vegetarian" | "eggitarian" | "non_vegetarian" | "vegan" | "jain") | null;
             /** Dietary Restrictions */
             dietary_restrictions?: string[] | null;
             /** Food Preferences */
@@ -2632,8 +2884,16 @@ export interface components {
             gym_available?: boolean | null;
             /** Home Equipment */
             home_equipment?: string[] | null;
+            /** Modalities */
+            modalities?: string[] | null;
+            /** Notification Tone */
+            notification_tone?: ("gentle" | "direct" | "quiet") | null;
             /** Preferred Workout Time */
             preferred_workout_time?: string | null;
+            /** Quiet Hours End */
+            quiet_hours_end?: string | null;
+            /** Quiet Hours Start */
+            quiet_hours_start?: string | null;
             /** Sleep Time */
             sleep_time?: string | null;
             /** Training Preferences */
@@ -2686,8 +2946,12 @@ export interface components {
             allow_messages_from?: ("everyone" | "chasers" | "friends") | null;
             /** Default Post Visibility */
             default_post_visibility?: ("public" | "friends" | "private") | null;
+            /** Hide Weight Trends */
+            hide_weight_trends?: boolean | null;
             /** Is Private Account */
             is_private_account?: boolean | null;
+            /** No Numbers Mode */
+            no_numbers_mode?: boolean | null;
             /** Reduced Motion */
             reduced_motion?: boolean | null;
             /** Show On Leaderboards */
@@ -3643,6 +3907,26 @@ export interface operations {
             };
         };
     };
+    aura_plan_api_v1_health_aura_plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuraPlanResponse"];
+                };
+            };
+        };
+    };
     calc_bmi_api_v1_health_calculate_bmi_post: {
         parameters: {
             query?: never;
@@ -3826,6 +4110,26 @@ export interface operations {
             };
         };
     };
+    sample_day_api_v1_health_sample_day_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
     scientific_references_api_v1_health_scientific_references_get: {
         parameters: {
             query?: never;
@@ -3842,6 +4146,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    read_screening_api_v1_health_screening_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthScreeningResponse"];
+                };
+            };
+        };
+    };
+    submit_screening_api_v1_health_screening_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HealthScreeningRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthScreeningResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -4371,6 +4728,43 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    onboarding_first_win_api_v1_onboarding_first_win_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FirstWinRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

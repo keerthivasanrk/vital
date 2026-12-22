@@ -78,6 +78,10 @@ jobs:
         working-directory: backend
         run: python ../scripts/ci/check_openapi_sync.py
 
+      - name: Verify Health Engine source attribution & registry integrity
+        working-directory: backend
+        run: python ../scripts/ci/check_health_sources.py
+
   mobile:
     runs-on: ubuntu-latest
     steps:

@@ -35,6 +35,7 @@ from app.modules.health.models import (
     ProgressRecord,
     UserGoal,
     UserGoalHistory,
+    UserHealthScreening,
 )
 from app.modules.identity.models import (
     RefreshToken,
@@ -127,6 +128,7 @@ def delete_user_account_dpdp(
         HealthMeasurement,
         HealthMetric,
         HealthTarget,
+        UserHealthScreening,
         UserGoal,
         UserGoalHistory,
         ProgressRecord,

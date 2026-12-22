@@ -29,11 +29,13 @@ export function useAccountCentreState() {
   } = useTheme();
   const [privateAcct, setPrivateAcct] = useState(false);
   const [leaderboards, setLeaderboards] = useState(false);
+  const [noNumbersMode, setNoNumbersMode] = useState(false);
+  const [hideWeightTrends, setHideWeightTrends] = useState(false);
   const [healthConsent, setHealthConsent] = useState(false);
   const [twoFA, setTwoFA] = useState(false);
   const [activeSessions, setActiveSessions] = useState(1);
   const [subPlan, setSubPlan] = useState("free");
-  const [refs, setRefs] = useState<ScientificRefItem[]>([]);
+  const [refs, setRefs] = useState<readonly ScientificRefItem[]>([]);
   const [showRefs, setShowRefs] = useState(false);
   const [showPwdSheet, setShowPwdSheet] = useState(false);
   const [updatingPwd, setUpdatingPwd] = useState(false);
@@ -62,6 +64,8 @@ export function useAccountCentreState() {
       });
       setPrivateAcct(ac.settings.is_private_account);
       setLeaderboards(ac.settings.show_on_leaderboards);
+      setNoNumbersMode(Boolean(ac.settings.no_numbers_mode));
+      setHideWeightTrends(Boolean(ac.settings.hide_weight_trends));
       setTwoFA(ac.settings.two_factor_enabled);
       setActiveSessions(ac.security.active_sessions_count);
       setSubPlan(sub.plan_code);
@@ -96,6 +100,16 @@ export function useAccountCentreState() {
   function toggleHaptics(enabled: boolean): void {
     setHapticsEnabled(enabled);
     setStatusMsg(enabled ? "Haptic feedback enabled." : "Haptic feedback disabled.");
+  }
+
+  function toggleNoNumbersMode(enabled: boolean): void {
+    setNoNumbersMode(enabled);
+    void updateSetting({ no_numbers_mode: enabled });
+  }
+
+  function toggleHideWeightTrends(enabled: boolean): void {
+    setHideWeightTrends(enabled);
+    void updateSetting({ hide_weight_trends: enabled });
   }
 
   async function toggleHealthConsent(granted: boolean): Promise<void> {
@@ -187,6 +201,10 @@ export function useAccountCentreState() {
     toggleReducedMotion,
     hapticsEnabled,
     toggleHaptics,
+    noNumbersMode,
+    toggleNoNumbersMode,
+    hideWeightTrends,
+    toggleHideWeightTrends,
     privateAcct,
     setPrivateAcct,
     leaderboards,

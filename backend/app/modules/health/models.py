@@ -16,8 +16,8 @@ class HealthMeasurement(Base):
     user_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    weight_kg: Mapped[float] = mapped_column(Float, nullable=False)
-    height_cm: Mapped[float] = mapped_column(Float, nullable=False)
+    weight_kg: Mapped[float | None] = mapped_column(Float, nullable=True)
+    height_cm: Mapped[float | None] = mapped_column(Float, nullable=True)
     waist_cm: Mapped[float | None] = mapped_column(Float, nullable=True)
     body_fat_pct: Mapped[float | None] = mapped_column(Float, nullable=True)
     muscle_mass_kg: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -45,6 +45,8 @@ class HealthMetric(Base):
     tdee_kcal: Mapped[float] = mapped_column(Float, nullable=False)
     activity_factor: Mapped[float] = mapped_column(Float, nullable=False)
     safety_notes: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    source_ids: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    bmr_uncertainty_note: Mapped[str | None] = mapped_column(String(512), nullable=True)
     is_estimated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     calculated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
@@ -88,7 +90,12 @@ class HealthTarget(Base):
         String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     formula_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    engine_version: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="vital-health-v2.0.0"
+    )
     calorie_target_kcal: Mapped[int] = mapped_column(Integer, nullable=False)
+    calorie_range_min: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    calorie_range_max: Mapped[int | None] = mapped_column(Integer, nullable=True)
     protein_g: Mapped[int] = mapped_column(Integer, nullable=False)
     carbs_g: Mapped[int] = mapped_column(Integer, nullable=False)
     fat_g: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -97,8 +104,55 @@ class HealthTarget(Base):
     daily_steps_target: Mapped[int] = mapped_column(Integer, nullable=False, default=8000)
     micronutrient_targets: Mapped[dict[str, float]] = mapped_column(JSONVariant, nullable=False, default=dict)
     safety_adjustments: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    source_ids: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    explanations: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
+    conservative_mode: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     calculated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class SourceRegistry(Base):
+    __tablename__ = "source_registry"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    org: Mapped[str] = mapped_column(String(120), nullable=False)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    publication_year: Mapped[int] = mapped_column(Integer, nullable=False)
+    url: Mapped[str] = mapped_column(String(512), nullable=False)
+    version: Mapped[str] = mapped_column(String(32), nullable=False)
+    licence: Mapped[str] = mapped_column(String(120), nullable=False)
+    intended_population: Mapped[str] = mapped_column(String(255), nullable=False)
+    mapped_rule: Mapped[str] = mapped_column(String(512), nullable=False)
+    evidence_limitation: Mapped[str] = mapped_column(String(512), nullable=False)
+    last_verified_at: Mapped[str] = mapped_column(String(32), nullable=False)
+    reviewer: Mapped[str] = mapped_column(String(120), nullable=False)
+    review_status: Mapped[str] = mapped_column(
+        String(48), nullable=False, default="pending_clinical_signoff"
+    )
+    review_notes: Mapped[str] = mapped_column(String(512), nullable=False, default="")
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+
+
+class UserHealthScreening(Base):
+    __tablename__ = "user_health_screenings"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False
+    )
+    parq_responses: Mapped[dict[str, bool]] = mapped_column(JSONVariant, nullable=False, default=dict)
+    parq_flagged: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    conditions: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    medications: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    pregnancy_or_breastfeeding: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    injuries: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    ed_safeguard_flag: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    conservative_mode: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    conservative_reasons: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    needs_clinical_review: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow
+    )
 
 
 class ProgressRecord(Base):

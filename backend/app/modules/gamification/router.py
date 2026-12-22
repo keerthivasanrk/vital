@@ -19,9 +19,12 @@ from app.modules.gamification.models import (
     UserAchievement,
     XpLedger,
 )
+from app.modules.gamification.onboarding_win import onboarding_router
 from app.modules.gamification.xp_rules import EVIDENCE_ALLOWED_ACTIVITY_CODES
 from app.modules.identity.models import User
 from app.modules.verification.models import ActivityEvidence
+
+__all__ = ["gamification_router", "onboarding_router"]
 
 gamification_router = APIRouter(prefix="/gamification", tags=["gamification"])
 

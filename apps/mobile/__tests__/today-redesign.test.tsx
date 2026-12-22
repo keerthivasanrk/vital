@@ -151,6 +151,7 @@ describe("Stage 3 Today Screen Redesign", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockIsDemoUser = false;
+    jest.spyOn(Date.prototype, "getHours").mockReturnValue(10);
   });
 
   afterEach(() => {

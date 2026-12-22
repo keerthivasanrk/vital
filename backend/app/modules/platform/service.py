@@ -9,6 +9,7 @@ from app.core.errors import VitalAppError
 from app.core.outbox import record_audit
 from app.modules.fitness.models import WorkoutSession
 from app.modules.identity.models import User
+from app.modules.identity.service import register_onboarding_stage_handler
 from app.modules.nutrition.models import Meal
 from app.modules.platform.billing_service import (
     PLANS_CATALOG,
@@ -18,7 +19,7 @@ from app.modules.platform.billing_service import (
     process_revenuecat_webhook,
 )
 from app.modules.platform.dpdp_service import delete_user_account_dpdp, export_user_data
-from app.modules.platform.models import Subscription
+from app.modules.platform.models import NotificationPreference, Subscription
 from app.modules.social.models import Post, Report
 from app.modules.verification.models import ActivityEvidence, VerificationResult
 
@@ -153,3 +154,24 @@ def hide_reported_post_admin(
     )
     db.commit()
     return {"report_id": rep.id, "post_id": post.id, "status": rep.status}
+
+
+def _handle_onboarding_stage_9(db: Session, user: User, data: dict[str, object]) -> None:
+    pref = db.get(NotificationPreference, user.id)
+    if pref is None:
+        pref = NotificationPreference(user_id=user.id)
+        db.add(pref)
+    for field_name in (
+        "workout_reminders",
+        "meal_reminders",
+        "hydration_reminders",
+        "social_notifications",
+        "quiet_hours_start",
+        "quiet_hours_end",
+    ):
+        val = data.get(field_name)
+        if val is not None:
+            setattr(pref, field_name, val)
+
+
+register_onboarding_stage_handler(9, _handle_onboarding_stage_9)

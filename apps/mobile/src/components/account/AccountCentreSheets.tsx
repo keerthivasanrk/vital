@@ -1,5 +1,6 @@
 import React from "react";
 import { Text } from "react-native";
+import { Badge } from "@/src/components/ui/Badge";
 import { EmptyState } from "@/src/components/ui/EmptyState";
 import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
 import { VitalBottomSheet } from "@/src/components/ui/VitalBottomSheet";
@@ -7,14 +8,11 @@ import { VitalButton } from "@/src/components/ui/VitalButton";
 import { VitalInput } from "@/src/components/ui/VitalInput";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useTheme } from "@/src/context/ThemeContext";
+import type { ScientificReferenceItem } from "@/src/lib/api";
+import { formatReviewStatus } from "@/src/lib/copy";
 import { TYPE } from "@/src/theme/tokens";
 
-export interface ScientificRefItem {
-  readonly id: string;
-  readonly source: string;
-  readonly publication_year: number;
-  readonly mapped_rule: string;
-}
+export type ScientificRefItem = ScientificReferenceItem;
 
 interface AccountCentreSheetsProps {
   readonly showRefs: boolean;
@@ -76,7 +74,11 @@ export function AccountCentreSheets({
           />
         ) : (
           refs.map((r) => (
-            <VitalSurface key={r.id} elevated style={{ gap: 4 }}>
+            <VitalSurface key={r.id} elevated style={{ gap: 6 }}>
+              <Badge
+                tone={r.review_status === "approved" ? "success" : "warning"}
+                label={formatReviewStatus(r.review_status)}
+              />
               <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>
                 {r.source} ({r.publication_year})
               </Text>

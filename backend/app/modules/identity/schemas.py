@@ -84,6 +84,8 @@ class UserSettingsUpdate(BaseModel):
     theme_preference: Literal["system", "dark", "light"] | None = None
     two_factor_enabled: bool | None = None
     reduced_motion: bool | None = None
+    no_numbers_mode: bool | None = None
+    hide_weight_trends: bool | None = None
 
 
 class ChangePasswordRequest(BaseModel):
@@ -101,6 +103,12 @@ class UserPreferenceUpdate(BaseModel):
     home_equipment: list[str] | None = None
     food_preferences: list[str] | None = None
     dietary_restrictions: list[str] | None = None
+    dietary_pattern: Literal["vegetarian", "eggitarian", "non_vegetarian", "vegan", "jain"] | None = None
+    modalities: list[str] | None = None
+    notification_tone: Literal["gentle", "direct", "quiet"] | None = None
+    daily_reminder_cap: int | None = Field(default=None, ge=0, le=12)
+    quiet_hours_start: str | None = None
+    quiet_hours_end: str | None = None
     cooking_availability: str | None = None
     typical_meal_times: dict[str, str] | None = None
     approximate_food_budget_inr: int | None = Field(default=None, ge=0)
@@ -108,8 +116,11 @@ class UserPreferenceUpdate(BaseModel):
 
 
 class OnboardingStageRequest(BaseModel):
-    stage: int = Field(ge=1, le=5)
-    data: dict[str, Any]
+    stage: int = Field(ge=1, le=13)
+    step_key: str | None = Field(default=None, max_length=64)
+    skipped: bool = False
+    finalize: bool | None = None
+    data: dict[str, Any] = Field(default_factory=dict)
 
 
 class ConsentUpdateRequest(BaseModel):
@@ -139,4 +150,13 @@ class UserMeResponse(BaseModel):
     location_city: str | None
     preferred_language: str
     timezone: str
+    no_numbers_mode: bool = False
+    hide_weight_trends: bool = False
+    dietary_pattern: str | None = None
+    modalities: list[str] = Field(default_factory=list)
+    onboarding_draft: dict[str, Any] = Field(default_factory=dict)
+    notification_tone: str = "gentle"
+    daily_reminder_cap: int = 4
+    quiet_hours_start: str = "22:30"
+    quiet_hours_end: str = "07:00"
     created_at: datetime

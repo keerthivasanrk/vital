@@ -3,12 +3,13 @@
 ## Monorepo Layout
 - `backend/` — Python FastAPI modular monolith (9 bounded domains), SQLAlchemy 2.0 ORM, Alembic migrations, outbox async workers, and pytest test suite.
 - `apps/admin/` — Next.js administrative operations console (verification review, content moderation, AI telemetry, commercial overview).
-- `apps/mobile/` — React Native (Expo SDK 58 / Expo Router) mobile application built on the **Aura** design system (`tokens.ts`/`aura.ts`, 30+ UI components, Skia + Lottie with SVG fallback, `@gorhom/bottom-sheet` v5), floating glass `VitalNavBar` (`Today`, `Inbox`, `VITA`, `Pulse`, `You`), core workspaces (`Fuel`, `Flow`, `Train`, `Account Centre`), live `camera-verify`, and `__DEV__` `Aura Component Gallery`.
+- `apps/mobile/` — React Native (Expo SDK 58 / Expo Router) mobile application built on the **Aura** design system (`tokens.ts`/`aura.ts`, 30+ UI components, Skia + Lottie with SVG fallback, `@gorhom/bottom-sheet` v5), pre-auth `/welcome` (`SampleDayModal`), resumable 13-step `/onboarding`, `/scientific-references` viewer, floating glass `VitalNavBar` (`Today`, `Inbox`, `VITA`, `Pulse`, `You`), core workspaces (`Fuel`, `Flow`, `Train`, `Account Centre`), live `camera-verify`, and `__DEV__` `Aura Component Gallery`.
 - `infra/docker-compose.yml` — Local PostgreSQL + PostGIS, Redis, LocalStack (S3/SQS), API (running Alembic migrations before Uvicorn + `/healthz` healthcheck), and Worker stack.
 - `docs/01-psych-research.md` — User psychology, mental models, cognitive load, and accessibility discovery research.
 - `docs/02-prd-arch.md` — Product requirements, user stories, acceptance criteria, and architecture specification.
-- `docs/architecture.md` — Refined VITAL product & technical architecture, Phase 1 Aura mobile shell, and ADRs (`ADR-001`–`ADR-009`).
-- `.github/workflows/ci.yml` — GitHub Actions CI pipeline validating backend migrations/tests/OpenAPI schema, mobile typecheck & no-hardcoded-LAN-IP check, WCAG contrast (`scripts/ci/check_contrast.py`), admin typecheck/build, and Docker Compose + `.env.example` hygiene.
+- `docs/architecture.md` — Refined VITAL product & technical architecture, Phase 1 Aura mobile shell (`ADR-006`–`ADR-009`), and Phase 2 `vital-health-v2.0.0` Science Engine & 13-step onboarding (`ADR-010`–`ADR-013`).
+- `docs/clinical-review-signoff-phase2.md` — Primary-literature verification checklist awaiting external physician & Registered Dietitian sign-off.
+- `.github/workflows/ci.yml` — GitHub Actions CI pipeline validating Alembic PostgreSQL/SQLite migrations (`b9e2c4a1f803` head), backend tests, OpenAPI sync, Health Engine source attribution (`scripts/ci/check_health_sources.py`), mobile/admin builds & bundle budgets, WCAG contrast (`scripts/ci/check_contrast.py`), enum copy lint, and hygiene checks.
 
 ## Environment Configuration
 Copy the example templates to local `.env` / `.env.local` files as needed (never commit real credentials or secrets):

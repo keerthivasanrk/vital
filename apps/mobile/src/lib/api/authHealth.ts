@@ -1,7 +1,19 @@
 import { VitalHttpTransport } from "@/src/lib/api/httpClient";
 import type {
+  AccountCentreResponse,
+  AuraPlanResponse,
   ConsentRecord,
+  CustomizeTargetsResponse,
+  FirstWinChoice,
+  FirstWinResponse,
   HealthOverview,
+  HealthScreeningPayload,
+  HealthScreeningResponse,
+  OnboardingStageOptions,
+  OnboardingStageResponse,
+  RecordMeasurementPayload,
+  SampleDayPayload,
+  ScientificReferenceItem,
   TokenPair,
   UserMe,
 } from "@/src/lib/api/types";
@@ -51,10 +63,20 @@ export function createAuthHealthMethods(transport: VitalHttpTransport) {
       return transport.request("/users/me", { method: "PUT", body: JSON.stringify(payload) });
     },
 
-    submitOnboardingStage(stage: number, data: Record<string, unknown>) {
-      return transport.request("/users/me/onboarding/stage", {
+    submitOnboardingStage(
+      stage: number,
+      data: Record<string, unknown>,
+      options?: OnboardingStageOptions
+    ) {
+      return transport.request<OnboardingStageResponse>("/users/me/onboarding/stage", {
         method: "POST",
-        body: JSON.stringify({ stage, data }),
+        body: JSON.stringify({
+          stage,
+          data,
+          ...(options?.stepKey !== undefined ? { step_key: options.stepKey } : {}),
+          ...(options?.skipped !== undefined ? { skipped: options.skipped } : {}),
+          ...(options?.finalize !== undefined ? { finalize: options.finalize } : {}),
+        }),
       });
     },
 
@@ -77,22 +99,7 @@ export function createAuthHealthMethods(transport: VitalHttpTransport) {
     },
 
     getAccountCentre() {
-      return transport.request<{
-        account: { user_id: string; email: string | null; phone: string | null; username: string | null; display_name: string };
-        settings: {
-          default_post_visibility: string;
-          allow_friend_requests: boolean;
-          show_on_leaderboards: boolean;
-          units_system: string;
-          is_private_account: boolean;
-          allow_messages_from: string;
-          theme_preference: "system" | "dark" | "light";
-          two_factor_enabled: boolean;
-          reduced_motion: boolean;
-        };
-        security: { active_sessions_count: number; sessions: { id: string; created_at: string; expires_at: string }[] };
-        consents: { consent_type: string; policy_version: string; granted: boolean }[];
-      }>("/users/me/account-centre");
+      return transport.request<AccountCentreResponse>("/users/me/account-centre");
     },
 
     updateSettings(payload: Record<string, unknown>) {
@@ -119,13 +126,11 @@ export function createAuthHealthMethods(transport: VitalHttpTransport) {
       return transport.request("/goals", { method: "POST", body: JSON.stringify(payload) });
     },
 
-    recordMeasurement(payload: {
-      weight_kg: number;
-      height_cm?: number;
-      waist_cm?: number;
-      activity_level: string;
-    }) {
-      return transport.request("/health/measurements", { method: "POST", body: JSON.stringify(payload) });
+    recordMeasurement(payload: RecordMeasurementPayload) {
+      return transport.request("/health/measurements", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
     },
 
     getHealthOverview() {
@@ -133,16 +138,43 @@ export function createAuthHealthMethods(transport: VitalHttpTransport) {
     },
 
     customizeTargets(payload: Record<string, number>) {
-      return transport.request<{ calorie_target_kcal: number; safety_adjustments: string[] }>(
-        "/health/targets/custom",
-        { method: "PUT", body: JSON.stringify(payload) }
-      );
+      return transport.request<CustomizeTargetsResponse>("/health/targets/custom", {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
     },
 
     getScientificReferences() {
-      return transport.request<{
-        references: { id: string; source: string; url: string; publication_year: number; mapped_rule: string }[];
-      }>("/health/scientific-references");
+      return transport.request<{ readonly references: readonly ScientificReferenceItem[] }>(
+        "/health/scientific-references"
+      );
+    },
+
+    getSampleDay() {
+      return transport.request<SampleDayPayload>("/health/sample-day");
+    },
+
+    getScreening() {
+      return transport.request<HealthScreeningResponse>("/health/screening");
+    },
+
+    submitScreening(payload: HealthScreeningPayload) {
+      return transport.request<HealthScreeningResponse>("/health/screening", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+
+    getAuraPlan() {
+      return transport.request<AuraPlanResponse>("/health/aura-plan");
+    },
+
+    claimFirstWin(choice: FirstWinChoice, idempotencyKey?: string) {
+      return transport.request<FirstWinResponse>("/onboarding/first-win", {
+        method: "POST",
+        body: JSON.stringify({ choice }),
+        ...(idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : {}),
+      });
     },
   };
 }

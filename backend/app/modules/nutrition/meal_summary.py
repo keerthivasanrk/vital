@@ -159,20 +159,30 @@ def recommend_meals(db: Session, user: User) -> dict[str, Any]:
     summary = get_daily_nutrition_summary(db, user)
     prefs = db.scalar(select(UserPreference).where(UserPreference.user_id == user.id))
     restrictions = [r.lower() for r in (prefs.dietary_restrictions if prefs else [])]
+    pattern = (prefs.dietary_pattern or "").strip().lower() if prefs and prefs.dietary_pattern else ""
     rem_p = summary["remaining"]["protein_g"]
     rem_kcal = summary["remaining"]["calories"]
 
     options = [
-        {"title": "Paneer Bhurji + 2 Whole Wheat Rotis + Curd", "protein_g": 34, "calories": 540, "tags": ["vegetarian", "indian"], "prep_minutes": 20},
+        {"title": "Paneer Bhurji + 2 Whole Wheat Rotis + Curd", "protein_g": 34, "calories": 540, "tags": ["vegetarian", "indian", "jain"], "prep_minutes": 20},
         {"title": "Grilled Chicken Breast + Dal Tadka + Steamed Rice", "protein_g": 44, "calories": 580, "tags": ["non_veg", "high_protein", "indian"], "prep_minutes": 25},
-        {"title": "Moong Dal Chilla (3) + Mint Chutney + Curd Bowl", "protein_g": 26, "calories": 420, "tags": ["vegetarian", "indian", "budget_friendly"], "prep_minutes": 15},
+        {"title": "Moong Dal Chilla (3) + Mint Chutney + Curd Bowl", "protein_g": 26, "calories": 420, "tags": ["vegetarian", "indian", "budget_friendly", "jain"], "prep_minutes": 15},
         {"title": "Boiled Eggs (3) + Oats & Banana Bowl", "protein_g": 28, "calories": 460, "tags": ["eggitarian", "quick"], "prep_minutes": 10},
     ]
 
-    if "vegetarian" in restrictions or "vegan" in restrictions:
+    is_veg_or_plant = pattern in {"vegetarian", "vegan", "jain"} or any(
+        tag in restrictions for tag in ("vegetarian", "vegan", "jain")
+    )
+    is_egg_free = pattern in {"vegan", "jain"} or any(
+        tag in restrictions for tag in ("vegan", "jain", "no_eggs")
+    )
+    is_jain = pattern == "jain" or "jain" in restrictions
+    if is_veg_or_plant:
         options = [o for o in options if "non_veg" not in o["tags"]]
-    if "vegan" in restrictions or "no_eggs" in restrictions:
+    if is_egg_free:
         options = [o for o in options if "eggitarian" not in o["tags"]]
+    if is_jain:
+        options = [o for o in options if "jain" in o["tags"]]
 
     ranked = sorted(
         options,

@@ -62,6 +62,8 @@ def get_health_overview(db: Session, user: User) -> dict[str, Any]:
                 "bmr_equation": metric.bmr_equation,
                 "tdee_kcal": metric.tdee_kcal,
                 "safety_notes": metric.safety_notes,
+                "source_ids": metric.source_ids,
+                "bmr_uncertainty_note": metric.bmr_uncertainty_note,
                 "is_estimated": metric.is_estimated,
                 "calculated_at": format_utc_iso(metric.calculated_at),
             }
@@ -82,7 +84,10 @@ def get_health_overview(db: Session, user: User) -> dict[str, Any]:
         ),
         "active_targets": (
             {
+                "engine_version": target.engine_version,
                 "calorie_target_kcal": target.calorie_target_kcal,
+                "calorie_range_min": target.calorie_range_min,
+                "calorie_range_max": target.calorie_range_max,
                 "protein_g": target.protein_g,
                 "carbs_g": target.carbs_g,
                 "fat_g": target.fat_g,
@@ -91,6 +96,8 @@ def get_health_overview(db: Session, user: User) -> dict[str, Any]:
                 "daily_steps_target": target.daily_steps_target,
                 "micronutrient_targets": target.micronutrient_targets,
                 "safety_adjustments": target.safety_adjustments,
+                "source_ids": target.source_ids,
+                "conservative_mode": target.conservative_mode,
             }
             if target
             else None

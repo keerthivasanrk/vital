@@ -42,6 +42,11 @@ export class VitalClient {
   getHealthOverview = this.authHealth.getHealthOverview;
   customizeTargets = this.authHealth.customizeTargets;
   getScientificReferences = this.authHealth.getScientificReferences;
+  getSampleDay = this.authHealth.getSampleDay;
+  getScreening = this.authHealth.getScreening;
+  submitScreening = this.authHealth.submitScreening;
+  getAuraPlan = this.authHealth.getAuraPlan;
+  claimFirstWin = this.authHealth.claimFirstWin;
 
   getDailySchedule = this.fitnessNutrition.getDailySchedule;
   completePlannerItem = this.fitnessNutrition.completePlannerItem;

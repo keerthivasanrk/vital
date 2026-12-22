@@ -7,14 +7,13 @@ from sqlalchemy.orm import Session
 
 from app.core.database import format_utc_iso
 from app.core.outbox import record_audit
-from app.modules.coach.models import CoachMemory, CoachMessage
 from app.modules.fitness.models import ActivitySession, WorkoutSession
 from app.modules.gamification.models import XpLedger
 from app.modules.health.models import HealthMeasurement, HealthTarget, ProgressRecord, UserGoal
-from app.modules.identity.models import User, UserConsent, UserProfile
+from app.modules.identity.models import User, UserProfile
 from app.modules.nutrition.models import Meal, Recipe
-from app.modules.platform.models import DataExportJob, Subscription
-from app.modules.social.models import Follow, Post
+from app.modules.platform.dpdp_export_sections import build_secondary_export_sections
+from app.modules.platform.models import DataExportJob
 
 
 def export_user_data(db: Session, user: User) -> dict[str, Any]:
@@ -33,13 +32,6 @@ def export_user_data(db: Session, user: User) -> dict[str, Any]:
         select(ActivitySession).where(ActivitySession.user_id == user.id)
     ).all()
     xp_rows = db.scalars(select(XpLedger).where(XpLedger.user_id == user.id)).all()
-    coach_memories = db.scalars(select(CoachMemory).where(CoachMemory.user_id == user.id)).all()
-    coach_messages = db.scalars(select(CoachMessage).where(CoachMessage.user_id == user.id)).all()
-    posts = db.scalars(select(Post).where(Post.user_id == user.id)).all()
-    following = db.scalars(select(Follow).where(Follow.follower_id == user.id)).all()
-    followers = db.scalars(select(Follow).where(Follow.followee_id == user.id)).all()
-    consents = db.scalars(select(UserConsent).where(UserConsent.user_id == user.id)).all()
-    sub = db.scalar(select(Subscription).where(Subscription.user_id == user.id))
 
     bundle: dict[str, Any] = {
         "user": {
@@ -183,60 +175,7 @@ def export_user_data(db: Session, user: User) -> dict[str, Any]:
             }
             for x in xp_rows
         ],
-        "coach_memories": [
-            {
-                "id": cm.id,
-                "memory_key": cm.memory_key,
-                "memory_value": cm.memory_value,
-                "source": cm.source,
-                "created_at": format_utc_iso(cm.created_at),
-            }
-            for cm in coach_memories
-        ],
-        "coach_messages": [
-            {
-                "id": msg.id,
-                "role": msg.role,
-                "content": msg.content,
-                "created_at": format_utc_iso(msg.created_at),
-            }
-            for msg in coach_messages
-        ],
-        "social_posts": [
-            {
-                "id": p.id,
-                "post_type": p.post_type,
-                "caption": p.caption,
-                "visibility": p.visibility,
-                "created_at": format_utc_iso(p.created_at),
-            }
-            for p in posts
-        ],
-        "social_follows": {
-            "following_user_ids": [f.followee_id for f in following],
-            "follower_user_ids": [f.follower_id for f in followers],
-        },
-        "consents": [
-            {
-                "consent_type": c.consent_type,
-                "policy_version": c.policy_version,
-                "granted": c.granted,
-                "granted_at": format_utc_iso(c.granted_at),
-                "revoked_at": format_utc_iso(c.revoked_at),
-            }
-            for c in consents
-        ],
-        "subscription": (
-            {
-                "plan_code": sub.plan_code,
-                "provider": sub.provider,
-                "status": sub.status,
-                "price_inr": sub.price_inr,
-                "current_period_end": format_utc_iso(sub.current_period_end),
-            }
-            if sub
-            else None
-        ),
+        **build_secondary_export_sections(db, user.id),
         "measurements_count": len(measurements),
         "meals_count": len(meals),
         "workouts_count": len(workouts),

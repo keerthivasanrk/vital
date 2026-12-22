@@ -1,76 +1,94 @@
-export type EvidenceStatus = "evidence_accepted" | "review_required" | "rejected";
-export type MissionStatus = "upcoming" | "due" | "overdue" | "skipped" | "adapted" | "done";
-export type WorkoutStatus =
-  | "scheduled"
-  | "planned"
-  | "in_progress"
-  | "completed"
-  | "rescheduled"
-  | "skipped"
-  | "cancelled";
-export type CookingRichness = "home_light" | "standard" | "restaurant_rich";
-export type MealType = "breakfast" | "lunch" | "snack" | "dinner" | "other";
-export type LeaderboardCategory = "consistency" | "walking" | "calisthenics" | "nutrition";
-export type InboxMessageType =
-  | "text"
-  | "shared_workout"
-  | "shared_meal"
-  | "shared_post"
-  | "shared_challenge"
-  | "shared_achievement";
-export type SubscriptionPlan = "free" | "plus" | "pro" | "plus_annual";
-export type TrainingStyle =
+import {
+  ACTIVITY_LABELS,
+  CONFIDENCE_LABELS,
+  COOKING_RICHNESS_LABELS,
+  DIFFICULTY_LABELS,
+  EVIDENCE_STATUS_LABELS,
+  EXERCISE_CATEGORY_LABELS,
+  INBOX_MESSAGE_TYPE_LABELS,
+  LEADERBOARD_CATEGORY_LABELS,
+  MEAL_TYPE_LABELS,
+  MISSION_STATUS_LABELS,
+  POST_TYPE_LABELS,
+  SUBSCRIPTION_PLAN_LABELS,
+  THEME_MODE_LABELS,
+  TRAINING_STYLE_LABELS,
+  UTENSIL_PRESET_LABELS,
+  VISIBILITY_LABELS,
+  WORKOUT_STATUS_LABELS,
+} from "@/src/lib/copyLabels";
+
+export type {
+  ActivityType,
+  CookingRichness,
+  EvidenceStatus,
+  ExerciseCategory,
+  ExerciseDifficulty,
+  InboxMessageType,
+  LeaderboardCategory,
+  MealType,
+  MissionStatus,
+  NutrientConfidence,
+  PostType,
+  PostVisibility,
+  SubscriptionPlan,
+  ThemeLabelMode,
+  TrainingStyle,
+  UtensilPreset,
+  WorkoutStatus,
+} from "@/src/lib/copyLabels";
+
+export type DietaryPattern = "vegetarian" | "eggitarian" | "non_vegetarian" | "vegan" | "jain";
+export type TrainingModality =
   | "gym"
-  | "calisthenics"
   | "home"
-  | "cardio"
-  | "yoga"
-  | "general_fitness";
-export type ExerciseDifficulty = "beginner" | "intermediate" | "advanced";
-export type ExerciseCategory =
-  | TrainingStyle
-  | "training"
-  | "mobility"
-  | "strength"
-  | "core"
-  | "upper_body"
-  | "lower_body"
-  | "full_body";
-export type ActivityType =
-  | "wake_up"
-  | "hydration"
-  | "movement"
-  | "meal"
-  | "workout"
-  | "recovery"
-  | "sleep_prep"
-  | "walking"
+  | "calisthenics"
   | "running"
   | "cycling"
   | "yoga"
-  | "sleep"
-  | "cooking"
-  | "gym"
-  | "home_workout"
-  | "calisthenics"
-  | "drinking_water"
-  | "eating_breakfast"
-  | "eating_lunch"
-  | "eating_snack"
-  | "eating_dinner"
-  | "eating_other";
-export type UtensilPreset = "small_katori" | "medium_bowl" | "large_bowl";
-export type PostType =
-  | "flex"
-  | "workout"
-  | "meal"
-  | "milestone"
-  | "transformation"
-  | "clip"
-  | "general";
-export type PostVisibility = "friends" | "public" | "private";
-export type ThemeLabelMode = "system" | "dark" | "light";
-export type NutrientConfidence = "direct_match" | "estimated" | "reference_derived";
+  | "walking"
+  | "sports";
+export type ReferenceReviewStatus = "pending_clinical_signoff" | "approved";
+export type ConsentType =
+  | "health_data_processing"
+  | "photo_analysis"
+  | "ai_personalization"
+  | "sensor_health_sync"
+  | "analytics_telemetry"
+  | "marketing_updates";
+
+const DIETARY_PATTERN_LABELS: Readonly<Record<DietaryPattern, string>> = {
+  vegetarian: "Vegetarian",
+  eggitarian: "Eggitarian",
+  non_vegetarian: "Non-Vegetarian",
+  vegan: "Vegan",
+  jain: "Jain",
+};
+
+const MODALITY_LABELS: Readonly<Record<TrainingModality, string>> = {
+  gym: "Gym",
+  home: "Home",
+  calisthenics: "Calisthenics",
+  running: "Running",
+  cycling: "Cycling",
+  yoga: "Yoga",
+  walking: "Walking",
+  sports: "Sports",
+};
+
+const REVIEW_STATUS_LABELS: Readonly<Record<ReferenceReviewStatus, string>> = {
+  pending_clinical_signoff: "Pending Clinical Review",
+  approved: "Clinician Reviewed",
+};
+
+const CONSENT_LABELS: Readonly<Record<ConsentType, string>> = {
+  health_data_processing: "Health Data Processing (DPDP)",
+  photo_analysis: "Camera & Photo Verification",
+  ai_personalization: "VITA AI Personalization",
+  sensor_health_sync: "Health Connect / Sensor Sync",
+  analytics_telemetry: "Privacy-Safe Diagnostics",
+  marketing_updates: "Product & Community Updates",
+};
 
 function humanizeFallback(raw: string): string {
   const cleaned = raw.trim().replace(/[_-]+/g, " ");
@@ -100,153 +118,6 @@ function createEnumFormatter<T extends string>(
   };
 }
 
-const EVIDENCE_STATUS_LABELS: Readonly<Record<EvidenceStatus, string>> = {
-  evidence_accepted: "Verified",
-  review_required: "Needs Review",
-  rejected: "Not Accepted",
-};
-
-const MISSION_STATUS_LABELS: Readonly<Record<MissionStatus, string>> = {
-  upcoming: "Upcoming",
-  due: "Due now",
-  overdue: "Still open",
-  skipped: "Skipped",
-  adapted: "Adapted",
-  done: "Done",
-};
-
-const WORKOUT_STATUS_LABELS: Readonly<Record<WorkoutStatus, string>> = {
-  scheduled: "Scheduled",
-  planned: "Planned",
-  in_progress: "In Progress",
-  completed: "Completed",
-  rescheduled: "Rescheduled",
-  skipped: "Skipped",
-  cancelled: "Cancelled",
-};
-
-const COOKING_RICHNESS_LABELS: Readonly<Record<CookingRichness, string>> = {
-  home_light: "Home Light",
-  standard: "Standard",
-  restaurant_rich: "Restaurant Rich",
-};
-
-const MEAL_TYPE_LABELS: Readonly<Record<MealType, string>> = {
-  breakfast: "Breakfast",
-  lunch: "Lunch",
-  snack: "Snack",
-  dinner: "Dinner",
-  other: "Other Meal",
-};
-
-const LEADERBOARD_CATEGORY_LABELS: Readonly<Record<LeaderboardCategory, string>> = {
-  consistency: "Consistency",
-  walking: "Walking",
-  calisthenics: "Calisthenics",
-  nutrition: "Nutrition",
-};
-
-const INBOX_MESSAGE_TYPE_LABELS: Readonly<Record<InboxMessageType, string>> = {
-  text: "Message",
-  shared_workout: "Shared Workout",
-  shared_meal: "Shared Meal",
-  shared_post: "Shared Post",
-  shared_challenge: "Challenge Invite",
-  shared_achievement: "Milestone Card",
-};
-
-const SUBSCRIPTION_PLAN_LABELS: Readonly<Record<SubscriptionPlan, string>> = {
-  free: "Free",
-  plus: "Plus",
-  pro: "Pro",
-  plus_annual: "Plus Annual",
-};
-
-const TRAINING_STYLE_LABELS: Readonly<Record<TrainingStyle, string>> = {
-  gym: "Gym",
-  calisthenics: "Calisthenics",
-  home: "Home",
-  cardio: "Cardio",
-  yoga: "Yoga",
-  general_fitness: "General Fitness",
-};
-
-const DIFFICULTY_LABELS: Readonly<Record<ExerciseDifficulty, string>> = {
-  beginner: "Beginner",
-  intermediate: "Intermediate",
-  advanced: "Advanced",
-};
-
-const EXERCISE_CATEGORY_LABELS: Readonly<Record<ExerciseCategory, string>> = {
-  ...TRAINING_STYLE_LABELS,
-  training: "Training",
-  mobility: "Mobility",
-  strength: "Strength",
-  core: "Core",
-  upper_body: "Upper Body",
-  lower_body: "Lower Body",
-  full_body: "Full Body",
-};
-
-const ACTIVITY_LABELS: Readonly<Record<ActivityType, string>> = {
-  wake_up: "Morning Check-in",
-  hydration: "Hydration",
-  movement: "Movement",
-  meal: "Meal",
-  workout: "Workout",
-  recovery: "Recovery",
-  sleep_prep: "Sleep Wind-Down",
-  walking: "Walking",
-  running: "Running",
-  cycling: "Cycling",
-  yoga: "Yoga",
-  sleep: "Sleep",
-  cooking: "Cooking",
-  gym: "Gym Workout",
-  home_workout: "Home Workout",
-  calisthenics: "Calisthenics",
-  drinking_water: "Hydration",
-  eating_breakfast: "Breakfast",
-  eating_lunch: "Lunch",
-  eating_snack: "Snack",
-  eating_dinner: "Dinner",
-  eating_other: "Meal",
-};
-
-const UTENSIL_PRESET_LABELS: Readonly<Record<UtensilPreset, string>> = {
-  small_katori: "Small Katori",
-  medium_bowl: "Medium Bowl",
-  large_bowl: "Large Bowl",
-};
-
-const POST_TYPE_LABELS: Readonly<Record<PostType, string>> = {
-  flex: "Flex Card",
-  workout: "Workout",
-  meal: "Meal",
-  milestone: "Milestone",
-  transformation: "Progress",
-  clip: "Clip",
-  general: "Update",
-};
-
-const VISIBILITY_LABELS: Readonly<Record<PostVisibility, string>> = {
-  friends: "Chasers",
-  public: "Public",
-  private: "Only You",
-};
-
-const THEME_MODE_LABELS: Readonly<Record<ThemeLabelMode, string>> = {
-  system: "System",
-  dark: "Dark",
-  light: "Light",
-};
-
-const CONFIDENCE_LABELS: Readonly<Record<NutrientConfidence, string>> = {
-  direct_match: "Direct Match",
-  estimated: "Estimated",
-  reference_derived: "Reference Derived",
-};
-
 export const formatEvidenceStatus = createEnumFormatter(EVIDENCE_STATUS_LABELS);
 export const formatMissionStatus = createEnumFormatter(MISSION_STATUS_LABELS, {
   pending: "Upcoming",
@@ -267,3 +138,7 @@ export const formatPostType = createEnumFormatter(POST_TYPE_LABELS);
 export const formatVisibility = createEnumFormatter(VISIBILITY_LABELS);
 export const formatThemeMode = createEnumFormatter(THEME_MODE_LABELS);
 export const formatNutrientConfidence = createEnumFormatter(CONFIDENCE_LABELS);
+export const formatDietaryPattern = createEnumFormatter(DIETARY_PATTERN_LABELS);
+export const formatModality = createEnumFormatter(MODALITY_LABELS);
+export const formatReviewStatus = createEnumFormatter(REVIEW_STATUS_LABELS);
+export const formatConsentLabel = createEnumFormatter(CONSENT_LABELS);

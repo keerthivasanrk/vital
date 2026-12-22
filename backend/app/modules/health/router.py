@@ -11,13 +11,15 @@ from app.core.database import get_db
 from app.core.permissions import get_current_user
 from app.modules.health import engine, service
 from app.modules.health.models import UserGoal
-from app.modules.health.references import SCIENTIFIC_REFERENCES
 from app.modules.health.schemas import (
+    AuraPlanResponse,
     BMICalcRequest,
     BMRCalcRequest,
     GoalCreateRequest,
     GoalUpdateRequest,
     HealthOverviewResponse,
+    HealthScreeningRequest,
+    HealthScreeningResponse,
     MeasurementCreateRequest,
     TDEECalcRequest,
 )
@@ -84,8 +86,34 @@ def customize_targets(
 
 
 @health_router.get("/scientific-references")
-def scientific_references():
-    return {"references": SCIENTIFIC_REFERENCES}
+def scientific_references(db: Session = Depends(get_db)):
+    return {"references": service.list_source_registry(db)}
+
+
+@health_router.get("/sample-day")
+def sample_day():
+    return service.build_sample_day_payload()
+
+
+@health_router.get("/screening", response_model=HealthScreeningResponse)
+def read_screening(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    return service.get_user_screening(db, user)
+
+
+@health_router.post("/screening", response_model=HealthScreeningResponse)
+def submit_screening(
+    payload: HealthScreeningRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return service.upsert_health_screening(db, user, payload)
+
+
+@health_router.get("/aura-plan", response_model=AuraPlanResponse)
+def aura_plan(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return service.get_aura_plan(db, user)
 
 
 @goals_router.post("", status_code=status.HTTP_201_CREATED)
