@@ -1,0 +1,186 @@
+/* global jest */
+
+require("react-native-gesture-handler/jestSetup");
+
+jest.mock("react-native-worklets", () =>
+  require("react-native-worklets/lib/module/mock")
+);
+
+jest.mock("react-native-reanimated", () =>
+  require("./jest.reanimated.mock")
+);
+
+jest.mock("@sentry/react-native", () => ({
+  __esModule: true,
+  init: jest.fn(),
+  wrap: (component) => component,
+  captureException: jest.fn(),
+  captureMessage: jest.fn(),
+  setUser: jest.fn(),
+}));
+
+jest.mock("posthog-react-native", () => {
+  class MockPostHog {
+    capture = jest.fn();
+    identify = jest.fn();
+    reset = jest.fn();
+    optOut = jest.fn(() => Promise.resolve());
+    optIn = jest.fn(() => Promise.resolve());
+  }
+  return { __esModule: true, default: MockPostHog, PostHog: MockPostHog };
+});
+
+jest.mock("@gorhom/bottom-sheet", () =>
+  require("@gorhom/bottom-sheet/mock")
+);
+
+jest.mock("@shopify/react-native-skia", () => {
+  const React = require("react");
+  const { View } = require("react-native");
+  const createStub = (displayName) => {
+    const Stub = ({ children, ...props }) =>
+      React.createElement(View, props, children);
+    Stub.displayName = displayName;
+    return Stub;
+  };
+  const makePath = () => ({
+    moveTo: jest.fn(),
+    lineTo: jest.fn(),
+    quadTo: jest.fn(),
+    cubicTo: jest.fn(),
+    addCircle: jest.fn(),
+    addArc: jest.fn(),
+    addRRect: jest.fn(),
+    close: jest.fn(),
+    toSVGString: () => "",
+  });
+
+  return {
+    Canvas: createStub("SkiaCanvas"),
+    Group: createStub("SkiaGroup"),
+    Path: createStub("SkiaPath"),
+    Circle: createStub("SkiaCircle"),
+    Rect: createStub("SkiaRect"),
+    RoundedRect: createStub("SkiaRoundedRect"),
+    Line: createStub("SkiaLine"),
+    Oval: createStub("SkiaOval"),
+    Fill: createStub("SkiaFill"),
+    Mask: createStub("SkiaMask"),
+    Blur: createStub("SkiaBlur"),
+    BlurMask: createStub("SkiaBlurMask"),
+    Shadow: createStub("SkiaShadow"),
+    Box: createStub("SkiaBox"),
+    BoxShadow: createStub("SkiaBoxShadow"),
+    LinearGradient: createStub("SkiaLinearGradient"),
+    SweepGradient: createStub("SkiaSweepGradient"),
+    RadialGradient: createStub("SkiaRadialGradient"),
+    Text: createStub("SkiaText"),
+    Image: createStub("SkiaImage"),
+    vec: (x = 0, y = 0) => ({ x, y }),
+    Skia: {
+      Path: {
+        Make: makePath,
+        MakeFromSVGString: () => makePath(),
+      },
+      Color: (color) => color,
+      Matrix: () => ({}),
+    },
+    useFont: () => null,
+    useFonts: () => null,
+    matchFont: () => null,
+    useValue: (initial) => ({ current: initial }),
+    useSharedValueEffect: jest.fn(),
+  };
+});
+
+jest.mock("lottie-react-native", () => {
+  const React = require("react");
+  const { View } = require("react-native");
+  const LottieViewMock = React.forwardRef((props, ref) => {
+    React.useImperativeHandle(ref, () => ({
+      play: jest.fn(),
+      reset: jest.fn(),
+      pause: jest.fn(),
+      resume: jest.fn(),
+    }));
+    return React.createElement(View, props);
+  });
+  LottieViewMock.displayName = "LottieView";
+  return {
+    __esModule: true,
+    default: LottieViewMock,
+  };
+});
+
+jest.mock("expo-image", () => {
+  const React = require("react");
+  const { Image: RNImage, View } = require("react-native");
+  const ExpoImage = React.forwardRef((props, ref) =>
+    React.createElement(RNImage, { ...props, ref })
+  );
+  ExpoImage.displayName = "ExpoImage";
+  const ExpoImageBackground = React.forwardRef(
+    ({ children, ...props }, ref) =>
+      React.createElement(View, { ...props, ref }, children)
+  );
+  ExpoImageBackground.displayName = "ExpoImageBackground";
+  return {
+    Image: ExpoImage,
+    ImageBackground: ExpoImageBackground,
+    useImage: () => null,
+  };
+});
+
+jest.mock("@shopify/flash-list", () => {
+  const React = require("react");
+  const { FlatList } = require("react-native");
+  const FlashList = React.forwardRef((props, ref) =>
+    React.createElement(FlatList, { ...props, ref })
+  );
+  FlashList.displayName = "FlashList";
+  return {
+    FlashList,
+    AnimatedFlashList: FlashList,
+    useMappingHelper: () => ({
+      getMappingKey: (_item, index) => String(index),
+    }),
+    useRecyclingState: React.useState,
+    useLayoutState: React.useState,
+  };
+});
+
+jest.mock("expo-blur", () => {
+  const React = require("react");
+  const { View } = require("react-native");
+  const BlurView = React.forwardRef(({ children, ...props }, ref) =>
+    React.createElement(View, { ...props, ref }, children)
+  );
+  BlurView.displayName = "BlurView";
+  const BlurTargetView = React.forwardRef(({ children, ...props }, ref) =>
+    React.createElement(View, { ...props, ref }, children)
+  );
+  BlurTargetView.displayName = "BlurTargetView";
+  return {
+    BlurView,
+    BlurTargetView,
+  };
+});
+
+jest.mock("@expo-google-fonts/plus-jakarta-sans", () => ({
+  useFonts: () => [true, null],
+  PlusJakartaSans_200ExtraLight: "PlusJakartaSans_200ExtraLight",
+  PlusJakartaSans_300Light: "PlusJakartaSans_300Light",
+  PlusJakartaSans_400Regular: "PlusJakartaSans_400Regular",
+  PlusJakartaSans_500Medium: "PlusJakartaSans_500Medium",
+  PlusJakartaSans_600SemiBold: "PlusJakartaSans_600SemiBold",
+  PlusJakartaSans_700Bold: "PlusJakartaSans_700Bold",
+  PlusJakartaSans_800ExtraBold: "PlusJakartaSans_800ExtraBold",
+}));
+
+jest.mock("@expo-google-fonts/inter", () => ({
+  useFonts: () => [true, null],
+  Inter_400Regular: "Inter_400Regular",
+  Inter_500Medium: "Inter_500Medium",
+  Inter_600SemiBold: "Inter_600SemiBold",
+  Inter_700Bold: "Inter_700Bold",
+}));

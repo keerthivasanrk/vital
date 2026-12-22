@@ -1,11 +1,14 @@
 import { useCallback, useState } from "react";
-import {
-  type FeedPost,
-  type HydrationToday,
-  type NutritionSummary,
-  type ScheduleItem,
-  vitalClient,
-} from "@/src/lib/api";
+import type { DayWrapReflectionId } from "@/src/components/today/todayHelpers";
+import type {
+  TodayChallengeSummary,
+  TodayGamificationProfile,
+  TodayNotificationItem,
+  TodayNutritionWithDemo,
+  TodayWorkoutSummary,
+} from "@/src/components/today/todayTypes";
+import { useOptionalToast } from "@/src/components/ui/Toast";
+import { type FeedPost, type HydrationToday, type ScheduleItem, vitalClient } from "@/src/lib/api";
 import { triggerHaptic } from "@/src/lib/haptics";
 import {
   listQueuedEvidence,
@@ -14,40 +17,21 @@ import {
 } from "@/src/lib/offlineQueue";
 import { isMissionDone, resolveActivityXpCode } from "@/src/lib/schedule";
 
-export interface TodayGamificationProfile {
-  readonly total_xp: number;
-  readonly level: number;
-  readonly title: string;
-  readonly streaks: readonly { readonly category: string; readonly current_count: number }[];
-}
-
-export interface TodayWorkoutSummary {
-  readonly id: string;
-  readonly title: string;
-  readonly training_style: string;
-  readonly status: string;
-  readonly planned_exercises: readonly { readonly name: string }[];
-}
-
-export interface TodayChallengeSummary {
-  readonly id: string;
-  readonly title: string;
-  readonly category: string;
-  readonly participants: readonly unknown[];
-}
-
-export interface TodayNotificationItem {
-  readonly id: string;
-  readonly title: string;
-  readonly body: string;
-}
+export type {
+  TodayChallengeSummary,
+  TodayGamificationProfile,
+  TodayNotificationItem,
+  TodayWorkoutSummary,
+} from "@/src/components/today/todayTypes";
 
 export function useTodayState() {
+  const toast = useOptionalToast();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [schedule, setSchedule] = useState<ScheduleItem[]>([]);
-  const [nutrition, setNutrition] = useState<NutritionSummary | null>(null);
+  const [nutrition, setNutrition] = useState<TodayNutritionWithDemo | null>(null);
   const [hydration, setHydration] = useState<HydrationToday | null>(null);
   const [gamif, setGamif] = useState<TodayGamificationProfile | null>(null);
   const [workout, setWorkout] = useState<TodayWorkoutSummary | null>(null);
@@ -64,6 +48,10 @@ export function useTodayState() {
   const [rescheduleTarget, setRescheduleTarget] = useState<ScheduleItem | null>(null);
   const [queuedEvidence, setQueuedEvidence] = useState<QueuedEvidenceItem[]>([]);
   const [syncingQueue, setSyncingQueue] = useState(false);
+  const [sessionXpEarned, setSessionXpEarned] = useState(0);
+  const [vitaDismissed, setVitaDismissed] = useState(false);
+  const [selectedReflection, setSelectedReflection] = useState<DayWrapReflectionId | null>(null);
+  const [dayWrapPreviewOpen, setDayWrapPreviewOpen] = useState(false);
 
   const loadToday = useCallback(async () => {
     setError(null);
@@ -89,6 +77,7 @@ export function useTodayState() {
       setFeedMoves(feedRes.items.slice(0, 6));
       setNotifications(notifRes);
       setQueuedEvidence(queued);
+      setHasLoadedOnce(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load today's dashboard.");
     } finally {
@@ -122,7 +111,10 @@ export function useTodayState() {
     setError(null);
     try {
       triggerHaptic("success");
-      await vitalClient.completePlannerItem(item.id, `planner:${item.id}`);
+      const res = await vitalClient.completePlannerItem(item.id, `planner:${item.id}`);
+      if (typeof res.xp_awarded === "number" && res.xp_awarded > 0) {
+        setSessionXpEarned((prev) => prev + res.xp_awarded);
+      }
       await loadToday();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not complete mission.");
@@ -131,15 +123,17 @@ export function useTodayState() {
     }
   }
 
-  async function handleQuickHydration(ml: number): Promise<void> {
+  async function handleQuickWater(amountMl = 250): Promise<void> {
     if (loggingWaterMl !== null) return;
-    setLoggingWaterMl(ml);
+    setLoggingWaterMl(amountMl);
     setError(null);
     try {
       triggerHaptic("light");
-      await vitalClient.logHydration(ml);
+      await vitalClient.logHydration(amountMl);
+      toast?.showToast({ tone: "success", message: `Logged ${amountMl} ml water` });
       await loadToday();
     } catch (err) {
+      triggerHaptic("warning");
       setError(err instanceof Error ? err.message : "Could not log water.");
     } finally {
       setLoggingWaterMl(null);
@@ -177,7 +171,6 @@ export function useTodayState() {
   }
 
   async function handleCheerPost(postId: string): Promise<void> {
-    triggerHaptic("light");
     try {
       await vitalClient.reactToPost(postId, "fire");
       await loadToday();
@@ -193,10 +186,17 @@ export function useTodayState() {
   );
   const momentumPct = isRestDay ? 1 : completedCount / totalCount;
   const primaryStreak = gamif?.streaks?.[0]?.current_count ?? 0;
+  const graceDaysRemaining = gamif?.streaks?.[0]?.recovery_grace_days_remaining ?? 0;
+  const todayXpEarned = Math.max(gamif?.today_xp ?? 0, sessionXpEarned);
+  const isOfflineCached = Boolean(error && hasLoadedOnce);
+  const isDemoMode = Boolean(gamif?.is_demo || nutrition?.is_demo || workout?.is_demo);
 
   return {
     loading,
     refreshing,
+    hasLoadedOnce,
+    isOfflineCached,
+    isDemoMode,
     error,
     schedule,
     nutrition,
@@ -224,11 +224,20 @@ export function useTodayState() {
     isRestDay,
     momentumPct,
     primaryStreak,
+    graceDaysRemaining,
+    todayXpEarned,
+    vitaDismissed,
+    dismissVitaTip: () => setVitaDismissed(true),
+    selectedReflection,
+    setSelectedReflection,
+    dayWrapPreviewOpen,
+    toggleDayWrapPreview: () => setDayWrapPreviewOpen((prev) => !prev),
     loadToday,
     refreshToday,
     handleAdapt,
     handleMarkDone,
-    handleQuickHydration,
+    handleQuickHydration: handleQuickWater,
+    handleQuickWater,
     syncOfflineQueue,
     handleCheerPost,
   };

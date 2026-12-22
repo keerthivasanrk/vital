@@ -1,27 +1,41 @@
 import React from "react";
-import { Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import type { DomainBreakdownItem } from "@/src/components/today/todayMomentum";
+import { Banner } from "@/src/components/ui/Banner";
+import { BottomSheet } from "@/src/components/ui/BottomSheet";
+import {
+  GhostButton,
+  PrimaryButton,
+  SecondaryButton,
+} from "@/src/components/ui/Button";
+import { Card } from "@/src/components/ui/Card";
 import { EmptyState } from "@/src/components/ui/EmptyState";
-import { VitalBottomSheet } from "@/src/components/ui/VitalBottomSheet";
-import { VitalButton } from "@/src/components/ui/VitalButton";
-import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useTheme } from "@/src/context/ThemeContext";
 import type { ScheduleItem } from "@/src/lib/api";
-import { TYPE } from "@/src/theme/tokens";
+import { SPACING, TABULAR_NUMS, TYPE } from "@/src/theme/tokens";
 
-interface TodaySheetsProps {
+export interface TodaySheetsProps {
   readonly showMomentumInfo: boolean;
   readonly onCloseMomentumInfo: () => void;
+  readonly domainBreakdown: readonly DomainBreakdownItem[];
   readonly rescheduleTarget: ScheduleItem | null;
   readonly onCloseReschedule: () => void;
-  readonly onApplyReschedule: (action: "shorter_session" | "recovery_day" | "reschedule") => void;
+  readonly onApplyReschedule: (
+    action: "shorter_session" | "recovery_day" | "reschedule"
+  ) => void;
   readonly showNotifications: boolean;
   readonly onCloseNotifications: () => void;
-  readonly notifications: readonly { readonly id: string; readonly title: string; readonly body: string }[];
+  readonly notifications: readonly {
+    readonly id: string;
+    readonly title: string;
+    readonly body: string;
+  }[];
 }
 
 export function TodaySheets({
   showMomentumInfo,
   onCloseMomentumInfo,
+  domainBreakdown,
   rescheduleTarget,
   onCloseReschedule,
   onApplyReschedule,
@@ -33,42 +47,66 @@ export function TodaySheets({
 
   return (
     <>
-      <VitalBottomSheet
+      <BottomSheet
+        testID="momentum-breakdown-sheet"
         visible={showMomentumInfo}
         onClose={onCloseMomentumInfo}
-        title="How Today's Momentum Works"
-        subtitle="Lifestyle consistency, not a clinical score"
+        title="Today's Momentum Breakdown"
+        subtitle="Four daily domains · non-diagnostic rhythm"
       >
-        <Text style={[TYPE.body, { color: palette.textSecondary }]}>
-          Today&apos;s Momentum reflects progress across your personalized daily missions: planned
-          movement, workouts, meal logging, hydration, and sleep preparation. Planned rest days
-          count positively toward sustainable consistency.
-        </Text>
-      </VitalBottomSheet>
+        <View style={styles.domainList}>
+          {domainBreakdown.map((item) => {
+            const pct = Math.round(item.progress * 100);
+            return (
+              <Card key={item.domain} variant="compact" domain={item.domain}>
+                <View style={styles.domainHeader}>
+                  <View style={styles.domainLabelRow}>
+                    <View style={[styles.dot, { backgroundColor: item.accent }]} />
+                    <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>
+                      {item.label}
+                    </Text>
+                  </View>
+                  <Text style={[TYPE.bodyStrong, TABULAR_NUMS, { color: item.accent }]}>
+                    {pct}%
+                  </Text>
+                </View>
+                <Text style={[TYPE.caption, { color: palette.textSecondary }]}>
+                  {item.summary}
+                </Text>
+              </Card>
+            );
+          })}
+        </View>
+        <Banner
+          tone="info"
+          title="Dignified recovery"
+          message="Planned recovery days count at 100% Momentum."
+        />
+      </BottomSheet>
 
-      <VitalBottomSheet
+      <BottomSheet
+        testID="adapt-activity-sheet"
         visible={Boolean(rescheduleTarget)}
         onClose={onCloseReschedule}
         title="Adapt Scheduled Activity"
         subtitle={rescheduleTarget?.title}
       >
-        <VitalButton
+        <PrimaryButton
           label="Switch to 20-Min Express Home Session"
           onPress={() => onApplyReschedule("shorter_session")}
         />
-        <VitalButton
+        <SecondaryButton
           label="Take a Planned Recovery Day"
-          variant="secondary"
           onPress={() => onApplyReschedule("recovery_day")}
         />
-        <VitalButton
+        <GhostButton
           label="Reschedule to Tomorrow"
-          variant="ghost"
           onPress={() => onApplyReschedule("reschedule")}
         />
-      </VitalBottomSheet>
+      </BottomSheet>
 
-      <VitalBottomSheet
+      <BottomSheet
+        testID="notifications-sheet"
         visible={showNotifications}
         onClose={onCloseNotifications}
         title="Notifications"
@@ -80,13 +118,29 @@ export function TodaySheets({
           />
         ) : (
           notifications.map((n) => (
-            <VitalSurface key={n.id} elevated style={{ gap: 4 }}>
-              <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>{n.title}</Text>
-              <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>{n.body}</Text>
-            </VitalSurface>
+            <Card key={n.id} variant="compact">
+              <View style={styles.notifCard}>
+                <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>{n.title}</Text>
+                <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>{n.body}</Text>
+              </View>
+            </Card>
           ))
         )}
-      </VitalBottomSheet>
+      </BottomSheet>
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  domainList: { gap: SPACING.sm },
+  domainHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: SPACING.sm,
+    marginBottom: 2,
+  },
+  domainLabelRow: { flexDirection: "row", alignItems: "center", gap: SPACING.xs + 2 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  notifCard: { gap: 4 },
+});

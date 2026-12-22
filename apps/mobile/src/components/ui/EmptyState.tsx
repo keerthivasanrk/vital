@@ -1,9 +1,12 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
-import { useTheme } from "@/src/context/ThemeContext";
+import { type StyleProp, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import {
+  AuraIllustration,
+  type IllustrationKind,
+} from "@/src/components/ui/Illustrations";
 import { VitalButton } from "@/src/components/ui/VitalButton";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
+import { useTheme } from "@/src/context/ThemeContext";
 import { SPACING, TYPE } from "@/src/theme/tokens";
 
 export interface EmptyStateProps {
@@ -12,6 +15,9 @@ export interface EmptyStateProps {
   readonly actionLabel?: string;
   readonly onAction?: () => void;
   readonly accent?: "lime" | "cyan" | "ai";
+  readonly illustration?: IllustrationKind;
+  readonly testID?: string;
+  readonly style?: StyleProp<ViewStyle>;
 }
 
 export function EmptyState({
@@ -20,6 +26,9 @@ export function EmptyState({
   actionLabel,
   onAction,
   accent = "lime",
+  illustration = "default",
+  testID,
+  style,
 }: EmptyStateProps) {
   const { palette } = useTheme();
   const accentColor =
@@ -30,52 +39,30 @@ export function EmptyState({
         : palette.accentLimeText;
 
   return (
-    <VitalSurface style={styles.card}>
-      <View style={styles.illustration} accessible={false}>
-        <Svg width={56} height={56} viewBox="0 0 56 56">
-          <Circle
-            cx={28}
-            cy={28}
-            r={24}
-            stroke={palette.borderSubtle}
-            strokeWidth={1.5}
-            fill={palette.surfaceElevated}
-          />
-          <Circle
-            cx={28}
-            cy={28}
-            r={15}
-            stroke={accentColor}
-            strokeWidth={1.5}
-            strokeDasharray="4 4"
-            fill="none"
-          />
-          <Path
-            d="M21 28.5L25.5 33L35 23.5"
-            stroke={accentColor}
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
-        </Svg>
+    <VitalSurface style={[styles.card, style]}>
+      <View testID={testID} style={styles.inner}>
+        <View style={styles.illustration} accessible={false}>
+          <AuraIllustration kind={illustration} size={64} accentColor={accentColor} />
+        </View>
+        <Text style={[TYPE.h3, { color: palette.textPrimary, textAlign: "center" }]}>{title}</Text>
+        <Text style={[TYPE.secondary, { color: palette.textSecondary, textAlign: "center" }]}>
+          {description}
+        </Text>
+        {actionLabel && onAction ? (
+          <VitalButton label={actionLabel} compact onPress={onAction} style={styles.cta} />
+        ) : null}
       </View>
-      <Text style={[TYPE.h3, { color: palette.textPrimary, textAlign: "center" }]}>{title}</Text>
-      <Text style={[TYPE.secondary, { color: palette.textSecondary, textAlign: "center" }]}>
-        {description}
-      </Text>
-      {actionLabel && onAction ? (
-        <VitalButton label={actionLabel} compact onPress={onAction} style={styles.cta} />
-      ) : null}
     </VitalSurface>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
+    paddingVertical: SPACING.xl,
+  },
+  inner: {
     alignItems: "center",
     gap: SPACING.sm,
-    paddingVertical: SPACING.xl,
   },
   illustration: {
     marginBottom: SPACING.xs,

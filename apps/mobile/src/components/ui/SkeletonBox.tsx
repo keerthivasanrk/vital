@@ -1,30 +1,30 @@
 import React from "react";
-import { View, ViewStyle } from "react-native";
-import { useTheme } from "@/src/context/ThemeContext";
-import { RADII } from "@/src/theme/tokens";
+import type { StyleProp, ViewStyle } from "react-native";
+import { Skeleton } from "@/src/components/ui/Skeleton";
+
+export interface SkeletonBoxProps {
+  readonly height?: number;
+  readonly width?: number | `${number}%`;
+  readonly borderRadius?: number;
+  readonly testID?: string;
+  readonly style?: StyleProp<ViewStyle>;
+}
 
 export function SkeletonBox({
   height = 20,
   width = "100%",
+  borderRadius,
+  testID,
   style,
-}: {
-  height?: number;
-  width?: number | `${number}%`;
-  style?: ViewStyle;
-}) {
-  const { palette } = useTheme();
+}: SkeletonBoxProps) {
   return (
-    <View
-      style={[
-        {
-          height,
-          width,
-          borderRadius: RADII.md,
-          backgroundColor: palette.surfaceElevated,
-          opacity: 0.7,
-        },
-        style,
-      ]}
+    <Skeleton
+      height={height}
+      width={width}
+      borderRadius={borderRadius}
+      variant="rect"
+      testID={testID}
+      style={style}
     />
   );
 }

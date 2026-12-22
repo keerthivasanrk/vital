@@ -1,13 +1,15 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Camera, ChevronRight, Droplets, Dumbbell, Utensils } from "lucide-react-native";
-import { NutrientBar } from "@/src/components/ui/NutrientBar";
-import { VitalButton } from "@/src/components/ui/VitalButton";
-import { VitalSurface } from "@/src/components/ui/VitalSurface";
+import { Camera, Droplets, Dumbbell, Utensils } from "lucide-react-native";
+import { TodaySummaryCardShell } from "@/src/components/today/TodaySummaryCardShell";
+import type { TodayWorkoutSummary } from "@/src/components/today/todayTypes";
+import { PrimaryButton, SecondaryButton } from "@/src/components/ui/Button";
+import { Chip } from "@/src/components/ui/Chip";
+import { MacroTriple } from "@/src/components/ui/MacroTriple";
 import { useTheme } from "@/src/context/ThemeContext";
 import type { HydrationToday, NutritionSummary } from "@/src/lib/api";
-import { formatWorkoutStatus } from "@/src/lib/copy";
+import { formatTrainingStyle, formatWorkoutStatus } from "@/src/lib/copy";
 import {
   formatCalories,
   formatHydrationChip,
@@ -15,22 +17,22 @@ import {
   formatHydrationTotal,
   formatNumber,
 } from "@/src/lib/format";
-import { RADII, SPACING, TYPE } from "@/src/theme/tokens";
+import { getAuraDomainTokens, SPACING, TABULAR_NUMS, TYPE } from "@/src/theme/tokens";
 
 const QUICK_HYDRATION_ML = [150, 250, 500] as const;
 
-interface TodaySummaryCardsProps {
+export interface TodaySummaryCardsProps {
   readonly nutrition: NutritionSummary | null;
   readonly hydration: HydrationToday | null;
-  readonly workout: {
-    readonly id: string;
-    readonly title: string;
-    readonly training_style: string;
-    readonly status: string;
-    readonly planned_exercises: readonly { readonly name: string }[];
-  } | null;
+  readonly workout: TodayWorkoutSummary | null;
   readonly loggingWaterMl: number | null;
-  readonly onQuickLogWater: (ml: number) => void;
+  readonly onQuickWater?: (ml: number) => void;
+  readonly onQuickLogWater?: (ml: number) => void;
+}
+
+function clampRatio(num: number, den: number): number {
+  if (!Number.isFinite(num) || !Number.isFinite(den) || den <= 0) return 0;
+  return Math.max(0, Math.min(1, num / den));
 }
 
 export function TodaySummaryCards({
@@ -38,135 +40,181 @@ export function TodaySummaryCards({
   hydration,
   workout,
   loggingWaterMl,
+  onQuickWater,
   onQuickLogWater,
 }: TodaySummaryCardsProps) {
   const router = useRouter();
   const { palette } = useTheme();
 
-  return (
-    <>
-      <VitalSurface style={{ gap: SPACING.md }}>
-        <Pressable onPress={() => router.push("/fuel")} style={styles.sectionHeader} accessibilityRole="button">
-          <View style={styles.titleWithIcon}>
-            <Utensils size={18} color={palette.accentLimeText} />
-            <Text style={[TYPE.h3, { color: palette.textPrimary }]}>FUEL · Your Daily Nutrition</Text>
-          </View>
-          <ChevronRight size={18} color={palette.textSecondary} />
-        </Pressable>
+  const handleWater = onQuickWater ?? onQuickLogWater ?? (() => {});
+  const fuelTokens = getAuraDomainTokens(palette.mode, "fuel");
+  const flowTokens = getAuraDomainTokens(palette.mode, "flow");
+  const trainTokens = getAuraDomainTokens(palette.mode, "train");
 
-        <View style={styles.fuelTop}>
-          <View style={{ flex: 1 }}>
-            <Text style={[TYPE.h1, styles.tabular, { color: palette.textPrimary }]}>
-              {formatNumber(Math.round(nutrition?.consumed.calories ?? 0))}
-              <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>
-                {" "}
-                / {formatCalories(nutrition?.targets.calories ?? 2000)}
-              </Text>
+  const consumedCal = Math.round(nutrition?.consumed.calories ?? 0);
+  const targetCal = nutrition?.targets.calories ?? 2000;
+  const remainingCal = nutrition?.remaining.calories ?? Math.max(0, targetCal - consumedCal);
+  const loggedMl = hydration?.logged_ml ?? 0;
+  const targetMl = hydration?.target_ml ?? 2500;
+  const remainingMl = hydration?.remaining_ml ?? Math.max(0, targetMl - loggedMl);
+  const trainRatio =
+    workout?.status === "completed" ? 1 : workout?.status === "in_progress" ? 0.5 : 0;
+
+  return (
+    <View style={styles.stack}>
+      <TodaySummaryCardShell
+        testID="summary-fuel-card"
+        domain="fuel"
+        title="FUEL · Nutrition"
+        headerA11yLabel="Open FUEL nutrition"
+        icon={<Utensils size={18} color={fuelTokens.accent} />}
+        onOpenSection={() => router.push("/fuel")}
+        headline={
+          <Text style={[TYPE.h2, TABULAR_NUMS, { color: palette.textPrimary }]}>
+            {formatNumber(consumedCal)}{" "}
+            <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>
+              / {formatCalories(targetCal)}
             </Text>
-            <Text style={[TYPE.caption, styles.tabular, { color: palette.textSecondary }]}>
-              {formatCalories(nutrition?.remaining.calories ?? 0)} estimated remaining
-            </Text>
-          </View>
-          <VitalButton
+          </Text>
+        }
+        subtext={`${formatCalories(remainingCal)} estimated remaining`}
+        progressLabel="Daily calorie estimate"
+        progressRatio={clampRatio(consumedCal, targetCal)}
+      >
+        <MacroTriple
+          compact
+          proteinG={nutrition?.consumed.protein_g ?? 0}
+          proteinTargetG={nutrition?.targets.protein_g ?? 120}
+          carbsG={nutrition?.consumed.carbs_g ?? 0}
+          carbsTargetG={nutrition?.targets.carbs_g ?? 220}
+          fatG={nutrition?.consumed.fat_g ?? 0}
+          fatTargetG={nutrition?.targets.fat_g ?? 65}
+        />
+        <View style={styles.actionFooter}>
+          <PrimaryButton
             label="Scan Food"
             compact
             icon={<Camera size={16} color={palette.accentLimeInk} />}
-            onPress={() => router.push({ pathname: "/camera-verify", params: { activityType: "eating_lunch" } })}
+            onPress={() =>
+              router.push({ pathname: "/camera-verify", params: { activityType: "eating_lunch" } })
+            }
           />
+          <Text style={[TYPE.caption, { color: palette.textMuted }]}>
+            Estimated — ranges, not guarantees · 18+ wellness guidance
+          </Text>
         </View>
+      </TodaySummaryCardShell>
 
-        <NutrientBar label="Protein" consumed={nutrition?.consumed.protein_g ?? 0} target={nutrition?.targets.protein_g ?? 120} unit="g" color={palette.accentLime} />
-        <NutrientBar label="Carbohydrates" consumed={nutrition?.consumed.carbs_g ?? 0} target={nutrition?.targets.carbs_g ?? 220} unit="g" color={palette.accentCyan} />
-        <NutrientBar label="Fat" consumed={nutrition?.consumed.fat_g ?? 0} target={nutrition?.targets.fat_g ?? 65} unit="g" color={palette.accentAI} />
-      </VitalSurface>
-
-      <VitalSurface style={{ gap: SPACING.md }}>
-        <Pressable onPress={() => router.push("/flow")} style={styles.sectionHeader} accessibilityRole="button">
-          <View style={styles.titleWithIcon}>
-            <Droplets size={18} color={palette.accentCyan} />
-            <Text style={[TYPE.h3, { color: palette.textPrimary }]}>FLOW · Stay Hydrated</Text>
-          </View>
-          <ChevronRight size={18} color={palette.textSecondary} />
-        </Pressable>
-        <View style={styles.rowBetween}>
-          <View style={{ flex: 1 }}>
-            <Text style={[TYPE.h2, styles.tabular, { color: palette.textPrimary }]}>
-              {formatHydrationTotal(hydration?.logged_ml ?? 0)}{" "}
-              <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>
-                / {formatHydrationTotal(hydration?.target_ml ?? 2500)}
-              </Text>
+      <TodaySummaryCardShell
+        testID="summary-flow-card"
+        domain="flow"
+        title="FLOW · Hydration"
+        headerA11yLabel="Open FLOW hydration"
+        icon={<Droplets size={18} color={flowTokens.accent} />}
+        onOpenSection={() => router.push("/flow")}
+        headline={
+          <Text style={[TYPE.h2, TABULAR_NUMS, { color: palette.textPrimary }]}>
+            {formatHydrationTotal(loggedMl)}{" "}
+            <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>
+              / {formatHydrationTotal(targetMl)}
             </Text>
-            <Text style={[TYPE.caption, styles.tabular, { color: palette.textSecondary, marginTop: 2 }]}>
-              {formatHydrationMl(hydration?.remaining_ml ?? 2500)} remaining today
-            </Text>
-          </View>
-          <VitalButton
-            label="Proof Sip (Camera)"
-            variant="secondary"
-            compact
-            icon={<Camera size={16} color={palette.accentCyan} />}
-            onPress={() => router.push({ pathname: "/camera-verify", params: { activityType: "drinking_water" } })}
-          />
-        </View>
-        <View style={styles.quickChipRow}>
+          </Text>
+        }
+        subtext={`${formatHydrationMl(remainingMl)} remaining today`}
+        progressLabel="Daily hydration"
+        progressRatio={clampRatio(loggedMl, targetMl)}
+      >
+        <View style={styles.chipRow}>
           {QUICK_HYDRATION_ML.map((ml) => (
-            <Pressable
+            <Chip
               key={ml}
-              onPress={() => onQuickLogWater(ml)}
+              testID={`quick-water-chip-${ml}`}
+              domain="flow"
+              label={formatHydrationChip(ml)}
+              selected={loggingWaterMl === ml}
+              loading={loggingWaterMl === ml}
               disabled={loggingWaterMl !== null}
-              accessibilityRole="button"
               accessibilityLabel={`Quick log ${formatHydrationChip(ml)}`}
-              style={[
-                styles.waterChip,
-                {
-                  backgroundColor: palette.accentCyanSoft,
-                  borderColor: palette.accentCyan,
-                  opacity: loggingWaterMl === ml ? 0.6 : 1,
-                },
-              ]}
-            >
-              <Text style={[TYPE.caption, styles.tabular, { color: palette.textPrimary, fontWeight: "700" }]}>
-                {formatHydrationChip(ml)}
-              </Text>
-            </Pressable>
+              onPress={() => handleWater(ml)}
+            />
           ))}
         </View>
-      </VitalSurface>
-
-      <Pressable onPress={() => router.push("/train")} accessibilityRole="button">
-        <VitalSurface style={styles.rowBetween}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <View style={styles.titleWithIcon}>
-              <Dumbbell size={18} color={palette.accentAI} />
-              <Text style={[TYPE.h3, { color: palette.textPrimary }]}>TRAIN · Personal Engine</Text>
-            </View>
-            <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>
-              {workout
-                ? `${workout.title} · ${workout.planned_exercises.length} exercises (${formatWorkoutStatus(workout.status)})`
-                : "Generate your personalized Gym, Calisthenics, Home, or Cardio plan"}
-            </Text>
+        <View style={styles.actionFooter}>
+          <View style={styles.flowActionsRow}>
+            <SecondaryButton label="Open Flow" compact onPress={() => router.push("/flow")} />
+            <Pressable
+              onPress={() =>
+                router.push({
+                  pathname: "/camera-verify",
+                  params: { activityType: "drinking_water" },
+                })
+              }
+              accessibilityRole="button"
+              accessibilityLabel="Optional hydration container photo"
+              style={styles.photoLink}
+            >
+              <Camera size={15} color={flowTokens.accent} />
+              <Text style={[TYPE.caption, { color: flowTokens.accent, fontWeight: "600" }]}>
+                Optional photo
+              </Text>
+            </Pressable>
           </View>
-          <ChevronRight size={20} color={palette.textSecondary} />
-        </VitalSurface>
-      </Pressable>
-    </>
+          <Text style={[TYPE.caption, { color: palette.textMuted }]}>
+            Photo logs container presence &amp; confirmed volume only.
+          </Text>
+        </View>
+      </TodaySummaryCardShell>
+
+      <TodaySummaryCardShell
+        testID="summary-train-card"
+        domain="train"
+        title="TRAIN · Session"
+        headerA11yLabel="Open TRAIN fitness engine"
+        icon={<Dumbbell size={18} color={trainTokens.accent} />}
+        onOpenSection={() => router.push("/train")}
+        headline={
+          <Text style={[TYPE.h3, TABULAR_NUMS, { color: palette.textPrimary }]}>
+            {workout ? workout.title : "Personal Training Engine"}
+          </Text>
+        }
+        subtext={
+          workout
+            ? [
+                workout.session_minutes ? `${workout.session_minutes} min` : null,
+                formatTrainingStyle(workout.training_style),
+                `${workout.planned_exercises.length} exercises`,
+                formatWorkoutStatus(workout.status),
+              ]
+                .filter(Boolean)
+                .join(" · ")
+            : "Generate your Gym, Calisthenics, Home, or Cardio plan"
+        }
+        progressLabel="Workout completion"
+        progressRatio={trainRatio}
+      >
+        <View style={styles.actionFooter}>
+          <SecondaryButton
+            label={workout ? "Start Session" : "Open Train"}
+            compact
+            onPress={() => router.push("/train")}
+          />
+        </View>
+      </TodaySummaryCardShell>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  sectionHeader: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  titleWithIcon: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 },
-  fuelTop: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  rowBetween: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  quickChipRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm },
-  waterChip: {
-    minWidth: 72,
+  stack: { gap: SPACING.md },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm },
+  actionFooter: { gap: SPACING.xs },
+  flowActionsRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACING.md },
+  photoLink: {
     minHeight: 44,
-    paddingHorizontal: SPACING.md,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
+    minWidth: 44,
+    paddingHorizontal: SPACING.sm,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    gap: 6,
   },
-  tabular: { fontVariant: ["tabular-nums"] },
 });

@@ -2,6 +2,7 @@ import React from "react";
 import { fireEvent, render } from "@testing-library/react-native";
 import { TodayCommunityCard } from "@/src/components/today/TodayCommunityCard";
 import { TodayMissionsCard } from "@/src/components/today/TodayMissionsCard";
+import { TodayVitaStrip } from "@/src/components/today/TodayVitaStrip";
 import { ThemeProvider } from "@/src/context/ThemeContext";
 import type { FeedPost, ScheduleItem } from "@/src/lib/api";
 import { i18n, initI18n } from "@/src/lib/i18n";
@@ -166,5 +167,42 @@ describe("Today modular components, schedule helpers, and i18n init", () => {
     expect(getByText(/Non-diagnostic wellness guidance for adults \(18\+\)/)).toBeTruthy();
     await fireEvent.press(getByLabelText("Cheer Asha"));
     expect(onCheerPost).toHaveBeenCalledWith("post-1");
+  });
+
+  it("renders TodayVitaStrip workout tip when workoutCompleted is false and hides it when true", async () => {
+    const { getByText, queryByText, rerender } = await render(
+      <ThemeProvider>
+        <TodayVitaStrip
+          nutrition={null}
+          hydration={null}
+          workoutTitle="Upper Body"
+          workoutCompleted={false}
+          isRestDay={false}
+          remainingMissionsCount={1}
+          dismissed={false}
+          onDismiss={jest.fn()}
+          onAskVita={jest.fn()}
+        />
+      </ThemeProvider>
+    );
+    expect(getByText("Upper Body is scheduled today")).toBeTruthy();
+
+    await rerender(
+      <ThemeProvider>
+        <TodayVitaStrip
+          nutrition={null}
+          hydration={null}
+          workoutTitle="Upper Body"
+          workoutCompleted
+          isRestDay={false}
+          remainingMissionsCount={1}
+          dismissed={false}
+          onDismiss={jest.fn()}
+          onAskVita={jest.fn()}
+        />
+      </ThemeProvider>
+    );
+    expect(queryByText("Upper Body is scheduled today")).toBeNull();
+    expect(getByText("1 activity item(s) still open")).toBeTruthy();
   });
 });

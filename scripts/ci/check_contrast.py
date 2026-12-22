@@ -7,34 +7,33 @@
 #   uv run scripts/ci/check_contrast.py
 # Or with system Python:
 #   python scripts/ci/check_contrast.py
-"""Verify WCAG 2.2 AA contrast ratios across mobile theme tokens, Switch tracks, and admin CSS."""
+"""Verify WCAG 2.2 AA contrast ratios across mobile theme tokens, buttons, Switch, and admin CSS."""
 
 from __future__ import annotations
 
-import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final
 
-NORMAL_TEXT_MIN: Final[float] = 4.5
-UI_CONTRAST_MIN: Final[float] = 3.0
-HEX_COLOR_RE: Final[re.Pattern[str]] = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
-TS_TOKEN_RE: Final[re.Pattern[str]] = re.compile(r'([A-Za-z0-9_]+)\s*:\s*"(#[0-9a-fA-F]{3,6})"')
-CSS_VAR_RE: Final[re.Pattern[str]] = re.compile(r"(--[A-Za-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\s*;")
-SWITCH_PAIR_RE: Final[re.Pattern[str]] = re.compile(
-    r'const\s+(offTrack|thumb)\s*=\s*isDark\s*\?\s*"(#[0-9a-fA-F]{3,6})"\s*:\s*"(#[0-9a-fA-F]{3,6})"'
+from contrast_extractors import (
+    AURA_DOMAIN_KEYS,
+    alpha_composite,
+    extract_aura_domains,
+    extract_button_inks,
+    extract_css_vars,
+    extract_switch_colors,
+    extract_ts_palette,
+    extract_ts_rgba_tokens,
+    normalize_hex,
 )
-
-
-class ContrastParseError(RuntimeError):
-    """Raised when expected color tokens cannot be parsed from source files."""
-
-    def __init__(self, file_path: Path, reason: str) -> None:
-        """Initialize error with source path and parse failure reason."""
-        super().__init__(f"{file_path}: {reason}")
-        self.file_path = file_path
-        self.reason = reason
+from contrast_specs import (
+    ADMIN_SPECS,
+    DARK_SPECS,
+    LIGHT_SPECS,
+    NORMAL_TEXT_MIN,
+    SOFT_PILL_SPECS,
+    UI_CONTRAST_MIN,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,17 +45,6 @@ class ColorCheck:
     fg_hex: str
     bg_hex: str
     min_ratio: float
-
-
-def normalize_hex(raw: str) -> str:
-    """Expand 3-digit hex codes to uppercase #RRGGBB."""
-    value = raw.strip()
-    if not HEX_COLOR_RE.match(value):
-        raise ContrastParseError(Path("<hex>"), f"Invalid hex color literal: {raw!r}")
-    digits = value[1:]
-    if len(digits) == 3:
-        digits = "".join(ch * 2 for ch in digits)
-    return f"#{digits.upper()}"
 
 
 def relative_luminance(hex_color: str) -> float:
@@ -80,148 +68,127 @@ def contrast_ratio(fg_hex: str, bg_hex: str) -> float:
     return (lighter + 0.05) / (darker + 0.05)
 
 
-def extract_ts_palette(file_path: Path, const_name: str) -> dict[str, str]:
-    """Extract hex string properties from a TypeScript palette object literal."""
-    text = file_path.read_text(encoding="utf-8")
-    pattern = re.compile(
-        rf"export\s+const\s+{re.escape(const_name)}\b[^=]*=\s*\{{(.*?)\}};",
-        re.DOTALL,
-    )
-    match = pattern.search(text)
-    if match is None:
-        raise ContrastParseError(file_path, f"Missing palette block {const_name}")
-    tokens = {k: normalize_hex(v) for k, v in TS_TOKEN_RE.findall(match.group(1))}
-    if not tokens:
-        raise ContrastParseError(file_path, f"No hex tokens found in {const_name}")
-    return tokens
-
-
-def extract_switch_colors(file_path: Path) -> dict[str, dict[str, str]]:
-    """Extract dark/light Switch off-track and thumb hex colors from SettingsRow.tsx."""
-    text = file_path.read_text(encoding="utf-8")
-    result: dict[str, dict[str, str]] = {"dark": {}, "light": {}}
-    for var_name, dark_hex, light_hex in SWITCH_PAIR_RE.findall(text):
-        result["dark"][var_name] = normalize_hex(dark_hex)
-        result["light"][var_name] = normalize_hex(light_hex)
-    for mode in ("dark", "light"):
-        if "offTrack" not in result[mode] or "thumb" not in result[mode]:
-            raise ContrastParseError(file_path, f"Missing Switch offTrack/thumb colors for {mode}")
-    return result
-
-
-def extract_css_vars(file_path: Path) -> dict[str, str]:
-    """Extract :root CSS custom properties and .btn-danger ink from globals.css."""
-    text = file_path.read_text(encoding="utf-8")
-    root_match = re.search(r":root\s*\{(.*?)\}", text, re.DOTALL)
-    if root_match is None:
-        raise ContrastParseError(file_path, "Missing :root CSS variable block")
-    variables = {k: normalize_hex(v) for k, v in CSS_VAR_RE.findall(root_match.group(1))}
-    danger_match = re.search(r"\.btn-danger\s*\{[^}]*color\s*:\s*(#[0-9a-fA-F]{3,6})\s*;", text)
-    if danger_match is None:
-        raise ContrastParseError(file_path, "Missing explicit .btn-danger text color")
-    variables["btn-danger-fg"] = normalize_hex(danger_match.group(1))
-    return variables
-
-
 def build_palette_checks(
     surface: str,
     palette: dict[str, str],
     spec_rows: tuple[tuple[str, str, float], ...],
 ) -> list[ColorCheck]:
     """Resolve named palette token pairs into ColorCheck entries."""
-    checks: list[ColorCheck] = []
-    for fg_key, bg_key, min_ratio in spec_rows:
-        checks.append(
-            ColorCheck(
-                surface=surface,
-                pair_name=f"{fg_key} / {bg_key}",
-                fg_hex=palette[fg_key],
-                bg_hex=palette[bg_key],
-                min_ratio=min_ratio,
-            )
+    return [
+        ColorCheck(
+            surface=surface,
+            pair_name=f"{fg_key} / {bg_key}",
+            fg_hex=palette[fg_key],
+            bg_hex=palette[bg_key],
+            min_ratio=min_ratio,
         )
-    return checks
+        for fg_key, bg_key, min_ratio in spec_rows
+    ]
+
+
+def build_soft_pill_checks(
+    surface: str,
+    palette: dict[str, str],
+    rgba_tokens: dict[str, str],
+    pill_specs: tuple[tuple[str, str, str, float], ...],
+) -> list[ColorCheck]:
+    """Alpha-composite soft rgba pill fills over base surfaces and assert text contrast."""
+    return [
+        ColorCheck(
+            surface=surface,
+            pair_name=f"{fg_key} / {soft_key}@{base_key}",
+            fg_hex=palette[fg_key],
+            bg_hex=alpha_composite(rgba_tokens[soft_key], palette[base_key]),
+            min_ratio=min_ratio,
+        )
+        for fg_key, soft_key, base_key, min_ratio in pill_specs
+    ]
+
+
+def build_aura_domain_checks(
+    surface: str,
+    domain_accents: dict[str, str],
+    palette: dict[str, str],
+) -> list[ColorCheck]:
+    """Assert Aura domain accents satisfy UI component contrast over card surfaces."""
+    return [
+        ColorCheck(
+            surface=surface,
+            pair_name=f"{domain}.accent / {bg_key}",
+            fg_hex=domain_accents[domain],
+            bg_hex=palette[bg_key],
+            min_ratio=UI_CONTRAST_MIN,
+        )
+        for domain in AURA_DOMAIN_KEYS
+        for bg_key in ("surface", "surfaceElevated")
+    ]
+
+
+def build_button_checks(
+    surface: str,
+    component_name: str,
+    inks: dict[str, str],
+    palette: dict[str, str],
+) -> list[ColorCheck]:
+    """Assert ai and danger button ink contrast over accentAI and error backgrounds."""
+    return [
+        ColorCheck(
+            surface=surface,
+            pair_name=f"{component_name}.ai {inks['ai']} / accentAI",
+            fg_hex=inks["ai"],
+            bg_hex=palette["accentAI"],
+            min_ratio=NORMAL_TEXT_MIN,
+        ),
+        ColorCheck(
+            surface=surface,
+            pair_name=f"{component_name}.danger {inks['danger']} / error",
+            fg_hex=inks["danger"],
+            bg_hex=palette["error"],
+            min_ratio=NORMAL_TEXT_MIN,
+        ),
+    ]
 
 
 def collect_checks(repo_root: Path) -> list[ColorCheck]:
     """Parse all UI token sources and assemble WCAG 2.2 AA check matrix."""
     tokens_path = repo_root / "apps/mobile/src/theme/tokens.ts"
+    aura_path = repo_root / "apps/mobile/src/theme/aura.ts"
+    button_path = repo_root / "apps/mobile/src/components/ui/Button.tsx"
+    vital_button_path = repo_root / "apps/mobile/src/components/ui/VitalButton.tsx"
     switch_path = repo_root / "apps/mobile/src/components/ui/SettingsRow.tsx"
     admin_css_path = repo_root / "apps/admin/src/app/globals.css"
 
     dark = extract_ts_palette(tokens_path, "DARK_PALETTE")
+    dark_rgba = extract_ts_rgba_tokens(tokens_path, "DARK_PALETTE")
     light = extract_ts_palette(tokens_path, "LIGHT_PALETTE")
+    light_rgba = extract_ts_rgba_tokens(tokens_path, "LIGHT_PALETTE")
+    aura_domains = extract_aura_domains(aura_path)
+    button_inks = extract_button_inks(button_path, table_name="table", nested_ink_key=True)
+    vital_button_inks = extract_button_inks(vital_button_path, table_name="inkMap", nested_ink_key=False)
     switch_colors = extract_switch_colors(switch_path)
     admin = extract_css_vars(admin_css_path)
 
-    dark_specs: tuple[tuple[str, str, float], ...] = (
-        ("textPrimary", "background", NORMAL_TEXT_MIN),
-        ("textPrimary", "surface", NORMAL_TEXT_MIN),
-        ("textPrimary", "surfaceElevated", NORMAL_TEXT_MIN),
-        ("textSecondary", "background", NORMAL_TEXT_MIN),
-        ("textSecondary", "surface", NORMAL_TEXT_MIN),
-        ("textSecondary", "surfaceElevated", NORMAL_TEXT_MIN),
-        ("textMuted", "background", NORMAL_TEXT_MIN),
-        ("textMuted", "surface", NORMAL_TEXT_MIN),
-        ("textMuted", "surfaceElevated", NORMAL_TEXT_MIN),
-        ("accentLimeInk", "accentLime", NORMAL_TEXT_MIN),
-        ("accentLimeText", "background", NORMAL_TEXT_MIN),
-        ("accentLimeText", "surface", NORMAL_TEXT_MIN),
-        ("accentCyan", "surface", NORMAL_TEXT_MIN),
-        ("accentAI", "surface", NORMAL_TEXT_MIN),
-        ("success", "surface", NORMAL_TEXT_MIN),
-        ("warning", "surface", NORMAL_TEXT_MIN),
-        ("error", "surface", NORMAL_TEXT_MIN),
-    )
-    light_specs: tuple[tuple[str, str, float], ...] = (
-        ("textPrimary", "background", NORMAL_TEXT_MIN),
-        ("textPrimary", "surface", NORMAL_TEXT_MIN),
-        ("textPrimary", "surfaceElevated", NORMAL_TEXT_MIN),
-        ("textSecondary", "background", NORMAL_TEXT_MIN),
-        ("textSecondary", "surface", NORMAL_TEXT_MIN),
-        ("textSecondary", "surfaceElevated", NORMAL_TEXT_MIN),
-        ("textMuted", "background", NORMAL_TEXT_MIN),
-        ("textMuted", "surface", NORMAL_TEXT_MIN),
-        ("textMuted", "surfaceElevated", NORMAL_TEXT_MIN),
-        ("accentLimeInk", "accentLime", NORMAL_TEXT_MIN),
-        ("accentLimeText", "background", NORMAL_TEXT_MIN),
-        ("accentLimeText", "surface", NORMAL_TEXT_MIN),
-        ("accentLimeText", "surfaceElevated", NORMAL_TEXT_MIN),
-        ("accentAI", "background", NORMAL_TEXT_MIN),
-        ("accentAI", "surface", NORMAL_TEXT_MIN),
-        ("error", "surface", NORMAL_TEXT_MIN),
-        ("accentCyan", "surface", UI_CONTRAST_MIN),
-        ("success", "surface", UI_CONTRAST_MIN),
-        ("warning", "surface", UI_CONTRAST_MIN),
-    )
-    admin_specs: tuple[tuple[str, str, float], ...] = (
-        ("--text", "--bg", NORMAL_TEXT_MIN),
-        ("--text", "--surface", NORMAL_TEXT_MIN),
-        ("--text", "--surface-elevated", NORMAL_TEXT_MIN),
-        ("--text", "--btn-secondary-bg", NORMAL_TEXT_MIN),
-        ("--muted", "--bg", NORMAL_TEXT_MIN),
-        ("--muted", "--surface", NORMAL_TEXT_MIN),
-        ("--muted", "--surface-elevated", NORMAL_TEXT_MIN),
-        ("--accent-ink", "--accent", NORMAL_TEXT_MIN),
-        ("--accent-text", "--surface", NORMAL_TEXT_MIN),
-        ("--warning", "--surface", NORMAL_TEXT_MIN),
-        ("btn-danger-fg", "--danger", NORMAL_TEXT_MIN),
-        ("btn-danger-fg", "--danger-hover", NORMAL_TEXT_MIN),
-        ("--danger-text", "--surface", NORMAL_TEXT_MIN),
-        ("--focus-ring", "--bg", UI_CONTRAST_MIN),
-        ("--focus-ring", "--surface", UI_CONTRAST_MIN),
-    )
-
     return [
-        *build_palette_checks("mobile-dark", dark, dark_specs),
-        *build_palette_checks("mobile-light", light, light_specs),
-        ColorCheck(
-            surface="mobile-switch",
-            pair_name="dark thumb / offTrack",
-            fg_hex=switch_colors["dark"]["thumb"],
-            bg_hex=switch_colors["dark"]["offTrack"],
-            min_ratio=UI_CONTRAST_MIN,
-        ),
+        *build_palette_checks("mobile-dark", dark, DARK_SPECS),
+        *build_button_checks("mobile-dark", "Button", button_inks["dark"], dark),
+        *build_button_checks("mobile-dark", "VitalButton", vital_button_inks["dark"], dark),
+        *build_soft_pill_checks("mobile-dark-pill", dark, dark_rgba, SOFT_PILL_SPECS),
+        *build_palette_checks("mobile-light", light, LIGHT_SPECS),
+        *build_button_checks("mobile-light", "Button", button_inks["light"], light),
+        *build_button_checks("mobile-light", "VitalButton", vital_button_inks["light"], light),
+        *build_soft_pill_checks("mobile-light-pill", light, light_rgba, SOFT_PILL_SPECS),
+        *build_aura_domain_checks("aura-domain-dark", aura_domains["dark"], dark),
+        *build_aura_domain_checks("aura-domain-light", aura_domains["light"], light),
+        *[
+            ColorCheck(
+                surface="mobile-switch",
+                pair_name=f"{mode} thumb / offTrack",
+                fg_hex=switch_colors[mode]["thumb"],
+                bg_hex=switch_colors[mode]["offTrack"],
+                min_ratio=UI_CONTRAST_MIN,
+            )
+            for mode in ("dark", "light")
+        ],
         ColorCheck(
             surface="mobile-switch",
             pair_name="dark offTrack / surface",
@@ -231,19 +198,12 @@ def collect_checks(repo_root: Path) -> list[ColorCheck]:
         ),
         ColorCheck(
             surface="mobile-switch",
-            pair_name="light thumb / offTrack",
-            fg_hex=switch_colors["light"]["thumb"],
-            bg_hex=switch_colors["light"]["offTrack"],
-            min_ratio=UI_CONTRAST_MIN,
-        ),
-        ColorCheck(
-            surface="mobile-switch",
             pair_name="light offTrack / surface",
             fg_hex=switch_colors["light"]["offTrack"],
             bg_hex=light["surface"],
             min_ratio=UI_CONTRAST_MIN,
         ),
-        *build_palette_checks("admin-web", admin, admin_specs),
+        *build_palette_checks("admin-web", admin, ADMIN_SPECS),
     ]
 
 
@@ -253,7 +213,7 @@ def main() -> int:
     checks = collect_checks(repo_root)
     failures = 0
 
-    header = f"{'Surface':<14} {'Pair':<32} {'FG':<9} {'BG':<9} {'Ratio':>7} {'Min':>6} {'Status'}"
+    header = f"{'Surface':<18} {'Pair':<42} {'FG':<9} {'BG':<9} {'Ratio':>7} {'Min':>6} {'Status'}"
     print(header)
     print("-" * len(header))
     for item in checks:
@@ -263,7 +223,7 @@ def main() -> int:
             failures += 1
         status = "PASS" if passed else "FAIL"
         print(
-            f"{item.surface:<14} {item.pair_name:<32} {item.fg_hex:<9} "
+            f"{item.surface:<18} {item.pair_name:<42} {item.fg_hex:<9} "
             f"{item.bg_hex:<9} {ratio:>6.2f}x {item.min_ratio:>5.1f}x {status}"
         )
 

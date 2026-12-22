@@ -1,25 +1,20 @@
 import React, { useCallback } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useFocusEffect } from "expo-router";
-import { Palette } from "lucide-react-native";
+import { useFocusEffect, useRouter } from "expo-router";
 import { AccountCentreSheets } from "@/src/components/account/AccountCentreSheets";
 import { AccountSettingsSections } from "@/src/components/account/AccountSettingsSections";
 import { useAccountCentreState } from "@/src/components/account/useAccountCentreState";
 import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
-import { SettingsRow } from "@/src/components/ui/SettingsRow";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useTheme } from "@/src/context/ThemeContext";
-import { formatThemeMode } from "@/src/lib/copy";
 import { formatNumber } from "@/src/lib/format";
-import { RADII, SPACING, TYPE } from "@/src/theme/tokens";
-
-const THEME_MODES = ["system", "dark", "light"] as const;
+import { SPACING, TYPE } from "@/src/theme/tokens";
 
 export default function AccountCentreScreen() {
   const insets = useSafeAreaInsets();
-  const { palette, modePreference, setModePreference, reducedMotion, setReducedMotionOverride } =
-    useTheme();
+  const { palette } = useTheme();
+  const router = useRouter();
   const state = useAccountCentreState();
   const { loadAccount } = state;
 
@@ -44,56 +39,13 @@ export default function AccountCentreScreen() {
         <Text style={[TYPE.secondary, { color: palette.success }]}>{state.statusMsg}</Text>
       ) : null}
 
-      <Text style={[TYPE.caption, { color: palette.textSecondary }]}>
-        APPEARANCE &amp; ACCESSIBILITY
-      </Text>
-      <VitalSurface style={{ gap: SPACING.sm }}>
-        <View style={styles.sectionTitleRow}>
-          <Palette size={17} color={palette.accentLimeText} />
-          <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>Theme</Text>
-        </View>
-        <View style={styles.chipRow}>
-          {THEME_MODES.map((m) => {
-            const active = modePreference === m;
-            return (
-              <Pressable
-                key={m}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                accessibilityLabel={`Set theme to ${formatThemeMode(m)}`}
-                onPress={() => {
-                  setModePreference(m);
-                  void state.updateSetting({ theme_preference: m });
-                }}
-                style={[
-                  styles.chip,
-                  { backgroundColor: active ? palette.accentLime : palette.surfaceElevated },
-                ]}
-              >
-                <Text
-                  style={[
-                    TYPE.caption,
-                    { color: active ? palette.accentLimeInk : palette.textPrimary, fontWeight: "700" },
-                  ]}
-                >
-                  {formatThemeMode(m)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        <SettingsRow
-          title="Reduced Motion"
-          subtitle="Minimize non-essential transitions"
-          switchValue={reducedMotion}
-          onSwitchChange={(v) => {
-            setReducedMotionOverride(v);
-            void state.updateSetting({ reduced_motion: v });
-          }}
-        />
-      </VitalSurface>
-
       <AccountSettingsSections
+        themeMode={state.themeMode}
+        onSelectThemeMode={state.selectThemeMode}
+        reducedMotion={state.reducedMotion}
+        onToggleReducedMotion={state.toggleReducedMotion}
+        hapticsEnabled={state.hapticsEnabled}
+        onToggleHaptics={state.toggleHaptics}
         privateAcct={state.privateAcct}
         onTogglePrivateAcct={(v) => {
           state.setPrivateAcct(v);
@@ -132,6 +84,7 @@ export default function AccountCentreScreen() {
           state.setDeleteError(null);
           state.setShowDeleteConfirm(true);
         }}
+        onOpenDevGallery={__DEV__ ? () => router.push("/dev-gallery") : undefined}
       />
 
       {state.exportSummary ? (
@@ -177,15 +130,4 @@ export default function AccountCentreScreen() {
 
 const styles = StyleSheet.create({
   scroll: { padding: SPACING.xl, gap: SPACING.md },
-  sectionTitleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: {
-    minWidth: 64,
-    minHeight: 44,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: RADII.pill,
-    justifyContent: "center",
-    alignItems: "center",
-  },
 });

@@ -1,8 +1,10 @@
 import { useCallback, useState } from "react";
 import type { ScientificRefItem } from "@/src/components/account/AccountCentreSheets";
 import { useAuth } from "@/src/context/AuthContext";
+import { useTheme } from "@/src/context/ThemeContext";
 import { vitalClient } from "@/src/lib/api";
 import { formatNumber } from "@/src/lib/format";
+import type { ThemeMode } from "@/src/theme/tokens";
 
 export interface ExportSummaryState {
   readonly jobId: string;
@@ -16,6 +18,15 @@ export interface ExportSummaryState {
 
 export function useAccountCentreState() {
   const { signOut } = useAuth();
+  const {
+    modePreference,
+    setModePreference,
+    reducedMotion,
+    setReducedMotionOverride,
+    hapticsEnabled,
+    setHapticsEnabled,
+    hydrateFromAccountSettings,
+  } = useTheme();
   const [privateAcct, setPrivateAcct] = useState(false);
   const [leaderboards, setLeaderboards] = useState(false);
   const [healthConsent, setHealthConsent] = useState(false);
@@ -45,6 +56,10 @@ export function useAccountCentreState() {
         vitalClient.getScientificReferences(),
         vitalClient.getConsents(),
       ]);
+      hydrateFromAccountSettings({
+        themePreference: ac.settings.theme_preference,
+        reducedMotion: ac.settings.reduced_motion,
+      });
       setPrivateAcct(ac.settings.is_private_account);
       setLeaderboards(ac.settings.show_on_leaderboards);
       setTwoFA(ac.settings.two_factor_enabled);
@@ -56,7 +71,7 @@ export function useAccountCentreState() {
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not load account details.");
     }
-  }, []);
+  }, [hydrateFromAccountSettings]);
 
   async function updateSetting(patch: Record<string, unknown>): Promise<void> {
     setErrorMsg(null);
@@ -66,6 +81,21 @@ export function useAccountCentreState() {
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not update setting.");
     }
+  }
+
+  function selectThemeMode(mode: ThemeMode): void {
+    setModePreference(mode);
+    void updateSetting({ theme_preference: mode });
+  }
+
+  function toggleReducedMotion(enabled: boolean): void {
+    setReducedMotionOverride(enabled);
+    void updateSetting({ reduced_motion: enabled });
+  }
+
+  function toggleHaptics(enabled: boolean): void {
+    setHapticsEnabled(enabled);
+    setStatusMsg(enabled ? "Haptic feedback enabled." : "Haptic feedback disabled.");
   }
 
   async function toggleHealthConsent(granted: boolean): Promise<void> {
@@ -151,6 +181,12 @@ export function useAccountCentreState() {
 
   return {
     signOut,
+    themeMode: modePreference,
+    selectThemeMode,
+    reducedMotion,
+    toggleReducedMotion,
+    hapticsEnabled,
+    toggleHaptics,
     privateAcct,
     setPrivateAcct,
     leaderboards,

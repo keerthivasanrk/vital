@@ -1,13 +1,13 @@
 import React from "react";
-import { StyleSheet, View, ViewStyle } from "react-native";
+import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import { useTheme } from "@/src/context/ThemeContext";
 import { RADII, SPACING } from "@/src/theme/tokens";
 
-interface VitalSurfaceProps {
-  children: React.ReactNode;
-  elevated?: boolean;
-  padded?: boolean;
-  style?: ViewStyle;
+export interface VitalSurfaceProps {
+  readonly children: React.ReactNode;
+  readonly elevated?: boolean;
+  readonly padded?: boolean;
+  readonly style?: StyleProp<ViewStyle>;
 }
 
 export function VitalSurface({

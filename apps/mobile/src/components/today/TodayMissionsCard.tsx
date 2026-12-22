@@ -2,14 +2,15 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ChevronDown, ChevronUp } from "lucide-react-native";
 import { MissionRow } from "@/src/components/today/MissionRow";
+import { GhostButton } from "@/src/components/ui/Button";
 import { EmptyState } from "@/src/components/ui/EmptyState";
-import { VitalButton } from "@/src/components/ui/VitalButton";
+import type { TimelineItemBucket } from "@/src/components/ui/TimelineItem";
 import { useTheme } from "@/src/context/ThemeContext";
 import type { ScheduleItem } from "@/src/lib/api";
 import { groupScheduleMissions } from "@/src/lib/schedule";
 import { RADII, SPACING, TYPE } from "@/src/theme/tokens";
 
-interface TodayMissionsCardProps {
+export interface TodayMissionsCardProps {
   readonly schedule: readonly ScheduleItem[];
   readonly showAllMissions: boolean;
   readonly onToggleShowAll: () => void;
@@ -41,21 +42,28 @@ export function TodayMissionsCard({
     schedule,
     showAllMissions ? schedule.length : DEFAULT_VISIBLE_MISSIONS
   );
-  const missionBuckets: readonly { readonly title: string; readonly items: readonly ScheduleItem[] }[] = [
-    { title: "Now", items: missionSplit.visibleNow },
-    { title: "Next", items: missionSplit.visibleNext },
-    { title: "Later", items: missionSplit.visibleLater },
+  const missionBuckets: readonly {
+    readonly key: TimelineItemBucket;
+    readonly title: string;
+    readonly items: readonly ScheduleItem[];
+  }[] = [
+    { key: "now", title: "Now", items: missionSplit.visibleNow },
+    { key: "next", title: "Next", items: missionSplit.visibleNext },
+    { key: "later", title: "Later", items: missionSplit.visibleLater },
   ];
 
   return (
-    <View style={{ gap: SPACING.md }}>
+    <View testID="today-missions-section" style={styles.section}>
       <View style={styles.sectionHeader}>
-        <Text style={[TYPE.h2, { color: palette.textPrimary }]}>Today&apos;s Missions</Text>
-        <Text style={[TYPE.caption, { color: palette.textSecondary }]}>Daily rhythm &amp; verified XP</Text>
+        <Text style={[TYPE.h2, { color: palette.textPrimary }]}>Your day</Text>
+        <Text style={[TYPE.caption, { color: palette.textSecondary }]}>
+          Daily rhythm &amp; verified XP
+        </Text>
       </View>
 
       {schedule.length === 0 ? (
         <EmptyState
+          illustration="workout"
           title="No missions scheduled today"
           description="Refresh your daily schedule or set up your routine in Train and Fuel."
           actionLabel="Open Train"
@@ -65,14 +73,15 @@ export function TodayMissionsCard({
         <>
           {missionBuckets.map((bucket) =>
             bucket.items.length > 0 ? (
-              <View key={bucket.title} style={{ gap: SPACING.sm }}>
-                <Text style={[TYPE.caption, { color: palette.textSecondary, fontWeight: "700" }]}>
+              <View key={bucket.title} style={styles.bucket}>
+                <Text style={[TYPE.caption, styles.bucketLabel, { color: palette.textSecondary }]}>
                   {bucket.title.toUpperCase()}
                 </Text>
                 {bucket.items.map((item) => (
                   <MissionRow
                     key={item.id}
                     item={item}
+                    bucket={bucket.key}
                     busy={completingItemId === item.id}
                     onAdapt={onAdapt}
                     onMarkDone={onMarkDone}
@@ -85,20 +94,19 @@ export function TodayMissionsCard({
 
           {missionSplit.hasHiddenActive ||
           (showAllMissions && missionSplit.grouped.activeCount > DEFAULT_VISIBLE_MISSIONS) ? (
-            <VitalButton
+            <GhostButton
               label={
                 showAllMissions
                   ? "Show fewer active missions"
                   : `Show all (${missionSplit.grouped.activeCount} active)`
               }
-              variant="ghost"
               compact
               onPress={onToggleShowAll}
             />
           ) : null}
 
           {missionSplit.grouped.done.length > 0 ? (
-            <View style={{ gap: SPACING.sm }}>
+            <View style={styles.bucket}>
               <Pressable
                 onPress={onToggleShowDone}
                 accessibilityRole="button"
@@ -119,10 +127,11 @@ export function TodayMissionsCard({
                     <MissionRow
                       key={item.id}
                       item={item}
+                      bucket="done"
                       busy={false}
                       onAdapt={onAdapt}
                       onMarkDone={onMarkDone}
-                      onVerify={() => {}}
+                      onVerify={onVerify}
                     />
                   ))
                 : null}
@@ -135,6 +144,7 @@ export function TodayMissionsCard({
 }
 
 const styles = StyleSheet.create({
+  section: { gap: SPACING.md },
   sectionHeader: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -142,6 +152,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
   },
+  bucket: { gap: SPACING.sm },
+  bucketLabel: { fontWeight: "700", letterSpacing: 0.6 },
   doneToggle: {
     minHeight: 44,
     paddingHorizontal: SPACING.md,

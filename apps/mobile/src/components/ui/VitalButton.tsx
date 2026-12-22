@@ -37,12 +37,14 @@ export function VitalButton({
     danger: palette.error,
   };
 
+  const modeAdaptiveInk = palette.mode === "dark" ? "#0A1017" : "#FFFFFF";
+
   const inkMap: Record<Variant, string> = {
     primary: palette.accentLimeInk,
     secondary: palette.textPrimary,
-    ai: "#0A1017",
+    ai: modeAdaptiveInk,
     ghost: palette.textPrimary,
-    danger: "#FFFFFF",
+    danger: modeAdaptiveInk,
   };
 
   return (

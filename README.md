@@ -3,12 +3,12 @@
 ## Monorepo Layout
 - `backend/` — Python FastAPI modular monolith (9 bounded domains), SQLAlchemy 2.0 ORM, Alembic migrations, outbox async workers, and pytest test suite.
 - `apps/admin/` — Next.js administrative operations console (verification review, content moderation, AI telemetry, commercial overview).
-- `apps/mobile/` — React Native (Expo Router) mobile application with a 5-position primary navigation (`Today`, `Inbox`, `VITA`, `Pulse`, `You`), core workspaces (`Fuel`, `Flow`, `Train`, `Account Centre`), and live `camera-verify`.
+- `apps/mobile/` — React Native (Expo SDK 58 / Expo Router) mobile application built on the **Aura** design system (`tokens.ts`/`aura.ts`, 30+ UI components, Skia + Lottie with SVG fallback, `@gorhom/bottom-sheet` v5), floating glass `VitalNavBar` (`Today`, `Inbox`, `VITA`, `Pulse`, `You`), core workspaces (`Fuel`, `Flow`, `Train`, `Account Centre`), live `camera-verify`, and `__DEV__` `Aura Component Gallery`.
 - `infra/docker-compose.yml` — Local PostgreSQL + PostGIS, Redis, LocalStack (S3/SQS), API (running Alembic migrations before Uvicorn + `/healthz` healthcheck), and Worker stack.
 - `docs/01-psych-research.md` — User psychology, mental models, cognitive load, and accessibility discovery research.
 - `docs/02-prd-arch.md` — Product requirements, user stories, acceptance criteria, and architecture specification.
-- `docs/architecture.md` — Refined VITAL product & technical architecture and ADRs.
-- `.github/workflows/ci.yml` — GitHub Actions CI pipeline validating backend migrations/tests/OpenAPI schema, mobile typecheck & no-hardcoded-LAN-IP check, admin typecheck/build, and Docker Compose + `.env.example` hygiene.
+- `docs/architecture.md` — Refined VITAL product & technical architecture, Phase 1 Aura mobile shell, and ADRs (`ADR-001`–`ADR-009`).
+- `.github/workflows/ci.yml` — GitHub Actions CI pipeline validating backend migrations/tests/OpenAPI schema, mobile typecheck & no-hardcoded-LAN-IP check, WCAG contrast (`scripts/ci/check_contrast.py`), admin typecheck/build, and Docker Compose + `.env.example` hygiene.
 
 ## Environment Configuration
 Copy the example templates to local `.env` / `.env.local` files as needed (never commit real credentials or secrets):
@@ -43,8 +43,12 @@ npm run dev
 - Do **not** hardcode LAN IP addresses in `apps/mobile/src` or `apps/mobile/app` (enforced by CI).
 - By default, `apps/mobile/src/lib/api.ts` derives the API host dynamically from the Expo bundler runtime (`hostUri` / `scriptURL`).
 - To explicitly target a backend host over LAN or staging, copy `apps/mobile/.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_BASE_URL` (e.g., `http://<your-lan-host>:8000/api/v1`), and ensure the backend runs with `--host 0.0.0.0`.
+- In `__DEV__` builds, open **Today -> Settings (Account Centre) -> Developer -> Aura Component Gallery** (`/dev-gallery`) to inspect dark/light Aura tokens, component states, and 200% font-scale previews.
 ```powershell
 cd apps/mobile
 npm install
-npm run start
+npm run start           # Expo Go / LAN bundler (or `npm run start:dev-client` for native Skia dev-client)
+npm run typecheck
+npm run lint
+npm test
 ```
