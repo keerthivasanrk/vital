@@ -1,6 +1,7 @@
 """API routes for deterministic health calculations, measurements, history, and goals."""
 
 from dataclasses import asdict
+from typing import Any
 
 from fastapi import APIRouter, Depends, Query, status
 from pydantic import BaseModel, Field
@@ -83,6 +84,14 @@ def customize_targets(
     db: Session = Depends(get_db),
 ):
     return service.customize_health_targets(db, user, **payload.model_dump())
+
+
+@health_router.post("/targets/reset")
+def reset_targets(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return service.reset_health_targets(db, user)
 
 
 @health_router.get("/scientific-references")

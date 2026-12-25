@@ -24,6 +24,7 @@ from app.modules.gamification.router import gamification_router, onboarding_rout
 from app.modules.health.router import goals_router, health_router
 from app.modules.identity.router import auth_router, users_router
 from app.modules.nutrition.router import nutrition_router
+from app.modules.platform.admin_nutrition_routes import admin_nutrition_router
 from app.modules.platform.router import (
     admin_router,
     notifications_router,
@@ -106,6 +107,7 @@ def create_app() -> FastAPI:
         subscriptions_router,
         privacy_router,
         admin_router,
+        admin_nutrition_router,
         webhooks_router,
     ):
         app.include_router(router, prefix=prefix)

@@ -5,12 +5,20 @@ import {
   DIFFICULTY_LABELS,
   EVIDENCE_STATUS_LABELS,
   EXERCISE_CATEGORY_LABELS,
+  FASTING_MODE_LABELS,
+  FOOD_MODERATION_STATUS_LABELS,
+  FOOD_REPORT_STATUS_LABELS,
+  FOOD_UNIT_LABELS,
   INBOX_MESSAGE_TYPE_LABELS,
   LEADERBOARD_CATEGORY_LABELS,
+  MEAL_INPUT_METHOD_LABELS,
   MEAL_TYPE_LABELS,
   MISSION_STATUS_LABELS,
+  NUTRIENT_STATUS_LABELS,
   POST_TYPE_LABELS,
   SUBSCRIPTION_PLAN_LABELS,
+  SUPPLEMENT_ENTRY_KIND_LABELS,
+  TARGET_MODE_LABELS,
   THEME_MODE_LABELS,
   TRAINING_STYLE_LABELS,
   UTENSIL_PRESET_LABELS,
@@ -24,14 +32,22 @@ export type {
   EvidenceStatus,
   ExerciseCategory,
   ExerciseDifficulty,
+  FastingMode,
+  FoodModerationStatus,
+  FoodReportStatus,
+  FoodUnit,
   InboxMessageType,
   LeaderboardCategory,
+  MealInputMethod,
   MealType,
   MissionStatus,
   NutrientConfidence,
+  NutrientStatus,
   PostType,
   PostVisibility,
   SubscriptionPlan,
+  SupplementEntryKind,
+  TargetModeLabel,
   ThemeLabelMode,
   TrainingStyle,
   UtensilPreset,
@@ -133,7 +149,32 @@ export const formatTrainingStyle = createEnumFormatter(TRAINING_STYLE_LABELS);
 export const formatDifficulty = createEnumFormatter(DIFFICULTY_LABELS);
 export const formatExerciseCategory = createEnumFormatter(EXERCISE_CATEGORY_LABELS);
 export const formatActivityType = createEnumFormatter(ACTIVITY_LABELS);
-export const formatUtensilPreset = createEnumFormatter(UTENSIL_PRESET_LABELS);
+export const formatUtensilPreset = createEnumFormatter(UTENSIL_PRESET_LABELS, {
+  cup: "Cup",
+  tbsp: "Tablespoon (tbsp)",
+  tsp: "Teaspoon (tsp)",
+  glass: "Glass",
+  roti: "Roti",
+  piece: "Piece",
+  grams: "Grams (g)",
+  standard_plate_portion: "Standard Plate Portion",
+});
+export const formatFoodUnit = createEnumFormatter(FOOD_UNIT_LABELS, {
+  standard_plate_portion: "Standard Plate Portion",
+  serving: "Serving",
+});
+export const formatFastingMode = createEnumFormatter(FASTING_MODE_LABELS, {
+  navratri: "Navratri Fast",
+  ramadan: "Ramadan Fast",
+  ekadashi: "Ekadashi Fast",
+  intermittent: "Intermittent Fasting",
+});
+export const formatSupplementEntryKind = createEnumFormatter(SUPPLEMENT_ENTRY_KIND_LABELS);
+export const formatNutrientStatus = createEnumFormatter(NUTRIENT_STATUS_LABELS);
+export const formatFoodModerationStatus = createEnumFormatter(FOOD_MODERATION_STATUS_LABELS);
+export const formatFoodReportStatus = createEnumFormatter(FOOD_REPORT_STATUS_LABELS);
+export const formatTargetMode = createEnumFormatter(TARGET_MODE_LABELS);
+export const formatMealInputMethod = createEnumFormatter(MEAL_INPUT_METHOD_LABELS);
 export const formatPostType = createEnumFormatter(POST_TYPE_LABELS);
 export const formatVisibility = createEnumFormatter(VISIBILITY_LABELS);
 export const formatThemeMode = createEnumFormatter(THEME_MODE_LABELS);

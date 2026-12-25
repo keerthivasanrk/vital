@@ -52,6 +52,14 @@ DEFAULT_FLAG_DEFINITIONS: Final[tuple[FlagDefinition, ...]] = (
         key="self_serve_plan_activation",
         description="Allow self-serve plan activation only in explicit dev test mode",
     ),
+    FlagDefinition(
+        key="open_food_facts_lookup",
+        description="Allow Open Food Facts v2 barcode lookup when missing from local catalog",
+    ),
+    FlagDefinition(
+        key="photo_food_assist_only",
+        description="Keep photo food estimation in manual-first Assist mode until 500-photo benchmark passes",
+    ),
 )
 
 _TRUE_ENV_VALUES: Final[set[str]] = {"1", "true", "yes", "on"}
@@ -60,15 +68,15 @@ _FALSE_ENV_VALUES: Final[set[str]] = {"0", "false", "no", "off"}
 
 def _default_enabled_for_env(key: str, fallback: bool = False) -> bool:
     env = get_settings().environment.strip().lower()
-    if key == "photo_food_estimation":
-        return True
-    if key == "demo_food_provider":
-        return env != "production"
-    if key == "vita_voice":
-        return True
-    if key == "self_serve_plan_activation":
-        return env in {"test", "dev_test", "dev-test"}
-    return fallback
+    defaults: dict[str, bool] = {
+        "photo_food_estimation": True,
+        "demo_food_provider": env != "production",
+        "vita_voice": True,
+        "self_serve_plan_activation": env in {"test", "dev_test", "dev-test"},
+        "open_food_facts_lookup": env != "production",
+        "photo_food_assist_only": True,
+    }
+    return defaults.get(key, fallback)
 
 
 def _get_env_override(key: str) -> bool | None:

@@ -2,14 +2,14 @@
 
 ## Monorepo Layout
 - `backend/` — Python FastAPI modular monolith (9 bounded domains), SQLAlchemy 2.0 ORM, Alembic migrations, outbox async workers, and pytest test suite.
-- `apps/admin/` — Next.js administrative operations console (verification review, content moderation, AI telemetry, commercial overview).
-- `apps/mobile/` — React Native (Expo SDK 58 / Expo Router) mobile application built on the **Aura** design system (`tokens.ts`/`aura.ts`, 30+ UI components, Skia + Lottie with SVG fallback, `@gorhom/bottom-sheet` v5), pre-auth `/welcome` (`SampleDayModal`), resumable 13-step `/onboarding`, `/scientific-references` viewer, floating glass `VitalNavBar` (`Today`, `Inbox`, `VITA`, `Pulse`, `You`), core workspaces (`Fuel`, `Flow`, `Train`, `Account Centre`), live `camera-verify`, and `__DEV__` `Aura Component Gallery`.
+- `apps/admin/` — Next.js administrative operations console (verification review, nutrition error reports & custom-food moderation via `FoodModerationCard`, content moderation, AI telemetry, commercial overview).
+- `apps/mobile/` — React Native (Expo SDK 58 / Expo Router) mobile application built on the **Aura** design system (`tokens.ts`/`aura.ts`, 30+ UI components, Skia + Lottie with SVG fallback, `@gorhom/bottom-sheet` v5), pre-auth `/welcome` (`SampleDayModal`), resumable 13-step `/onboarding`, `/scientific-references` viewer, floating glass `VitalNavBar` (`Today`, `Inbox`, `VITA`, `Pulse`, `You`), modular **FUEL v2** workspace (`app/fuel/` `index`, `nutrients`, `plan`, `meal/[id]` with offline catalog sync, `<100ms` TS meal math, Voice/Barcode/OCR + Photo Assist, 24-nutrient provenance, 7-day planner, Clean Plate 30), `Flow`, `Train`, `Account Centre`, live `camera-verify`, and `__DEV__` `Aura Component Gallery`.
 - `infra/docker-compose.yml` — Local PostgreSQL + PostGIS, Redis, LocalStack (S3/SQS), API (running Alembic migrations before Uvicorn + `/healthz` healthcheck), and Worker stack.
 - `docs/01-psych-research.md` — User psychology, mental models, cognitive load, and accessibility discovery research.
 - `docs/02-prd-arch.md` — Product requirements, user stories, acceptance criteria, and architecture specification.
-- `docs/architecture.md` — Refined VITAL product & technical architecture, Phase 1 Aura mobile shell (`ADR-006`–`ADR-009`), and Phase 2 `vital-health-v2.0.0` Science Engine & 13-step onboarding (`ADR-010`–`ADR-013`).
+- `docs/architecture.md` — Refined VITAL product & technical architecture, Phase 1 Aura mobile shell (`ADR-006`–`ADR-009`), Phase 2 `vital-health-v2.0.0` Science Engine & 13-step onboarding (`ADR-010`–`ADR-013`), and Phase 3 FUEL v2 & Food Intelligence Pipeline (`ADR-014`–`ADR-017`).
 - `docs/clinical-review-signoff-phase2.md` — Primary-literature verification checklist awaiting external physician & Registered Dietitian sign-off.
-- `.github/workflows/ci.yml` — GitHub Actions CI pipeline validating Alembic PostgreSQL/SQLite migrations (`b9e2c4a1f803` head), backend tests, OpenAPI sync, Health Engine source attribution (`scripts/ci/check_health_sources.py`), mobile/admin builds & bundle budgets, WCAG contrast (`scripts/ci/check_contrast.py`), enum copy lint, and hygiene checks.
+- `.github/workflows/ci.yml` — GitHub Actions CI pipeline validating Alembic PostgreSQL/SQLite migrations (`c4d1e8a2f709` head), backend tests, OpenAPI sync, Health Engine source attribution (`scripts/ci/check_health_sources.py`), deterministic food pipeline benchmark (`scripts/ci/benchmark_food_pipeline.py`), mobile/admin builds & bundle budgets, WCAG contrast (`scripts/ci/check_contrast.py`), enum copy lint, and hygiene checks.
 
 ## Environment Configuration
 Copy the example templates to local `.env` / `.env.local` files as needed (never commit real credentials or secrets):
@@ -19,13 +19,16 @@ Copy the example templates to local `.env` / `.env.local` files as needed (never
 
 ## Quickstart (Local Development)
 
-### 1. Backend API & Tests
+### 1. Backend API, Food Ingestion & Tests
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m alembic upgrade head
 .\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe scripts/ingest_food_datasets.py --source indb --input <path-to-dataset.json> --dry-run
+.\.venv\Scripts\python.exe ..\scripts\ci\benchmark_food_pipeline.py
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
+- `scripts/ingest_food_datasets.py` validates/normalizes/deduplicates `INDB`, `USDA_FDC`, and `OPEN_FOOD_FACTS` datasets (keeping `IFCT_2017` blocked unless `--confirm-ifct-commercial-license` is passed); `scripts/ci/benchmark_food_pipeline.py` runs the deterministic synthetic/proxy food benchmark.
 
 ### 2. Async Outbox Worker
 ```powershell
@@ -34,6 +37,7 @@ cd backend
 ```
 
 ### 3. Next.js Admin Dashboard
+- Includes verification review, AI telemetry, and the **Nutrition & Food Moderation** queue (`GET /api/v1/admin/nutrition/queue`, error report resolution, and custom-food approval/rejection).
 ```powershell
 cd apps/admin
 npm install
@@ -44,6 +48,7 @@ npm run dev
 - Do **not** hardcode LAN IP addresses in `apps/mobile/src` or `apps/mobile/app` (enforced by CI).
 - By default, `apps/mobile/src/lib/api.ts` derives the API host dynamically from the Expo bundler runtime (`hostUri` / `scriptURL`).
 - To explicitly target a backend host over LAN or staging, copy `apps/mobile/.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_BASE_URL` (e.g., `http://<your-lan-host>:8000/api/v1`), and ensure the backend runs with `--host 0.0.0.0`.
+- **FUEL v2 routes (`apps/mobile/app/fuel/`):** `/fuel` (`index.tsx` dashboard, offline builder, Voice/Barcode/OCR, Next-Meal & utensils), `/fuel/nutrients` (`nutrients.tsx` 24-nutrient provenance + TUL cautions), `/fuel/plan` (`plan.tsx` 7-day planner, shopping list, Clean Plate 30, supplements/fasting), and `/fuel/meal/[id]` (`meal/[id].tsx` meal edits, save-as-recipe & error reports).
 - In `__DEV__` builds, open **Today -> Settings (Account Centre) -> Developer -> Aura Component Gallery** (`/dev-gallery`) to inspect dark/light Aura tokens, component states, and 200% font-scale previews.
 ```powershell
 cd apps/mobile

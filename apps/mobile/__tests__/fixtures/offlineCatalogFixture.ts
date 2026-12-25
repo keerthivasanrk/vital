@@ -1,0 +1,111 @@
+import type {
+  OfflineCatalogPayload,
+  OfflineFoodEntry,
+} from "@/src/lib/api/fitnessNutritionPhase3Types";
+
+export function makeTestFood(
+  overrides: Partial<OfflineFoodEntry> & { id: string; canonical_name: string }
+): OfflineFoodEntry {
+  return {
+    category: "composite",
+    is_indian_dish: true,
+    nutrient_basis: "cooked",
+    default_serving_g: 100,
+    density_g_per_ml: 0.95,
+    calories_per_100g: 120,
+    protein_g_per_100g: 6,
+    carbs_g_per_100g: 15,
+    fat_g_per_100g: 3,
+    fibre_g_per_100g: 2,
+    dietary_tags: ["vegetarian"],
+    allergens: [],
+    available_nutrients: ["energy_kcal", "protein_g", "carbs_g", "fat_g", "fibre_g"],
+    serving_options: { serving: 100 },
+    verified: true,
+    moderation_status: "approved",
+    source_code: "INDB",
+    aliases: [],
+    ...overrides,
+  };
+}
+
+export const SAMPLE_FOODS: readonly OfflineFoodEntry[] = [
+  makeTestFood({
+    id: "food-curd",
+    canonical_name: "Curd (Dahi)",
+    category: "dairy",
+    density_g_per_ml: 1.04,
+    calories_per_100g: 61,
+    protein_g_per_100g: 3.5,
+    carbs_g_per_100g: 4.7,
+    fat_g_per_100g: 3.3,
+    fibre_g_per_100g: 0,
+    dietary_tags: ["vegetarian", "jain_safe", "allium_free", "fasting_navratri"],
+    allergens: ["dairy"],
+    aliases: ["dahi", "plain yogurt", "thayir", "curd"],
+    serving_options: { small_katori: 124.8, medium_bowl: 228.8 },
+  }),
+  makeTestFood({
+    id: "food-dal",
+    canonical_name: "Dal Tadka",
+    category: "legumes",
+    density_g_per_ml: 0.82,
+    calories_per_100g: 118,
+    protein_g_per_100g: 6.2,
+    carbs_g_per_100g: 16.4,
+    fat_g_per_100g: 3.0,
+    fibre_g_per_100g: 4.1,
+    dietary_tags: ["vegetarian", "vegan"],
+    aliases: ["toor dal", "paruppu", "yellow dal"],
+    serving_options: { small_katori: 98.4, medium_bowl: 180.4 },
+  }),
+  makeTestFood({
+    id: "food-roti",
+    canonical_name: "Whole Wheat Roti",
+    category: "grains",
+    default_serving_g: 40,
+    density_g_per_ml: 0.7,
+    calories_per_100g: 265,
+    protein_g_per_100g: 8.5,
+    carbs_g_per_100g: 52.0,
+    fat_g_per_100g: 2.0,
+    fibre_g_per_100g: 7.5,
+    dietary_tags: ["vegetarian", "vegan", "jain_safe"],
+    aliases: ["chapati", "phulka"],
+    serving_options: { roti: 40 },
+  }),
+  makeTestFood({
+    id: "food-chicken",
+    canonical_name: "Chicken Breast (Cooked)",
+    category: "poultry",
+    is_indian_dish: false,
+    density_g_per_ml: 0.98,
+    calories_per_100g: 165,
+    protein_g_per_100g: 31.0,
+    carbs_g_per_100g: 0,
+    fat_g_per_100g: 3.6,
+    fibre_g_per_100g: 0,
+    dietary_tags: ["non_veg", "high_protein"],
+    aliases: ["grilled chicken"],
+  }),
+];
+
+export const SAMPLE_CATALOG: OfflineCatalogPayload = {
+  version: "v3-4-test123",
+  foods: SAMPLE_FOODS,
+  aliases: [
+    { food_id: "food-curd", alias_name: "thayir", region_or_language: "ta" },
+    { food_id: "food-dal", alias_name: "paruppu", region_or_language: "ta" },
+  ],
+  servings: {},
+  yields: [],
+  densities: {
+    attribution: "FAO/INFOODS Density Database Version 2.0",
+    default_g_per_ml: 0.95,
+    by_category: { dairy: 1.03, legumes: 0.82, grains: 0.7, poultry: 0.98 },
+    overrides: { "curd (dahi)": 1.04 },
+    utensils_ml: { small_katori: 120, medium_bowl: 220, large_bowl: 350, cup: 240, tbsp: 15, tsp: 5 },
+    pieces_g: { roti: 40, egg: 50, idli: 40 },
+  },
+  sources: [],
+};

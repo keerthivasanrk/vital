@@ -9,9 +9,12 @@ import { MealConfirmList } from "@/src/components/camera/MealConfirmList";
 import { MealPresetControls } from "@/src/components/camera/MealPresetControls";
 import { useCameraVerify } from "@/src/components/camera/useCameraVerify";
 import { WaterConfirmCard } from "@/src/components/camera/WaterConfirmCard";
+import { Badge } from "@/src/components/ui/Badge";
 import { DemoBadge } from "@/src/components/ui/DemoBadge";
 import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
+import { Toggle } from "@/src/components/ui/Toggle";
 import { VitalButton } from "@/src/components/ui/VitalButton";
+import { useAuth } from "@/src/context/AuthContext";
 import { useTheme } from "@/src/context/ThemeContext";
 import { formatHydrationMl } from "@/src/lib/format";
 import { SPACING, TYPE } from "@/src/theme/tokens";
@@ -21,6 +24,7 @@ export default function CameraVerifyScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { palette } = useTheme();
+  const { me } = useAuth();
   const cam = useCameraVerify(activityType, () => router.back());
 
   if (!cam.permission) return <CaptureStateView state={{ kind: "checking_permission" }} />;
@@ -102,7 +106,11 @@ export default function CameraVerifyScreen() {
               cookingRichness={cam.cookingRichness}
               isDemo={cam.isDemoEvidence}
               demoNotice={cam.demoNotice}
+              modeBadge={cam.modeBadge}
+              photoRetained={cam.photoRetained}
+              noNumbersMode={Boolean(me?.no_numbers_mode)}
               onAdjustWeight={cam.adjustCandidateWeight}
+              onOpenMealBuilder={() => cam.openInMealBuilder(() => router.replace("/fuel"))}
             />
           )}
         </ScrollView>
@@ -122,12 +130,22 @@ export default function CameraVerifyScreen() {
           <ErrorBanner message={cam.errorMsg} onRetry={() => void cam.captureLiveEvidence()} />
         ) : null}
         {cam.isMeal && cam.candidates.length === 0 ? (
-          <MealPresetControls
-            utensilPreset={cam.utensilPreset}
-            cookingRichness={cam.cookingRichness}
-            onSelectUtensil={cam.setUtensilPreset}
-            onSelectRichness={cam.setCookingRichness}
-          />
+          <View style={styles.assistControls}>
+            <Badge testID="photo-assist-badge" tone="ai" label={cam.modeBadge} />
+            <MealPresetControls
+              utensilPreset={cam.utensilPreset}
+              cookingRichness={cam.cookingRichness}
+              onSelectUtensil={cam.setUtensilPreset}
+              onSelectRichness={cam.setCookingRichness}
+            />
+            <Toggle
+              testID="save-evidence-toggle"
+              label="Keep photo in private evidence"
+              subtitle="Transient photo — deleted automatically after estimation unless saved"
+              value={cam.saveEvidence}
+              onValueChange={cam.setSaveEvidence}
+            />
+          </View>
         ) : null}
 
         <View style={styles.statusRow}>
@@ -172,5 +190,6 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     gap: SPACING.md,
   },
+  assistControls: { gap: SPACING.sm },
   statusRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 },
 });

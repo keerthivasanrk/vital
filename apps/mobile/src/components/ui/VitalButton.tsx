@@ -15,6 +15,7 @@ interface VitalButtonProps {
   icon?: React.ReactNode;
   style?: ViewStyle;
   compact?: boolean;
+  testID?: string;
 }
 
 export function VitalButton({
@@ -26,6 +27,7 @@ export function VitalButton({
   icon,
   style,
   compact = false,
+  testID,
 }: VitalButtonProps) {
   const { palette } = useTheme();
 
@@ -49,6 +51,7 @@ export function VitalButton({
 
   return (
     <Pressable
+      testID={testID}
       onPress={() => {
         if (disabled || loading) return;
         triggerHaptic("light");

@@ -1,21 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CameraView, useCameraPermissions } from "expo-camera";
+import {
+  buildMealLogPayloadFromCamera,
+  buildPendingDraftFromCandidates,
+  mapRecognitionCandidates,
+} from "@/src/components/camera/cameraVerifyHelpers";
+import { setPendingFuelDraft } from "@/src/components/fuel/fuelDraftBridge";
 import { isNetworkApiError, vitalClient } from "@/src/lib/api";
 import { type CookingRichness, formatEvidenceStatus, type UtensilPreset } from "@/src/lib/copy";
 import { formatNumber, type PortionCandidate, scalePortionCandidate } from "@/src/lib/format";
 import { triggerHaptic } from "@/src/lib/haptics";
+import { i18n } from "@/src/lib/i18n";
 import { enqueueEvidence } from "@/src/lib/offlineQueue";
 import { resolveActivityXpCode } from "@/src/lib/schedule";
 
 const DEFAULT_STATUS_MESSAGE =
   "Live in-app camera capture only. Evidence stays private by default.";
-
-function resolveMealTypeFromActivity(activityType: string): "breakfast" | "lunch" | "snack" | "dinner" {
-  if (activityType.includes("breakfast")) return "breakfast";
-  if (activityType.includes("dinner")) return "dinner";
-  if (activityType.includes("snack")) return "snack";
-  return "lunch";
-}
 
 export function useCameraVerify(activityType: string | undefined, onVerifiedDone: () => void) {
   const resolvedType = activityType || "gym";
@@ -32,6 +32,10 @@ export function useCameraVerify(activityType: string | undefined, onVerifiedDone
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState(DEFAULT_STATUS_MESSAGE);
   const [evidenceId, setEvidenceId] = useState<string | null>(null);
+  const [saveEvidence, setSaveEvidence] = useState(false);
+  const [modeBadge, setModeBadge] = useState<string>(i18n.t("fuel.photoAssistBadge"));
+  const [photoRetained, setPhotoRetained] = useState(false);
+  const [transientDisposed, setTransientDisposed] = useState(false);
   const [isDemoEvidence, setIsDemoEvidence] = useState(false);
   const [demoNotice, setDemoNotice] = useState<string | null>(null);
   const [reviewRequired, setReviewRequired] = useState<{ reason: string; confidence: number } | null>(
@@ -45,12 +49,9 @@ export function useCameraVerify(activityType: string | undefined, onVerifiedDone
   const [waterCaptured, setWaterCaptured] = useState(false);
   const [candidates, setCandidates] = useState<PortionCandidate[]>([]);
 
-  useEffect(
-    () => () => {
-      if (backTimerRef.current) clearTimeout(backTimerRef.current);
-    },
-    []
-  );
+  useEffect(() => () => {
+    if (backTimerRef.current) clearTimeout(backTimerRef.current);
+  }, []);
 
   const bindCameraView = useCallback((view: CameraView | null) => {
     cameraRef.current = view;
@@ -62,19 +63,14 @@ export function useCameraVerify(activityType: string | undefined, onVerifiedDone
     setNoFoodGuidance(null);
     setQueuedOffline(false);
     setEvidenceId(null);
+    setPhotoRetained(false);
+    setTransientDisposed(false);
+    setModeBadge(i18n.t("fuel.photoAssistBadge"));
     setIsDemoEvidence(false);
     setDemoNotice(null);
     setCandidates([]);
     setWaterCaptured(false);
     setStatusMessage(DEFAULT_STATUS_MESSAGE);
-  }
-
-  function toggleTorch(): void {
-    setTorchOn((prev) => !prev);
-  }
-
-  function toggleFacing(): void {
-    setFacing((prev) => (prev === "back" ? "front" : "back"));
   }
 
   function adjustCandidateWeight(idx: number, delta: number): void {
@@ -89,9 +85,15 @@ export function useCameraVerify(activityType: string | undefined, onVerifiedDone
       bowl_mode: "basic",
       utensil_preset: utensilPreset,
       cooking_richness: cookingRichness,
+      save_evidence: saveEvidence,
     });
+    setModeBadge(rec.mode_badge || i18n.t("fuel.photoAssistBadge"));
+    setPhotoRetained(Boolean(rec.photo_retained ?? saveEvidence));
+    setTransientDisposed(Boolean(rec.transient_disposed ?? !saveEvidence));
+    setEvidenceId(rec.evidence_id ?? null);
     setIsDemoEvidence(Boolean(evIsDemo || rec.is_demo || rec.candidates.some((c) => c.is_demo)));
     setDemoNotice(rec.demo_notice ?? null);
+
     if (rec.status === "no_food_detected" || rec.candidates.length === 0) {
       setCandidates([]);
       setNoFoodGuidance(
@@ -101,16 +103,7 @@ export function useCameraVerify(activityType: string | undefined, onVerifiedDone
       setStatusMessage("No meal items detected automatically.");
       return;
     }
-    setCandidates(
-      rec.candidates.map((c) => ({
-        ...c,
-        base_quantity_g: c.estimated_quantity_g,
-        base_calories: c.calories,
-        base_protein_g: c.protein_g,
-        base_carbs_g: c.carbs_g,
-        base_fat_g: c.fat_g,
-      }))
-    );
+    setCandidates(mapRecognitionCandidates(rec.candidates));
     setStatusMessage(
       `${formatEvidenceStatus("evidence_accepted")} (${formatNumber(Math.round(confidence * 100))}%). Quantities are estimates — adjust below.`
     );
@@ -213,20 +206,11 @@ export function useCameraVerify(activityType: string | undefined, onVerifiedDone
     setBusy(true);
     setErrorMsg(null);
     try {
-      await vitalClient.logMeal({
-        meal_type: resolveMealTypeFromActivity(resolvedType),
-        input_method: "camera",
-        evidence_id: evidenceId ?? undefined,
-        cooking_richness: cookingRichness,
-        items: candidates.map((c) => ({
-          food_id: c.food_id,
-          display_name: c.canonical_name,
-          quantity_g: c.estimated_quantity_g,
-          confidence_low_g: c.confidence_low_g,
-          confidence_high_g: c.confidence_high_g,
-          detected_label: c.detected_label,
-        })),
-      });
+      await vitalClient.logMeal(
+        buildMealLogPayloadFromCamera({
+          resolvedType, cookingRichness, evidenceId, photoRetained, candidates,
+        })
+      );
       onVerifiedDone();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not save meal.");
@@ -235,11 +219,22 @@ export function useCameraVerify(activityType: string | undefined, onVerifiedDone
     }
   }
 
+  function openInMealBuilder(onNavigate: () => void): void {
+    setPendingFuelDraft(
+      buildPendingDraftFromCandidates({
+        resolvedType, cookingRichness, evidenceId: photoRetained ? evidenceId : null, candidates,
+      })
+    );
+    onNavigate();
+  }
+
   return {
     isMeal, permission, requestPermission, bindCameraView, facing, torchOn, busy, errorMsg,
-    statusMessage, isDemoEvidence, demoNotice, reviewRequired, noFoodGuidance, queuedOffline,
-    utensilPreset, setUtensilPreset, cookingRichness, setCookingRichness, waterMl, setWaterMl,
-    waterCaptured, candidates, resetForRetry, toggleTorch, toggleFacing, adjustCandidateWeight,
-    captureLiveEvidence, confirmWater, confirmMeal,
+    statusMessage, saveEvidence, setSaveEvidence, modeBadge, photoRetained, transientDisposed,
+    isDemoEvidence, demoNotice, reviewRequired, noFoodGuidance, queuedOffline, utensilPreset,
+    setUtensilPreset, cookingRichness, setCookingRichness, waterMl, setWaterMl, waterCaptured,
+    candidates, resetForRetry, toggleTorch: () => setTorchOn((p) => !p),
+    toggleFacing: () => setFacing((p) => (p === "back" ? "front" : "back")),
+    adjustCandidateWeight, captureLiveEvidence, confirmWater, confirmMeal, openInMealBuilder,
   };
 }

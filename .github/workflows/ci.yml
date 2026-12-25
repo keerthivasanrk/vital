@@ -40,7 +40,7 @@ jobs:
 
       - name: Lint backend Python with Ruff
         working-directory: backend
-        run: ruff check app tests migrations scripts
+        run: ruff check app tests migrations scripts ../scripts/ci/benchmark_food_pipeline.py
 
       - name: Enforce architecture boundaries (import-linter)
         working-directory: backend
@@ -81,6 +81,10 @@ jobs:
       - name: Verify Health Engine source attribution & registry integrity
         working-directory: backend
         run: python ../scripts/ci/check_health_sources.py
+
+      - name: Benchmark deterministic food intelligence pipeline
+        working-directory: backend
+        run: python ../scripts/ci/benchmark_food_pipeline.py
 
   mobile:
     runs-on: ubuntu-latest

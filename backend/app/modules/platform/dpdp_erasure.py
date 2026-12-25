@@ -46,7 +46,19 @@ from app.modules.identity.models import (
     UserProfile,
     UserSettings,
 )
-from app.modules.nutrition.models import Meal, Recipe, UserFoodCorrection
+from app.modules.nutrition.models import (
+    Food,
+    FoodErrorReport,
+    Meal,
+    MealPlan,
+    MealPlanItem,
+    NutritionChallengeLog,
+    Recipe,
+    RecipeIngredient,
+    SupplementAndFastingLog,
+    UserFoodCorrection,
+    UserUtensilPreset,
+)
 from app.modules.platform.models import (
     AccountDeletionJob,
     DataExportJob,
@@ -102,6 +114,22 @@ def delete_user_account_dpdp(
         db.delete(post)
     db.flush()
 
+    plan_ids = db.scalars(select(MealPlan.id).where(MealPlan.user_id == user.id)).all()
+    if plan_ids:
+        db.execute(delete(MealPlanItem).where(MealPlanItem.meal_plan_id.in_(plan_ids)))
+    db.execute(delete(MealPlan).where(MealPlan.user_id == user.id))
+    db.execute(delete(FoodErrorReport).where(FoodErrorReport.reporter_user_id == user.id))
+
+    for food in db.scalars(select(Food).where(Food.created_by_user_id == user.id)).all():
+        referenced = db.scalar(
+            select(RecipeIngredient.id).where(RecipeIngredient.food_id == food.id).limit(1)
+        )
+        if food.moderation_status != "approved" and referenced is None:
+            db.delete(food)
+        else:
+            food.created_by_user_id = None
+    db.flush()
+
     db.execute(
         delete(Friendship).where(
             or_(Friendship.requester_id == user.id, Friendship.addressee_id == user.id)
@@ -121,6 +149,9 @@ def delete_user_account_dpdp(
 
     for model in (
         UserFoodCorrection,
+        UserUtensilPreset,
+        NutritionChallengeLog,
+        SupplementAndFastingLog,
         WorkoutPlan,
         ActivitySession,
         PersonalRecord,

@@ -2,43 +2,26 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  VitalAdminApiError, getAdminOverview, getAiMetrics, getCurrentUser,
-  getEvidenceDetails, getEvidenceReviewQueue, getFeatureFlags,
-  getModerationReports, hideReportedPost, loginWithPassword,
-  reviewEvidence, updateFeatureFlag,
-  type AIMetrics, type AdminOverview, type AdminSessionUser,
-  type EvidenceDetail, type EvidenceReviewItem, type FeatureFlagItem,
-  type ModerationReport,
+  getCurrentUser,
+  getEvidenceDetails,
+  hideReportedPost,
+  loginWithPassword,
+  moderateCustomFood,
+  resolveFoodErrorReport,
+  reviewEvidence,
+  updateFeatureFlag,
+  type AdminSessionUser,
+  type ModerateFoodPayload,
+  type ResolveFoodReportPayload,
 } from "@/lib/api";
 import { initAdminTelemetry, reportAdminError } from "@/lib/telemetry";
-
-interface WorkspaceData {
-  readonly overview: AdminOverview | null;
-  readonly reviews: readonly EvidenceReviewItem[];
-  readonly detailsById: Readonly<Record<string, EvidenceDetail>>;
-  readonly reports: readonly ModerationReport[];
-  readonly aiMetrics: AIMetrics | null;
-  readonly featureFlags: readonly FeatureFlagItem[];
-}
-
-interface ActionDescriptor {
-  readonly pendingKey: string;
-  readonly context: Readonly<Record<string, string>>;
-  readonly fallbackError: string;
-  readonly requiresRoleSession?: boolean;
-}
-
-const EMPTY_WORKSPACE: WorkspaceData = {
-  overview: null, reviews: [], detailsById: {},
-  reports: [], aiMetrics: null, featureFlags: [],
-};
-
-function formatError(err: Error | null, fallback: string): string {
-  if (err instanceof VitalAdminApiError) {
-    return err.message;
-  }
-  return err && err.message.trim() ? err.message : fallback;
-}
+import {
+  EMPTY_WORKSPACE,
+  fetchRoleWorkspace,
+  formatAdminError,
+  type ActionDescriptor,
+  type WorkspaceData,
+} from "./adminDashboardTypes";
 
 export function useAdminDashboard() {
   const [token, setToken] = useState<string | null>(null);
@@ -69,19 +52,13 @@ export function useAdminDashboard() {
     setIsLoading(true);
     setError(null);
     try {
-      const [reviews, reports, overview, aiMetrics, featureFlags] = await Promise.all([
-        getEvidenceReviewQueue(activeToken),
-        getModerationReports(activeToken),
-        role === "admin" ? getAdminOverview(activeToken) : Promise.resolve(null),
-        role === "admin" ? getAiMetrics(activeToken) : Promise.resolve(null),
-        role === "admin" ? getFeatureFlags(activeToken) : Promise.resolve([]),
-      ]);
+      const next = await fetchRoleWorkspace(activeToken, role);
       if (sessionSeqRef.current !== seq) return;
-      setWorkspace((prev) => ({ ...prev, reviews, reports, overview, aiMetrics, featureFlags }));
+      setWorkspace((prev) => ({ ...prev, ...next }));
     } catch (err) {
       if (sessionSeqRef.current !== seq) return;
       reportAdminError(err, { action: "loadRoleData", role });
-      setError(formatError(err instanceof Error ? err : null, "Failed to load operations dashboard."));
+      setError(formatAdminError(err instanceof Error ? err : null, "Failed to load operations dashboard."));
     } finally {
       if (sessionSeqRef.current === seq) setIsLoading(false);
     }
@@ -108,7 +85,7 @@ export function useAdminDashboard() {
         if (sessionSeqRef.current !== nextSeq) return;
         resetSessionState();
         reportAdminError(err, { action: "establishSession" });
-        setError(formatError(err instanceof Error ? err : null, "Authentication failed."));
+        setError(formatAdminError(err instanceof Error ? err : null, "Authentication failed."));
       } finally {
         if (sessionSeqRef.current === nextSeq) setIsAuthenticating(false);
       }
@@ -128,7 +105,7 @@ export function useAdminDashboard() {
     } catch (err) {
       if (sessionSeqRef.current !== nextSeq) return;
       reportAdminError(err, { action: "loginWithPassword" });
-      setError(formatError(err instanceof Error ? err : null, "Sign in failed."));
+      setError(formatAdminError(err instanceof Error ? err : null, "Sign in failed."));
       setIsAuthenticating(false);
     }
   }
@@ -162,7 +139,7 @@ export function useAdminDashboard() {
       }
     } catch (err) {
       reportAdminError(err, descriptor.context);
-      setError(formatError(err instanceof Error ? err : null, descriptor.fallbackError));
+      setError(formatAdminError(err instanceof Error ? err : null, descriptor.fallbackError));
     } finally {
       setPendingActionKey(null);
     }
@@ -226,6 +203,30 @@ export function useAdminDashboard() {
     );
   }
 
+  async function handleResolveFoodReport(reportId: string, payload: ResolveFoodReportPayload) {
+    await runPendingAction(
+      {
+        pendingKey: `foodReport:${reportId}:${payload.action}`,
+        context: { action: "resolveFoodErrorReport", reportId, decision: payload.action },
+        fallbackError: "Could not resolve food error report.",
+        requiresRoleSession: true,
+      },
+      (activeToken) => resolveFoodErrorReport(activeToken, reportId, payload)
+    );
+  }
+
+  async function handleModerateFood(foodId: string, payload: ModerateFoodPayload) {
+    await runPendingAction(
+      {
+        pendingKey: `foodModerate:${foodId}:${payload.decision}`,
+        context: { action: "moderateCustomFood", foodId, decision: payload.decision },
+        fallbackError: "Could not moderate custom food.",
+        requiresRoleSession: true,
+      },
+      (activeToken) => moderateCustomFood(activeToken, foodId, payload)
+    );
+  }
+
   return {
     ...workspace,
     sessionUser,
@@ -236,6 +237,7 @@ export function useAdminDashboard() {
     error,
     handleLoginWithPassword, handleLoadWithJwt, handleRefresh, handleSignOut,
     handleLoadPreview, handleDecideEvidence, handleHideReport, handleToggleFlag,
+    handleResolveFoodReport, handleModerateFood,
   } as const;
 }
 

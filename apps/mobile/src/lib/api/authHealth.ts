@@ -12,6 +12,7 @@ import type {
   OnboardingStageOptions,
   OnboardingStageResponse,
   RecordMeasurementPayload,
+  ResetTargetsResponse,
   SampleDayPayload,
   ScientificReferenceItem,
   TokenPair,
@@ -141,6 +142,12 @@ export function createAuthHealthMethods(transport: VitalHttpTransport) {
       return transport.request<CustomizeTargetsResponse>("/health/targets/custom", {
         method: "PUT",
         body: JSON.stringify(payload),
+      });
+    },
+
+    resetTargets() {
+      return transport.request<ResetTargetsResponse>("/health/targets/reset", {
+        method: "POST",
       });
     },
 

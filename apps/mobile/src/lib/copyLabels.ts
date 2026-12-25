@@ -213,6 +213,8 @@ export const THEME_MODE_LABELS: Readonly<Record<ThemeLabelMode, string>> = {
   light: "Light",
 };
 
+export * from "@/src/lib/copyLabelsPhase3";
+
 export const CONFIDENCE_LABELS: Readonly<Record<NutrientConfidence, string>> = {
   direct_match: "Direct Match",
   estimated: "Estimated",

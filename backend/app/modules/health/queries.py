@@ -15,6 +15,7 @@ from app.modules.health.models import (
     ProgressRecord,
     UserGoal,
 )
+from app.modules.health.target_guardrails import is_custom_target
 from app.modules.identity.models import User
 
 
@@ -98,6 +99,8 @@ def get_health_overview(db: Session, user: User) -> dict[str, Any]:
                 "safety_adjustments": target.safety_adjustments,
                 "source_ids": target.source_ids,
                 "conservative_mode": target.conservative_mode,
+                "is_custom_override": is_custom_target(target),
+                "target_mode": "custom" if is_custom_target(target) else "recommended",
             }
             if target
             else None

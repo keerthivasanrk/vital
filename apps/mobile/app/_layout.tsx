@@ -87,7 +87,10 @@ function RootNavigator({ fontsReady }: { readonly fontsReady: boolean }) {
         <Stack.Screen name="welcome" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="scientific-references" options={{ headerShown: false }} />
-        <Stack.Screen name="fuel" options={{ title: "FUEL · Nutrition" }} />
+        <Stack.Screen name="fuel/index" options={{ title: "FUEL · Nutrition" }} />
+        <Stack.Screen name="fuel/nutrients" options={{ title: "FUEL · 24 Nutrients" }} />
+        <Stack.Screen name="fuel/plan" options={{ title: "FUEL · Meal Plan" }} />
+        <Stack.Screen name="fuel/meal/[id]" options={{ title: "FUEL · Meal Detail" }} />
         <Stack.Screen name="flow" options={{ title: "FLOW · Hydration" }} />
         <Stack.Screen name="train" options={{ title: "TRAIN · Fitness Engine" }} />
         <Stack.Screen name="battles" options={{ title: "Battles & Trophies" }} />

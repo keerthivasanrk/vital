@@ -123,6 +123,9 @@ export interface CustomizeTargetsResponse {
   readonly conservative_mode?: boolean;
   readonly calorie_range_min?: number | null;
   readonly calorie_range_max?: number | null;
+  readonly is_custom_override?: boolean;
+  readonly target_mode?: "recommended" | "custom";
+  readonly adjustment_reason?: string;
   readonly safety_adjustments: readonly string[];
 }
 

@@ -121,6 +121,8 @@ class HealthScreeningResponse(BaseModel):
 class AuraPlanResponse(BaseModel):
     formula_version: str
     engine_version: str
+    is_custom_override: bool = False
+    target_mode: Literal["recommended", "custom"] = "recommended"
     active_target: dict[str, Any] | None
     calorie_range: dict[str, Any] | None
     metrics: dict[str, Any] | None

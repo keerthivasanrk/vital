@@ -1,54 +1,43 @@
-"""Daily nutrition summary, meal recommendations, and IANA timezone-aware history bucketing."""
+"""Daily nutrition summary and preference-aware meal recommendations."""
 
-from datetime import UTC, datetime, time, timedelta
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
-from app.core.database import (
-    InvalidTimezoneError,
-    ensure_utc,
-    format_utc_iso,
-    user_local_day_bounds,
-    utcnow,
-    validate_iana_timezone,
-)
-from app.modules.health.engine import ADULT_MICRONUTRIENT_REFERENCE
+from app.core.database import format_utc_iso, user_local_day_bounds
+from app.modules.health.engine import select_micronutrient_reference
 from app.modules.health.models import HealthTarget
-from app.modules.identity.models import User, UserPreference, UserProfile
-from app.modules.nutrition.models import Meal
+from app.modules.identity.models import User, UserPreference, UserProfile, UserSettings
+from app.modules.nutrition.meal_history import get_nutrition_history
+from app.modules.nutrition.meal_summary_nutrients import build_daily_nutrient_report
+from app.modules.nutrition.models import Meal, SupplementAndFastingLog
 
-_MICRO_META: dict[str, tuple[str, str, str]] = {
-    "vitamin_a_mcg": ("Vitamin A", "vitamins", "mcg"),
-    "vitamin_b1_mg": ("Vitamin B1", "vitamins", "mg"),
-    "vitamin_b2_mg": ("Vitamin B2", "vitamins", "mg"),
-    "vitamin_b3_mg": ("Vitamin B3", "vitamins", "mg"),
-    "vitamin_b6_mg": ("Vitamin B6", "vitamins", "mg"),
-    "vitamin_b12_mcg": ("Vitamin B12", "vitamins", "mcg"),
-    "vitamin_c_mg": ("Vitamin C", "vitamins", "mg"),
-    "vitamin_d_mcg": ("Vitamin D", "vitamins", "mcg"),
-    "vitamin_e_mg": ("Vitamin E", "vitamins", "mg"),
-    "vitamin_k_mcg": ("Vitamin K", "vitamins", "mcg"),
-    "calcium_mg": ("Calcium", "minerals", "mg"),
-    "iron_mg": ("Iron", "minerals", "mg"),
-    "magnesium_mg": ("Magnesium", "minerals", "mg"),
-    "zinc_mg": ("Zinc", "minerals", "mg"),
-    "potassium_mg": ("Potassium", "minerals", "mg"),
-    "sodium_mg": ("Sodium", "minerals", "mg"),
-}
+__all__ = [
+    "get_daily_nutrition_summary",
+    "get_nutrition_history",
+    "recommend_meals",
+]
 
 
 def get_daily_nutrition_summary(db: Session, user: User) -> dict[str, Any]:
-    """Summarize today's macros, remaining targets, meal breakdown, and micronutrients."""
+    """Summarize today's macros, adherence, 24-nutrient provenance, TUL warnings, and fasting."""
     profile = db.scalar(select(UserProfile).where(UserProfile.user_id == user.id))
+    settings = db.scalar(select(UserSettings).where(UserSettings.user_id == user.id))
+    no_numbers_mode = bool(settings and settings.no_numbers_mode)
+
     today, start_dt, end_dt = user_local_day_bounds(profile.timezone if profile else "Asia/Kolkata")
     meals = db.scalars(
-        select(Meal).where(
-            Meal.user_id == user.id,
-            Meal.logged_at >= start_dt,
-            Meal.logged_at <= end_dt,
+        select(Meal)
+        .options(selectinload(Meal.items))
+        .where(Meal.user_id == user.id, Meal.logged_at >= start_dt, Meal.logged_at <= end_dt)
+        .order_by(Meal.logged_at.asc())
+    ).all()
+    supp_fast_logs = db.scalars(
+        select(SupplementAndFastingLog).where(
+            SupplementAndFastingLog.user_id == user.id,
+            SupplementAndFastingLog.logged_at >= start_dt,
+            SupplementAndFastingLog.logged_at <= end_dt,
         )
     ).all()
     target = db.scalar(
@@ -67,12 +56,29 @@ def get_daily_nutrition_summary(db: Session, user: User) -> dict[str, Any]:
     target_f = target.fat_g if target else 65
     target_fib = target.fibre_g if target else 30
 
+    bio_sex = profile.biological_sex if profile else None
     micro_targets = (
-        target.micronutrient_targets
+        dict(target.micronutrient_targets)
         if target and target.micronutrient_targets
-        else ADULT_MICRONUTRIENT_REFERENCE
+        else select_micronutrient_reference(bio_sex)
     )
-    consumed_micros: dict[str, float] = {}
+    all_targets: dict[str, float] = {
+        "calories": float(target_kcal),
+        "protein_g": float(target_p),
+        "carbs_g": float(target_c),
+        "fat_g": float(target_f),
+        "fibre_g": float(target_fib),
+        **{k: float(v) for k, v in micro_targets.items() if v is not None},
+    }
+
+    report, micronutrients_detail, tul_warnings = build_daily_nutrient_report(
+        db,
+        meals=meals,
+        supp_fast_logs=supp_fast_logs,
+        targets=all_targets,
+        biological_sex=bio_sex,
+    )
+
     meal_breakdown: dict[str, list[dict[str, Any]]] = {
         "breakfast": [],
         "lunch": [],
@@ -81,8 +87,6 @@ def get_daily_nutrition_summary(db: Session, user: User) -> dict[str, Any]:
         "other": [],
     }
     for m in meals:
-        for mk, mv in (m.micronutrients or {}).items():
-            consumed_micros[mk] = round(consumed_micros.get(mk, 0.0) + float(mv), 2)
         bucket = m.meal_type if m.meal_type in meal_breakdown else "other"
         meal_breakdown[bucket].append(
             {
@@ -90,31 +94,39 @@ def get_daily_nutrition_summary(db: Session, user: User) -> dict[str, Any]:
                 "total_calories": m.total_calories,
                 "total_protein_g": m.total_protein_g,
                 "input_method": m.input_method,
+                "is_fasting_day": bool(m.is_fasting_day),
                 "logged_at": format_utc_iso(m.logged_at),
             }
         )
 
-    micronutrients_detail = []
-    for key, (label, cat, unit) in _MICRO_META.items():
-        tgt = float(micro_targets.get(key, ADULT_MICRONUTRIENT_REFERENCE.get(key, 0.0)))
-        cons = round(consumed_micros.get(key, 0.0), 2)
-        micronutrients_detail.append(
-            {
-                "key": key,
-                "label": label,
-                "category": cat,
-                "consumed": cons,
-                "target": tgt,
-                "remaining": max(0.0, round(tgt - cons, 2)),
-                "unit": unit,
-                "source": "ICMR-NIN / USDA reference",
-                "confidence": "estimated_from_logged_meals",
-            }
-        )
+    calorie_range = (
+        {
+            "min": target.calorie_range_min,
+            "max": target.calorie_range_max,
+            "unit": "kcal/day",
+        }
+        if not no_numbers_mode
+        and target is not None
+        and target.calorie_range_min is not None
+        and target.calorie_range_max is not None
+        else None
+    )
+    total_tracked = len(report.nutrients) or 24
+    unmeasured_count = sum(1 for e in report.nutrients if e.status == "not_available")
+    coverage_pct = round((report.measured_nutrient_count / total_tracked) * 100.0, 1)
+    fasting_today = bool(
+        any(m.is_fasting_day for m in meals)
+        or any(s.entry_kind == "fasting" for s in supp_fast_logs)
+    )
 
     return {
         "date": str(today),
         "meal_count": len(meals),
+        "calories": consumed_kcal,
+        "protein_g": consumed_p,
+        "carbs_g": consumed_c,
+        "fat_g": consumed_f,
+        "fibre_g": consumed_fib,
         "consumed": {
             "calories": consumed_kcal,
             "protein_g": consumed_p,
@@ -135,11 +147,24 @@ def get_daily_nutrition_summary(db: Session, user: User) -> dict[str, Any]:
             "carbs_g": max(0.0, round(target_c - consumed_c, 1)),
             "fat_g": max(0.0, round(target_f - consumed_f, 1)),
         },
+        "adherence": {
+            "calories_pct": round((consumed_kcal / target_kcal) * 100.0, 1) if target_kcal > 0 else 0.0,
+            "protein_pct": round((consumed_p / target_p) * 100.0, 1) if target_p > 0 else 0.0,
+            "carbs_pct": round((consumed_c / target_c) * 100.0, 1) if target_c > 0 else 0.0,
+            "fat_pct": round((consumed_f / target_f) * 100.0, 1) if target_f > 0 else 0.0,
+            "fibre_pct": round((consumed_fib / target_fib) * 100.0, 1) if target_fib > 0 else 0.0,
+        },
+        "calorie_range": calorie_range,
+        "no_numbers_mode": no_numbers_mode,
+        "measured_coverage_pct": coverage_pct,
+        "unmeasured_nutrients_count": unmeasured_count,
+        "has_tul_warnings": bool(tul_warnings),
+        "tul_warnings": tul_warnings,
+        "fasting_today": fasting_today,
+        "summary_notice": report.summary_notice,
         "meal_breakdown": meal_breakdown,
         "micronutrients_detail": micronutrients_detail,
-        "single_day_disclaimer": (
-            "Single-day food logs show estimated intake vs reference guidelines and do not diagnose nutrient deficiencies."
-        ),
+        "single_day_disclaimer": report.disclaimer,
         "meals": [
             {
                 "id": m.id,
@@ -193,56 +218,4 @@ def recommend_meals(db: Session, user: User) -> dict[str, Any]:
         "remaining_calories": rem_kcal,
         "suggestions": ranked,
         "guidance": "Suggestions align with your remaining targets and preferences—you choose what fits your day.",
-    }
-
-
-def get_nutrition_history(db: Session, user: User, days: int = 7) -> dict[str, Any]:
-    """Bucket meal nutrition history by the user's IANA local calendar date."""
-    profile = db.scalar(select(UserProfile).where(UserProfile.user_id == user.id))
-    tz_raw = profile.timezone if profile else "Asia/Kolkata"
-    try:
-        tz = ZoneInfo(validate_iana_timezone(tz_raw))
-    except InvalidTimezoneError:
-        tz = ZoneInfo("UTC")
-
-    local_today = datetime.now(tz).date()
-    start_local_utc = datetime.combine(
-        local_today - timedelta(days=days - 1), time.min, tzinfo=tz
-    ).astimezone(UTC)
-    cutoff = min(utcnow() - timedelta(days=days), start_local_utc)
-
-    meals = db.scalars(
-        select(Meal)
-        .where(Meal.user_id == user.id, Meal.logged_at >= cutoff)
-        .order_by(Meal.logged_at.asc())
-    ).all()
-    by_day: dict[str, dict[str, Any]] = {}
-    for m in meals:
-        utc_dt = ensure_utc(m.logged_at)
-        if utc_dt is None or utc_dt < start_local_utc:
-            continue
-        day_key = utc_dt.astimezone(tz).date().isoformat()
-        bucket = by_day.setdefault(
-            day_key,
-            {
-                "date": day_key,
-                "calories": 0.0,
-                "protein_g": 0.0,
-                "carbs_g": 0.0,
-                "fat_g": 0.0,
-                "meals": 0,
-                "latest_logged_at": format_utc_iso(utc_dt),
-            },
-        )
-        bucket["calories"] = round(bucket["calories"] + m.total_calories, 1)
-        bucket["protein_g"] = round(bucket["protein_g"] + m.total_protein_g, 1)
-        bucket["carbs_g"] = round(bucket["carbs_g"] + m.total_carbs_g, 1)
-        bucket["fat_g"] = round(bucket["fat_g"] + m.total_fat_g, 1)
-        bucket["meals"] += 1
-        bucket["latest_logged_at"] = format_utc_iso(utc_dt)
-
-    return {
-        "days": days,
-        "timezone": tz.key,
-        "history": list(by_day.values()),
     }

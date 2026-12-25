@@ -4,6 +4,7 @@ import { AiTelemetryCard } from "@/components/AiTelemetryCard";
 import { AuthBar } from "@/components/AuthBar";
 import { EvidenceReviewCard } from "@/components/EvidenceReviewCard";
 import { FeatureFlagsCard } from "@/components/FeatureFlagsCard";
+import { FoodModerationCard } from "@/components/FoodModerationCard";
 import { ModerationReportsCard } from "@/components/ModerationReportsCard";
 import { OverviewCards } from "@/components/OverviewCards";
 import { useAdminDashboard } from "@/hooks/useAdminDashboard";
@@ -16,6 +17,7 @@ export default function AdminDashboardPage() {
     reviews,
     detailsById,
     reports,
+    nutritionQueue,
     aiMetrics,
     featureFlags,
     isAuthenticating,
@@ -30,6 +32,8 @@ export default function AdminDashboardPage() {
     handleDecideEvidence,
     handleHideReport,
     handleToggleFlag,
+    handleResolveFoodReport,
+    handleModerateFood,
   } = useAdminDashboard();
 
   return (
@@ -98,6 +102,14 @@ export default function AdminDashboardPage() {
               pendingKey={pendingActionKey}
               isLoading={isLoading}
               onHidePost={handleHideReport}
+            />
+
+            <FoodModerationCard
+              queue={nutritionQueue}
+              pendingKey={pendingActionKey}
+              isLoading={isLoading}
+              onResolveReport={handleResolveFoodReport}
+              onModerateFood={handleModerateFood}
             />
 
             {isAdmin && (

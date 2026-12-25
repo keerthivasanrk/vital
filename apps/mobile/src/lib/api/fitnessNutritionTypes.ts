@@ -1,10 +1,29 @@
 import type { components } from "@/src/lib/api-generated";
+import type {
+  NutrientContributor,
+  NutritionSummaryAdherence,
+} from "@/src/lib/api/fitnessNutritionPhase3Types";
 
 type OpenApiSchemas = components["schemas"];
+type RawMealCreate = OpenApiSchemas["MealCreateRequest"];
+type RawMealItemInput = OpenApiSchemas["MealItemInput"];
 export type WorkoutGenerateInput = OpenApiSchemas["WorkoutGenerateRequest"];
 export type WorkoutSessionUpdateInput = OpenApiSchemas["WorkoutSessionUpdateRequest"];
 export type FoodRecognitionInput = OpenApiSchemas["FoodRecognitionRequest"];
-export type MealCreateInput = OpenApiSchemas["MealCreateRequest"];
+export type MealItemCreateInput = Omit<RawMealItemInput, "added_oil_g"> & {
+  readonly added_oil_g?: number;
+};
+export type MealCreateInput = Omit<
+  RawMealCreate,
+  "consumed_fraction" | "cooking_richness" | "input_method" | "is_fasting_day" | "shared_servings" | "items"
+> & {
+  readonly consumed_fraction?: RawMealCreate["consumed_fraction"];
+  readonly cooking_richness?: RawMealCreate["cooking_richness"];
+  readonly input_method?: RawMealCreate["input_method"];
+  readonly is_fasting_day?: RawMealCreate["is_fasting_day"];
+  readonly shared_servings?: RawMealCreate["shared_servings"];
+  readonly items: readonly MealItemCreateInput[];
+};
 
 export interface ScheduleItem {
   readonly id: string;
@@ -91,13 +110,22 @@ export interface WorkoutPlanConfirmResponse {
 export interface MicronutrientDetail {
   readonly key: string;
   readonly label: string;
-  readonly category: "vitamins" | "minerals";
+  readonly category: "macros" | "lipids" | "vitamins" | "minerals" | string;
   readonly consumed: number;
   readonly target: number;
   readonly remaining: number;
   readonly unit: string;
   readonly source: string;
   readonly confidence: string;
+  readonly available?: boolean;
+  readonly status?: string;
+  readonly intake?: number | null;
+  readonly pct_of_target?: number | null;
+  readonly measured_coverage_pct?: number | null;
+  readonly tul_limit?: number | null;
+  readonly tul_warning?: string | null;
+  readonly explanation?: string;
+  readonly top_contributors?: readonly NutrientContributor[];
 }
 
 export interface NutritionSummary {
@@ -130,16 +158,28 @@ export interface NutritionSummary {
       readonly total_calories: number;
       readonly total_protein_g: number;
       readonly input_method: string;
+      readonly is_fasting_day?: boolean;
       readonly logged_at: string;
     }[]
   >;
   readonly micronutrients_detail?: MicronutrientDetail[];
   readonly single_day_disclaimer?: string;
+  readonly summary_notice?: string;
+  readonly calorie_range?: { readonly min: number; readonly max: number; readonly unit?: string } | null;
+  readonly no_numbers_mode?: boolean;
+  readonly measured_coverage_pct?: number | null;
+  readonly unmeasured_nutrients_count?: number;
+  readonly has_tul_warnings?: boolean;
+  readonly tul_warnings?: readonly string[];
+  readonly fasting_today?: boolean;
+  readonly adherence?: NutritionSummaryAdherence;
   readonly meals: {
     readonly id: string;
     readonly meal_type: string;
     readonly total_calories: number;
     readonly total_protein_g: number;
+    readonly input_method?: string;
+    readonly logged_at?: string;
   }[];
 }
 
@@ -159,44 +199,4 @@ export interface HydrationToday {
   }[];
 }
 
-export interface FoodItem {
-  readonly id: string;
-  readonly canonical_name: string;
-  readonly category: string;
-  readonly default_serving_g: number;
-  readonly calories_per_100g: number;
-  readonly protein_g_per_100g: number;
-  readonly carbs_g_per_100g?: number;
-  readonly fat_g_per_100g?: number;
-}
-
-export interface FoodRecognitionCandidate {
-  readonly region_id?: number;
-  readonly food_id: string;
-  readonly canonical_name: string;
-  readonly estimated_quantity_g: number;
-  readonly confidence_low_g: number;
-  readonly confidence_high_g: number;
-  readonly confidence?: number;
-  readonly calories: number;
-  readonly protein_g: number;
-  readonly carbs_g: number;
-  readonly fat_g: number;
-  readonly detected_label: string;
-  readonly personalized_from_history?: boolean;
-  readonly is_demo?: boolean;
-  readonly provider_name?: string;
-}
-
-export interface FoodRecognitionResponse {
-  readonly evidence_id?: string | null;
-  readonly status?: "ok" | "no_food_detected";
-  readonly is_demo?: boolean;
-  readonly provider_name?: string;
-  readonly demo_notice?: string | null;
-  readonly guidance?: string | null;
-  readonly cooking_richness?: string;
-  readonly items?: FoodRecognitionCandidate[];
-  readonly candidates: FoodRecognitionCandidate[];
-  readonly requires_user_confirmation?: boolean;
-}
+export * from "@/src/lib/api/fitnessNutritionRecognitionTypes";

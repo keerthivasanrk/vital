@@ -1,4 +1,4 @@
-"""Truthful food recognition service matching provider output to licensed foods and user corrections."""
+"""Truthful Photo Assist food recognition service with portion tiers and transient disposal."""
 
 from typing import Any
 
@@ -12,16 +12,17 @@ from app.core.outbox import emit_event
 from app.core.storage import storage
 from app.modules.identity.consents import require_health_consent
 from app.modules.identity.models import User
-from app.modules.nutrition.calculator import (
-    compute_ingredient_nutrition,
-    estimate_bowl_weight,
-    estimate_portion_with_range,
-)
+from app.modules.nutrition.calculator import compute_ingredient_nutrition
 from app.modules.nutrition.catalog import search_foods, seed_food_catalog
 from app.modules.nutrition.evidence_validation import validate_nutrition_evidence
 from app.modules.nutrition.models import Food, UserFoodCorrection
 from app.modules.nutrition.schemas import FoodRecognitionRequest
+from app.modules.nutrition.utensils import get_user_utensil_volumes
 from app.modules.verification.image_checks import guidance_for_quality_failure
+from app.modules.verification.portion_tiers import (
+    dispose_transient_evidence,
+    estimate_portion_with_tier,
+)
 from app.modules.verification.providers import (
     DEMO_NOTICE_TEXT,
     RecognitionContext,
@@ -29,12 +30,82 @@ from app.modules.verification.providers import (
 )
 
 
+def _recognition_response(
+    *,
+    req: FoodRecognitionRequest,
+    status: str,
+    is_demo: bool,
+    provider_name: str,
+    demo_notice: str | None,
+    guidance: str,
+    items: list[dict[str, Any]],
+    assist_only: bool,
+    transient_disposed: bool,
+) -> dict[str, Any]:
+    return {
+        "evidence_id": req.evidence_id if req.save_evidence else None,
+        "status": status,
+        "mode": "photo_assist" if assist_only else "assisted_estimate",
+        "mode_badge": "Photo Assist (Manual Confirm)",
+        "manual_confirm_required": True,
+        "requires_user_confirmation": True,
+        "photo_retained": bool(req.save_evidence and req.evidence_id),
+        "transient_disposed": transient_disposed,
+        "is_estimated": True,
+        "is_demo": is_demo,
+        "provider_name": provider_name,
+        "demo_notice": demo_notice,
+        "guidance": guidance,
+        "cooking_richness": req.cooking_richness,
+        "items": items,
+        "candidates": items,
+    }
+
+
+def _finalize_recognition(
+    db: Session,
+    *,
+    user: User,
+    req: FoodRecognitionRequest,
+    status: str,
+    is_demo: bool,
+    provider_name: str,
+    demo_notice: str | None,
+    guidance: str,
+    items: list[dict[str, Any]],
+    assist_only: bool,
+) -> dict[str, Any]:
+    emit_event(
+        db,
+        event_type="MEAL_RECOGNISED",
+        aggregate_type="food_recognition",
+        aggregate_id=req.evidence_id or user.id,
+        payload={"user_id": user.id, "candidate_count": len(items), "status": status},
+    )
+    disposed = False
+    if req.evidence_id and not req.save_evidence:
+        disposed = dispose_transient_evidence(db, user.id, req.evidence_id, commit=False)
+    db.commit()
+    return _recognition_response(
+        req=req,
+        status=status,
+        is_demo=is_demo,
+        provider_name=provider_name,
+        demo_notice=demo_notice,
+        guidance=guidance,
+        items=items,
+        assist_only=assist_only,
+        transient_disposed=disposed,
+    )
+
+
 def recognize_food_candidates(
     db: Session, user: User, req: FoodRecognitionRequest
 ) -> dict[str, Any]:
-    """Run provider-backed food recognition on verified evidence and/or hints without faking meals."""
+    """Run Photo Assist food recognition on verified evidence/hints with transient disposal."""
     require_health_consent(db, user.id)
     seed_food_catalog(db)
+    assist_only = is_enabled(db, "photo_food_assist_only", default=True)
 
     image_bytes: bytes | None = None
     ctx: RecognitionContext = {"cooking_richness": req.cooking_richness}
@@ -61,26 +132,18 @@ def recognize_food_candidates(
                 if not quality_ok
                 else "Capture requires review before food recognition. Retake a clear, well-lit meal photo."
             )
-            emit_event(
+            return _finalize_recognition(
                 db,
-                event_type="MEAL_RECOGNISED",
-                aggregate_type="food_recognition",
-                aggregate_id=req.evidence_id,
-                payload={"user_id": user.id, "candidate_count": 0, "status": "no_food_detected"},
+                user=user,
+                req=req,
+                status="no_food_detected",
+                is_demo=ev.is_demo,
+                provider_name=ev.provider_name or "verification",
+                demo_notice=DEMO_NOTICE_TEXT if ev.is_demo else None,
+                guidance=guidance,
+                items=[],
+                assist_only=assist_only,
             )
-            db.commit()
-            return {
-                "evidence_id": req.evidence_id,
-                "status": "no_food_detected",
-                "is_demo": ev.is_demo,
-                "provider_name": ev.provider_name or "verification",
-                "demo_notice": DEMO_NOTICE_TEXT if ev.is_demo else None,
-                "guidance": guidance,
-                "cooking_richness": req.cooking_richness,
-                "items": [],
-                "candidates": [],
-                "requires_user_confirmation": True,
-            }
 
         image_bytes = storage.read_bytes(bucket=ev.storage_bucket, key=ev.storage_key)
         ctx["quality_ok"] = True
@@ -88,29 +151,21 @@ def recognize_food_candidates(
 
     provider = get_food_recognition_provider(db, get_settings())
     outcome = provider.recognize(image_bytes, req.detected_hints, ctx)
-
     if outcome.status == "no_food_detected" or not outcome.items:
-        emit_event(
+        return _finalize_recognition(
             db,
-            event_type="MEAL_RECOGNISED",
-            aggregate_type="food_recognition",
-            aggregate_id=req.evidence_id or user.id,
-            payload={"user_id": user.id, "candidate_count": 0, "status": "no_food_detected"},
+            user=user,
+            req=req,
+            status="no_food_detected",
+            is_demo=outcome.is_demo,
+            provider_name=outcome.provider_name,
+            demo_notice=outcome.demo_notice,
+            guidance=outcome.guidance,
+            items=[],
+            assist_only=assist_only,
         )
-        db.commit()
-        return {
-            "evidence_id": req.evidence_id,
-            "status": "no_food_detected",
-            "is_demo": outcome.is_demo,
-            "provider_name": outcome.provider_name,
-            "demo_notice": outcome.demo_notice,
-            "guidance": outcome.guidance,
-            "cooking_richness": req.cooking_richness,
-            "items": [],
-            "candidates": [],
-            "requires_user_confirmation": True,
-        }
 
+    custom_utensils = get_user_utensil_volumes(db, user.id)
     items: list[dict[str, Any]] = []
     for idx, rec_item in enumerate(outcome.items):
         hint = rec_item.label
@@ -122,44 +177,21 @@ def recognize_food_candidates(
         )
         food = db.get(Food, corr.corrected_food_id) if corr else None
         if not food:
-            matches = search_foods(db, hint, limit=1)
+            matches = search_foods(db, hint, limit=1, viewer_user_id=user.id)
             food = db.get(Food, matches[0]["id"]) if matches else None
-
         if not food or not food.nutrients:
             continue
 
-        if corr:
-            qty = float(corr.preferred_portion_g)
-            portion_range = estimate_portion_with_range(
-                estimated_g=qty,
-                method=req.bowl_mode,
-                confidence=rec_item.confidence,
-                personalized=True,
-            )
-        elif req.bowl_mode != "basic" or req.utensil_preset != "medium_bowl":
-            bowl_est = estimate_bowl_weight(
-                mode=req.bowl_mode,
-                density_g_per_ml=food.density_g_per_ml,
-                utensil_preset=req.utensil_preset,
-            )
-            qty = bowl_est.estimated_weight_g
-            portion_range = estimate_portion_with_range(
-                estimated_g=qty,
-                method=req.bowl_mode,
-                confidence=rec_item.confidence,
-                personalized=False,
-            )
-        else:
-            qty = float(food.default_serving_g)
-            portion_range = estimate_portion_with_range(
-                estimated_g=qty,
-                method="catalog_default",
-                confidence=rec_item.confidence,
-                personalized=False,
-            )
-
+        tier_est = estimate_portion_with_tier(
+            density_g_per_ml=food.density_g_per_ml,
+            utensil_preset=req.utensil_preset,
+            fill_ratio=0.85,
+            detected_tier=req.portion_tier,
+            personalized_g=float(corr.preferred_portion_g) if corr else None,
+            custom_utensils=custom_utensils,
+        )
         nutr = compute_ingredient_nutrition(
-            weight_g=portion_range.estimated_g,
+            weight_g=tier_est.est_g,
             calories_per_100g=food.nutrients.calories_per_100g,
             protein_g_per_100g=food.nutrients.protein_g_per_100g,
             carbs_g_per_100g=food.nutrients.carbs_g_per_100g,
@@ -174,9 +206,10 @@ def recognize_food_candidates(
                 "detected_label": hint,
                 "food_id": food.id,
                 "canonical_name": food.canonical_name,
-                "estimated_quantity_g": portion_range.estimated_g,
-                "confidence_low_g": portion_range.confidence_low_g,
-                "confidence_high_g": portion_range.confidence_high_g,
+                "portion_tier": tier_est.tier_label,
+                "estimated_quantity_g": tier_est.est_g,
+                "confidence_low_g": tier_est.low_g,
+                "confidence_high_g": tier_est.high_g,
                 "confidence": rec_item.confidence,
                 "calories": nutr["calories"],
                 "protein_g": nutr["protein_g"],
@@ -194,23 +227,15 @@ def recognize_food_candidates(
         if items
         else "No matching catalog foods detected. Search and add foods manually."
     )
-    emit_event(
+    return _finalize_recognition(
         db,
-        event_type="MEAL_RECOGNISED",
-        aggregate_type="food_recognition",
-        aggregate_id=req.evidence_id or user.id,
-        payload={"user_id": user.id, "candidate_count": len(items), "status": final_status},
+        user=user,
+        req=req,
+        status=final_status,
+        is_demo=outcome.is_demo,
+        provider_name=outcome.provider_name,
+        demo_notice=outcome.demo_notice,
+        guidance=final_guidance,
+        items=items,
+        assist_only=assist_only,
     )
-    db.commit()
-    return {
-        "evidence_id": req.evidence_id,
-        "status": final_status,
-        "is_demo": outcome.is_demo,
-        "provider_name": outcome.provider_name,
-        "demo_notice": outcome.demo_notice,
-        "guidance": final_guidance,
-        "cooking_richness": req.cooking_richness,
-        "items": items,
-        "candidates": items,
-        "requires_user_confirmation": True,
-    }

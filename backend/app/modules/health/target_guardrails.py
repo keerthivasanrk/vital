@@ -73,8 +73,14 @@ def serialize_metric_row(metric: HealthMetric) -> dict[str, Any]:
     }
 
 
+def is_custom_target(target: HealthTarget) -> bool:
+    """Return True when a HealthTarget row represents a custom user override."""
+    return target.formula_version.endswith("-custom") or target.engine_version.endswith("-custom")
+
+
 def serialize_target_row(target: HealthTarget) -> dict[str, Any]:
     """Convert a HealthTarget ORM row to its API dictionary representation."""
+    custom = is_custom_target(target)
     return {
         "id": target.id,
         "formula_version": target.formula_version,
@@ -93,6 +99,8 @@ def serialize_target_row(target: HealthTarget) -> dict[str, Any]:
         "source_ids": target.source_ids,
         "explanations": target.explanations,
         "conservative_mode": target.conservative_mode,
+        "is_custom_override": custom,
+        "target_mode": "custom" if custom else "recommended",
     }
 
 

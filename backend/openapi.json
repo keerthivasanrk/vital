@@ -144,6 +144,11 @@
             "title": "Hide Weight Trends",
             "type": "boolean"
           },
+          "is_custom_override": {
+            "default": false,
+            "title": "Is Custom Override",
+            "type": "boolean"
+          },
           "is_qualitative_baseline": {
             "title": "Is Qualitative Baseline",
             "type": "boolean"
@@ -183,6 +188,15 @@
           },
           "screening": {
             "$ref": "#/components/schemas/HealthScreeningResponse"
+          },
+          "target_mode": {
+            "default": "recommended",
+            "enum": [
+              "recommended",
+              "custom"
+            ],
+            "title": "Target Mode",
+            "type": "string"
           }
         },
         "required": [
@@ -539,6 +553,41 @@
         "title": "ChangePasswordRequest",
         "type": "object"
       },
+      "CleanPlateLogRequest": {
+        "properties": {
+          "completed": {
+            "default": true,
+            "title": "Completed",
+            "type": "boolean"
+          },
+          "log_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log Date"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 280,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "CleanPlateLogRequest",
+        "type": "object"
+      },
       "CoachActionExecuteRequest": {
         "properties": {
           "action_type": {
@@ -693,6 +742,168 @@
           "participant_user_ids"
         ],
         "title": "ConversationCreateRequest",
+        "type": "object"
+      },
+      "CopyYesterdayRequest": {
+        "properties": {
+          "meal_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "breakfast",
+                  "lunch",
+                  "snack",
+                  "dinner",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Type"
+          }
+        },
+        "title": "CopyYesterdayRequest",
+        "type": "object"
+      },
+      "CustomFoodCreateRequest": {
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "allergens": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allergens",
+            "type": "array"
+          },
+          "barcode": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Barcode"
+          },
+          "calories_per_100g": {
+            "maximum": 950.0,
+            "minimum": 0.0,
+            "title": "Calories Per 100G",
+            "type": "number"
+          },
+          "canonical_name": {
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Canonical Name",
+            "type": "string"
+          },
+          "carbs_g_per_100g": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Carbs G Per 100G",
+            "type": "number"
+          },
+          "category": {
+            "default": "composite",
+            "maxLength": 64,
+            "minLength": 2,
+            "title": "Category",
+            "type": "string"
+          },
+          "default_serving_g": {
+            "default": 100.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 2000.0,
+            "title": "Default Serving G",
+            "type": "number"
+          },
+          "density_g_per_ml": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.1,
+                "maximum": 3.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Density G Per Ml"
+          },
+          "dietary_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Dietary Tags",
+            "type": "array"
+          },
+          "fat_g_per_100g": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Fat G Per 100G",
+            "type": "number"
+          },
+          "fibre_g_per_100g": {
+            "default": 0.0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Fibre G Per 100G",
+            "type": "number"
+          },
+          "is_indian_dish": {
+            "default": true,
+            "title": "Is Indian Dish",
+            "type": "boolean"
+          },
+          "micronutrients_per_100g": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Micronutrients Per 100G",
+            "type": "object"
+          },
+          "nutrient_basis": {
+            "default": "cooked",
+            "enum": [
+              "raw",
+              "cooked"
+            ],
+            "title": "Nutrient Basis",
+            "type": "string"
+          },
+          "protein_g_per_100g": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Protein G Per 100G",
+            "type": "number"
+          },
+          "serving_options": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Serving Options",
+            "type": "object"
+          }
+        },
+        "required": [
+          "canonical_name",
+          "calories_per_100g",
+          "protein_g_per_100g",
+          "carbs_g_per_100g",
+          "fat_g_per_100g"
+        ],
+        "title": "CustomFoodCreateRequest",
         "type": "object"
       },
       "CustomTargetsRequest": {
@@ -879,6 +1090,33 @@
         "title": "FirstWinRequest",
         "type": "object"
       },
+      "FoodErrorReportRequest": {
+        "properties": {
+          "description": {
+            "maxLength": 512,
+            "minLength": 3,
+            "title": "Description",
+            "type": "string"
+          },
+          "issue_type": {
+            "maxLength": 48,
+            "minLength": 2,
+            "title": "Issue Type",
+            "type": "string"
+          },
+          "suggested_correction": {
+            "additionalProperties": true,
+            "title": "Suggested Correction",
+            "type": "object"
+          }
+        },
+        "required": [
+          "issue_type",
+          "description"
+        ],
+        "title": "FoodErrorReportRequest",
+        "type": "object"
+      },
       "FoodRecognitionRequest": {
         "properties": {
           "bowl_mode": {
@@ -918,6 +1156,21 @@
               }
             ],
             "title": "Evidence Id"
+          },
+          "portion_tier": {
+            "default": "medium",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ],
+            "title": "Portion Tier",
+            "type": "string"
+          },
+          "save_evidence": {
+            "default": false,
+            "title": "Save Evidence",
+            "type": "boolean"
           },
           "utensil_preset": {
             "default": "medium_bowl",
@@ -1399,6 +1652,21 @@
         "title": "InboxMessageCreateRequest",
         "type": "object"
       },
+      "LabelOcrParseRequest": {
+        "properties": {
+          "raw_text": {
+            "maxLength": 10000,
+            "minLength": 3,
+            "title": "Raw Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "raw_text"
+        ],
+        "title": "LabelOcrParseRequest",
+        "type": "object"
+      },
       "LoginRequest": {
         "properties": {
           "email": {
@@ -1436,6 +1704,13 @@
       },
       "MealCreateRequest": {
         "properties": {
+          "consumed_fraction": {
+            "default": 1.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0,
+            "title": "Consumed Fraction",
+            "type": "number"
+          },
           "cooking_richness": {
             "default": "standard",
             "enum": [
@@ -1445,6 +1720,11 @@
             ],
             "title": "Cooking Richness",
             "type": "string"
+          },
+          "entry_metadata": {
+            "additionalProperties": true,
+            "title": "Entry Metadata",
+            "type": "object"
           },
           "evidence_id": {
             "anyOf": [
@@ -1469,6 +1749,11 @@
             "title": "Input Method",
             "type": "string"
           },
+          "is_fasting_day": {
+            "default": false,
+            "title": "Is Fasting Day",
+            "type": "boolean"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/MealItemInput"
@@ -1487,6 +1772,13 @@
             ],
             "title": "Meal Type",
             "type": "string"
+          },
+          "shared_servings": {
+            "default": 1.0,
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Shared Servings",
+            "type": "number"
           }
         },
         "required": [
@@ -1498,6 +1790,13 @@
       },
       "MealItemInput": {
         "properties": {
+          "added_oil_g": {
+            "default": 0.0,
+            "exclusiveMaximum": 500.0,
+            "minimum": 0.0,
+            "title": "Added Oil G",
+            "type": "number"
+          },
           "bowl_mode": {
             "anyOf": [
               {
@@ -1557,18 +1856,259 @@
             ],
             "title": "Food Id"
           },
+          "method_tag": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method Tag"
+          },
           "quantity_g": {
-            "exclusiveMaximum": 5000.0,
-            "exclusiveMinimum": 0.0,
-            "title": "Quantity G",
-            "type": "number"
+            "anyOf": [
+              {
+                "exclusiveMaximum": 5000.0,
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity G"
+          },
+          "serving_count": {
+            "anyOf": [
+              {
+                "exclusiveMaximum": 100.0,
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serving Count"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
           }
         },
         "required": [
-          "display_name",
-          "quantity_g"
+          "display_name"
         ],
         "title": "MealItemInput",
+        "type": "object"
+      },
+      "MealPlanGenerateRequest": {
+        "properties": {
+          "budget_inr_per_day": {
+            "anyOf": [
+              {
+                "maximum": 5000.0,
+                "minimum": 50.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Inr Per Day"
+          },
+          "dietary_pattern": {
+            "anyOf": [
+              {
+                "enum": [
+                  "vegetarian",
+                  "eggitarian",
+                  "non_vegetarian",
+                  "vegan",
+                  "jain"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dietary Pattern"
+          },
+          "force_regenerate": {
+            "default": true,
+            "title": "Force Regenerate",
+            "type": "boolean"
+          },
+          "max_prep_minutes": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": 5.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Prep Minutes"
+          }
+        },
+        "title": "MealPlanGenerateRequest",
+        "type": "object"
+      },
+      "MealPlanSwapRequest": {
+        "properties": {
+          "item_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Item Id",
+            "type": "string"
+          },
+          "replacement_food_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replacement Food Id"
+          },
+          "replacement_recipe_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replacement Recipe Id"
+          }
+        },
+        "required": [
+          "item_id"
+        ],
+        "title": "MealPlanSwapRequest",
+        "type": "object"
+      },
+      "MealUpdateRequest": {
+        "properties": {
+          "consumed_fraction": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumed Fraction"
+          },
+          "cooking_richness": {
+            "anyOf": [
+              {
+                "enum": [
+                  "home_light",
+                  "standard",
+                  "restaurant_rich"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cooking Richness"
+          },
+          "entry_metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Metadata"
+          },
+          "is_fasting_day": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Fasting Day"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/MealItemInput"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          },
+          "meal_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "breakfast",
+                  "lunch",
+                  "snack",
+                  "dinner",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Type"
+          },
+          "shared_servings": {
+            "anyOf": [
+              {
+                "maximum": 50.0,
+                "minimum": 1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shared Servings"
+          }
+        },
+        "title": "MealUpdateRequest",
         "type": "object"
       },
       "MeasurementCreateRequest": {
@@ -1676,6 +2216,35 @@
           }
         },
         "title": "MeasurementCreateRequest",
+        "type": "object"
+      },
+      "ModerateFoodRequest": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "ModerateFoodRequest",
         "type": "object"
       },
       "NotificationPrefUpdate": {
@@ -1900,6 +2469,13 @@
             "title": "Cooking Richness",
             "type": "string"
           },
+          "dietary_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Dietary Tags",
+            "type": "array"
+          },
           "ingredients": {
             "items": {
               "$ref": "#/components/schemas/RecipeIngredientInput"
@@ -1913,6 +2489,13 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "prep_minutes": {
+            "default": 25,
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "title": "Prep Minutes",
+            "type": "integer"
           },
           "servings": {
             "default": 1.0,
@@ -1973,14 +2556,34 @@
             "title": "Cooking Method"
           },
           "cooking_richness": {
-            "default": "standard",
-            "enum": [
-              "home_light",
-              "standard",
-              "restaurant_rich"
+            "anyOf": [
+              {
+                "enum": [
+                  "home_light",
+                  "standard",
+                  "restaurant_rich"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Cooking Richness",
-            "type": "string"
+            "title": "Cooking Richness"
+          },
+          "dietary_tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dietary Tags"
           },
           "ingredients": {
             "anyOf": [
@@ -2006,6 +2609,19 @@
               }
             ],
             "title": "Name"
+          },
+          "prep_minutes": {
+            "anyOf": [
+              {
+                "maximum": 600.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prep Minutes"
           },
           "servings": {
             "anyOf": [
@@ -2189,6 +2805,167 @@
         "title": "RescheduleRequest",
         "type": "object"
       },
+      "ResolveFoodReportRequest": {
+        "properties": {
+          "action": {
+            "enum": [
+              "resolved_updated",
+              "dismissed"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "calories_per_100g": {
+            "anyOf": [
+              {
+                "maximum": 950.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calories Per 100G"
+          },
+          "carbs_g_per_100g": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carbs G Per 100G"
+          },
+          "fat_g_per_100g": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fat G Per 100G"
+          },
+          "fibre_g_per_100g": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fibre G Per 100G"
+          },
+          "protein_g_per_100g": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein G Per 100G"
+          },
+          "resolution_note": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Note"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "ResolveFoodReportRequest",
+        "type": "object"
+      },
+      "SaveMealAsRecipeRequest": {
+        "properties": {
+          "cooking_method": {
+            "default": "as_entered",
+            "title": "Cooking Method",
+            "type": "string"
+          },
+          "cooking_richness": {
+            "anyOf": [
+              {
+                "enum": [
+                  "home_light",
+                  "standard",
+                  "restaurant_rich"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cooking Richness"
+          },
+          "dietary_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Dietary Tags",
+            "type": "array"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "prep_minutes": {
+            "default": 25,
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "title": "Prep Minutes",
+            "type": "integer"
+          },
+          "servings": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 50.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Servings"
+          }
+        },
+        "title": "SaveMealAsRecipeRequest",
+        "type": "object"
+      },
       "SetLogInput": {
         "properties": {
           "completed": {
@@ -2310,6 +3087,133 @@
           "payment_id"
         ],
         "title": "SubscribeRequest",
+        "type": "object"
+      },
+      "SupplementFastingLogRequest": {
+        "properties": {
+          "abv_pct": {
+            "anyOf": [
+              {
+                "maximum": 80.0,
+                "minimum": 0.5,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abv Pct"
+          },
+          "dose_unit": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dose Unit"
+          },
+          "dose_value": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dose Value"
+          },
+          "entry_kind": {
+            "enum": [
+              "supplement",
+              "fasting",
+              "alcohol"
+            ],
+            "title": "Entry Kind",
+            "type": "string"
+          },
+          "ethanol_g": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 300.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ethanol G"
+          },
+          "fasting_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Navratri",
+                  "Ramadan",
+                  "Ekadashi",
+                  "Intermittent",
+                  "custom"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fasting Mode"
+          },
+          "name": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "nutrients_json": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Nutrients Json",
+            "type": "object"
+          },
+          "standard_drinks": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 20.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standard Drinks"
+          },
+          "volume_ml": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 5000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume Ml"
+          }
+        },
+        "required": [
+          "entry_kind",
+          "name"
+        ],
+        "title": "SupplementFastingLogRequest",
         "type": "object"
       },
       "TDEECalcRequest": {
@@ -3165,6 +4069,68 @@
         "title": "UserSettingsUpdate",
         "type": "object"
       },
+      "UtensilPresetInput": {
+        "properties": {
+          "is_default": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Default"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "utensil_key": {
+            "maxLength": 48,
+            "minLength": 1,
+            "title": "Utensil Key",
+            "type": "string"
+          },
+          "volume_ml": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 5000.0,
+            "title": "Volume Ml",
+            "type": "number"
+          }
+        },
+        "required": [
+          "utensil_key",
+          "volume_ml"
+        ],
+        "title": "UtensilPresetInput",
+        "type": "object"
+      },
+      "UtensilUpsertRequest": {
+        "properties": {
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/UtensilPresetInput"
+            },
+            "minItems": 1,
+            "title": "Presets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "presets"
+        ],
+        "title": "UtensilUpsertRequest",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -3203,6 +4169,27 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VoiceMealParseRequest": {
+        "properties": {
+          "language": {
+            "default": "en-IN",
+            "maxLength": 24,
+            "title": "Language",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "VoiceMealParseRequest",
         "type": "object"
       },
       "WorkoutGenerateRequest": {
@@ -3531,6 +4518,152 @@
         "summary": "Hide Reported Post",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/nutrition/foods/{food_id}/moderate": {
+      "post": {
+        "operationId": "moderate_custom_food_api_v1_admin_nutrition_foods__food_id__moderate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "food_id",
+            "required": true,
+            "schema": {
+              "title": "Food Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerateFoodRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Moderate Custom Food Api V1 Admin Nutrition Foods  Food Id  Moderate Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Moderate Custom Food",
+        "tags": [
+          "admin-nutrition"
+        ]
+      }
+    },
+    "/api/v1/admin/nutrition/queue": {
+      "get": {
+        "operationId": "nutrition_moderation_queue_api_v1_admin_nutrition_queue_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Nutrition Moderation Queue Api V1 Admin Nutrition Queue Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Nutrition Moderation Queue",
+        "tags": [
+          "admin-nutrition"
+        ]
+      }
+    },
+    "/api/v1/admin/nutrition/reports/{report_id}/resolve": {
+      "post": {
+        "operationId": "resolve_food_report_api_v1_admin_nutrition_reports__report_id__resolve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveFoodReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resolve Food Report Api V1 Admin Nutrition Reports  Report Id  Resolve Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resolve Food Report",
+        "tags": [
+          "admin-nutrition"
         ]
       }
     },
@@ -4989,6 +6122,34 @@
         ]
       }
     },
+    "/api/v1/health/targets/reset": {
+      "post": {
+        "operationId": "reset_targets_api_v1_health_targets_reset_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Reset Targets Api V1 Health Targets Reset Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reset Targets",
+        "tags": [
+          "health"
+        ]
+      }
+    },
     "/api/v1/notifications": {
       "get": {
         "operationId": "list_notifications_api_v1_notifications_get",
@@ -5113,6 +6274,87 @@
         ]
       }
     },
+    "/api/v1/nutrition/clean-plate": {
+      "get": {
+        "operationId": "read_clean_plate_api_v1_nutrition_clean_plate_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Read Clean Plate Api V1 Nutrition Clean Plate Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Clean Plate",
+        "tags": [
+          "nutrition"
+        ]
+      },
+      "post": {
+        "operationId": "post_clean_plate_api_v1_nutrition_clean_plate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CleanPlateLogRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Clean Plate Api V1 Nutrition Clean Plate Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Clean Plate",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
     "/api/v1/nutrition/daily-summary": {
       "get": {
         "operationId": "daily_summary_api_v1_nutrition_daily_summary_get",
@@ -5189,6 +6431,151 @@
         ]
       }
     },
+    "/api/v1/nutrition/foods/barcode/{barcode}": {
+      "get": {
+        "operationId": "get_food_by_barcode_api_v1_nutrition_foods_barcode__barcode__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "barcode",
+            "required": true,
+            "schema": {
+              "title": "Barcode",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Food By Barcode Api V1 Nutrition Foods Barcode  Barcode  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Food By Barcode",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/foods/custom": {
+      "post": {
+        "operationId": "create_custom_food_api_v1_nutrition_foods_custom_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomFoodCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Custom Food Api V1 Nutrition Foods Custom Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Custom Food",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/foods/ocr-parse": {
+      "post": {
+        "operationId": "parse_food_label_ocr_api_v1_nutrition_foods_ocr_parse_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabelOcrParseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Parse Food Label Ocr Api V1 Nutrition Foods Ocr Parse Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Parse Food Label Ocr",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
     "/api/v1/nutrition/foods/search": {
       "get": {
         "operationId": "search_foods_api_v1_nutrition_foods_search_get",
@@ -5202,6 +6589,55 @@
               "maxLength": 100,
               "title": "Q",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dietary_tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dietary Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "jain_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Jain Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fasting_ok",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Fasting Ok",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
             }
           }
         ],
@@ -5229,7 +6665,120 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Search Foods",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/foods/{food_id}": {
+      "get": {
+        "operationId": "food_detail_api_v1_nutrition_foods__food_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "food_id",
+            "required": true,
+            "schema": {
+              "title": "Food Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Food Detail Api V1 Nutrition Foods  Food Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Food Detail",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/foods/{food_id}/report-error": {
+      "post": {
+        "operationId": "report_food_error_api_v1_nutrition_foods__food_id__report_error_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "food_id",
+            "required": true,
+            "schema": {
+              "title": "Food Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoodErrorReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Report Food Error Api V1 Nutrition Foods  Food Id  Report Error Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report Food Error",
         "tags": [
           "nutrition"
         ]
@@ -5415,6 +6964,135 @@
         ]
       }
     },
+    "/api/v1/nutrition/meal-plan": {
+      "get": {
+        "operationId": "read_meal_plan_api_v1_nutrition_meal_plan_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Read Meal Plan Api V1 Nutrition Meal Plan Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Meal Plan",
+        "tags": [
+          "nutrition"
+        ]
+      },
+      "post": {
+        "operationId": "generate_meal_plan_api_v1_nutrition_meal_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MealPlanGenerateRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Generate Meal Plan Api V1 Nutrition Meal Plan Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Generate Meal Plan",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/meal-plan/swap": {
+      "put": {
+        "operationId": "swap_meal_plan_api_v1_nutrition_meal_plan_swap_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealPlanSwapRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Swap Meal Plan Api V1 Nutrition Meal Plan Swap Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Swap Meal Plan",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
     "/api/v1/nutrition/meals": {
       "post": {
         "operationId": "create_meal_api_v1_nutrition_meals_post",
@@ -5481,9 +7159,468 @@
         ]
       }
     },
+    "/api/v1/nutrition/meals/copy-yesterday": {
+      "post": {
+        "operationId": "copy_yesterday_api_v1_nutrition_meals_copy_yesterday_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CopyYesterdayRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Copy Yesterday Api V1 Nutrition Meals Copy Yesterday Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Copy Yesterday",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/meals/parse": {
+      "post": {
+        "operationId": "parse_meal_voice_or_text_api_v1_nutrition_meals_parse_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceMealParseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Parse Meal Voice Or Text Api V1 Nutrition Meals Parse Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Parse Meal Voice Or Text",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/meals/{meal_id}": {
+      "delete": {
+        "operationId": "remove_meal_api_v1_nutrition_meals__meal_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Remove Meal Api V1 Nutrition Meals  Meal Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Meal",
+        "tags": [
+          "nutrition"
+        ]
+      },
+      "get": {
+        "operationId": "read_meal_api_v1_nutrition_meals__meal_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Read Meal Api V1 Nutrition Meals  Meal Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Meal",
+        "tags": [
+          "nutrition"
+        ]
+      },
+      "put": {
+        "operationId": "edit_meal_api_v1_nutrition_meals__meal_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Edit Meal Api V1 Nutrition Meals  Meal Id  Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit Meal",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/meals/{meal_id}/save-as-recipe": {
+      "post": {
+        "operationId": "save_meal_as_recipe_api_v1_nutrition_meals__meal_id__save_as_recipe_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "title": "Meal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SaveMealAsRecipeRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Save Meal As Recipe Api V1 Nutrition Meals  Meal Id  Save As Recipe Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Meal As Recipe",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/next-meal": {
+      "get": {
+        "operationId": "next_meal_suggestions_api_v1_nutrition_next_meal_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "slot",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "breakfast",
+                    "lunch",
+                    "snack",
+                    "dinner"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Slot"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Next Meal Suggestions Api V1 Nutrition Next Meal Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Next Meal Suggestions",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/offline-catalog": {
+      "get": {
+        "operationId": "offline_catalog_api_v1_nutrition_offline_catalog_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Offline Catalog Api V1 Nutrition Offline Catalog Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offline Catalog",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
     "/api/v1/nutrition/recipes": {
       "get": {
         "operationId": "list_recipes_api_v1_nutrition_recipes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_curated",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Include Curated",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dietary_tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dietary Tag"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -5496,6 +7633,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
@@ -5701,6 +7848,80 @@
         ]
       }
     },
+    "/api/v1/nutrition/supplement-fasting": {
+      "get": {
+        "operationId": "get_supplement_fasting_api_v1_nutrition_supplement_fasting_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Supplement Fasting Api V1 Nutrition Supplement Fasting Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Supplement Fasting",
+        "tags": [
+          "nutrition"
+        ]
+      },
+      "post": {
+        "operationId": "post_supplement_fasting_api_v1_nutrition_supplement_fasting_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplementFastingLogRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Supplement Fasting Api V1 Nutrition Supplement Fasting Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Supplement Fasting",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
     "/api/v1/nutrition/targets": {
       "get": {
         "operationId": "nutrition_targets_api_v1_nutrition_targets_get",
@@ -5724,6 +7945,80 @@
           }
         ],
         "summary": "Nutrition Targets",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/utensils": {
+      "get": {
+        "operationId": "get_utensils_api_v1_nutrition_utensils_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Utensils Api V1 Nutrition Utensils Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Utensils",
+        "tags": [
+          "nutrition"
+        ]
+      },
+      "put": {
+        "operationId": "update_utensils_api_v1_nutrition_utensils_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UtensilUpsertRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Update Utensils Api V1 Nutrition Utensils Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Utensils",
         "tags": [
           "nutrition"
         ]

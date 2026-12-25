@@ -129,3 +129,49 @@ Users arrive at VITAL with fundamentally different expectations:
 - **Zero Pre-Checked Consents:** Core `dpdp_health_consent` and all 5 optional DPDP consent toggles (`photo_analysis`, `ai_personalization`, `sensor_health_sync`, `analytics_telemetry`, `marketing_updates`) start strictly unticked (`False`).
 - **Zero Dark-Pattern Opt-Out Copy:** No confirmshaming (*"No thanks, I prefer staying unhealthy"*); neutral, equal-contrast buttons (*"Skip for now"*, *"Continue without optional sharing"*).
 - **Zero Sales Funnels or Upsells:** No Plus/Pro tier cards, trial countdowns, locked-feature paywalls, or upgrade prompts anywhere in `/welcome`, `/auth`, `/onboarding`, **Your Aura Plan Reveal**, or **Scientific Reference Registry**.
+
+---
+
+## 7. Phase 3 Discovery (`@user-psychologist` & Research Analysis) — FUEL v2 & Food Intelligence
+
+**Prepared by:** `@user-psychologist` + `Research Persona`  
+**Phase Scope:** Multi-source food catalog (`INDB`, `USDA FDC`, `Open Food Facts`, `VITAL Curated IN`, gated `IFCT 2017`), offline phonetic/fuzzy search, Household Meal Builder (`My Bowls` & FAO/INFOODS v2.0 densities), 24-nutrient provenance, Targets Editor guardrails, `"What should I eat next?"` + Weekly Meal Plan v1, Multi-modal entry (`Barcode/OCR`, `Voice/NL`, `Photo Assist`), Clean Plate 30, Fasting/Jain/Supplement/Alcohol logging, and Food Error Moderation.  
+**Ethical Constraint:** Strictly excludes meal shaming, `"perfect diet"` perfectionism, hidden `0` nutrient fabrication, coercive camera logging, and paywall upsells.
+
+### 7.1 Mental Models & Friction Reduction in the Household Meal Builder
+
+| User Friction / Mental Model | Psychological Risk | Phase 3 Resolution |
+|---|---|---|
+| **Slow Typing & Repeated Entry** | If logging lunch takes `> 30 seconds` or requires navigating 7+ taps, users abandon food logging by Day 3. | Enforce strict tap budgets: **`<= 3` taps** from saved recipes, recent meals, Copy Yesterday, or `"What should I eat next?"`; **`<= 5` taps** from Photo Assist handoff into Meal Builder. |
+| **Network Latency in Kitchens & Basements** | Waiting `400–1200 ms` per gram or katori adjustment breaks flow and makes portion tweaking feel tedious. | Sync a compact offline catalog (`/nutrition/offline-catalog`) and compute gram/utensil/oil/richness/split totals locally in **`< 100 ms`** (`mealBuilderMath.ts`). |
+| **Metric Weight Alienation ("Who weighs dal on a scale?")** | Everyday Indian home eating uses **utensils and pieces**, not raw grams (`1 medium katori dal`, `2 phulkas`, `1 tsp ghee`, `1 glass chaas`). | Support Indian household units (`small_katori`, `medium_bowl`, `large_bowl`, `cup`, `tbsp`, `tsp`, `glass`, `roti`, `piece`), user-calibrated **`My Bowls`** presets backed by FAO/INFOODS v2.0 densities, cooking oil/ghee modifier (`+oil_g`), and `cooking_richness` (`home_light`, `standard`, `restaurant_rich`). |
+| **Composite Dish & Family Pot Reality** | Home-cooked *Dal Tadka* or *Rajma Chawal* is cooked in one shared vessel for 2–4 people with leftover portions. | Expand composite dishes into editable ingredient rows, allow **shared-meal / leftover splitting** (`shared_servings`, `consumed_fraction`), and support **Save as My Recipe** for future 1-tap reuse. |
+| **Regional Naming Diversity** | Searching `"curd"`, `"dahi"`, or `"thayir"`, or `"poha"` vs `"aval"`, fails in Western-only food lists, eroding cultural belonging. | Phonetic Soundex/metaphone + fuzzy edit-distance search across canonical names and regional aliases (`dahi / curd / thayir`, `paruppu / dal`, `chapati / roti`, `aval / poha`). |
+
+### 7.2 Honest Uncertainty, Non-Shaming Tone & Eating-Disorder (ED) Safety
+1. **Calorie Ranges Over False Precision:** Daily energy targets display as calm ranges (**`[calorie_range_min..calorie_range_max]`**) anchored with **`"best-fit plan for today"`** copy—never `"perfect diet"`, `"remaining debt"`, `"cheat day"`, or alarmist red bars when intake fluctuates naturally across days.
+2. **Explicit `"Not available in logged foods"` vs Genuine `0`:** Food databases frequently omit assays for Vitamin K, Omega-3, Vitamin D, or Magnesium on packaged/local dishes. Rendering unmeasured nutrients as `0` causes false deficiency anxiety and misleads users into unnecessary supplementation. Phase 3 explicitly tracks `available_nutrients` and `measured_coverage_pct`, rendering **`"Not available in logged foods"`** (`"not_available"`) whenever zero logged items report that nutrient, alongside a single-day non-deficiency reminder.
+3. **`No-Numbers Mode` Qualitative Fueling:** Users with `no_numbers_mode=True` or `ed_safeguard_flag=True` experience FUEL Home, Meal Builder, Nutrient Detail, Targets Editor, and `"What should I eat next?"` without calorie counts, macro gram tallies, or deficit numbers—focusing calmly on balanced food groups, protein/fibre presence, hydration, and meal satisfaction.
+4. **Targets Editor Safety & Conservative Mode Lock:** Users may toggle between **Recommended** and **Custom** targets or **Reset to Recommended** at any time, while clinical calorie floors (`1500/1200/1350 kcal/d`) and **Conservative Mode** (`0 kcal` deficit lock for ED/pregnancy/underweight/cardiac flags, renal protein caps) protect against harmful self-restriction with calm, non-judgmental explanations.
+
+### 7.3 Cultural Dietary Dignity, Fasting & Non-Judgemental Logging
+- **Dietary Traditions Without Friction:** Support `Vegetarian`, `Eggitarian`, `Non-Vegetarian`, `Vegan`, and **`Jain`** (`jain_safe`, `allium_free` — strictly excluding root vegetables, onion, garlic, and meat/egg/non-Jain items) across search filters, `"What should I eat next?"`, and **Weekly Meal Plan v1**.
+- **Fasting Awareness (`Navratri`, `Ramadan`, `Ekadashi`):** Acknowledge planned cultural and religious fasting days (`is_fasting_day`, `fasting_navratri` food tags) without triggering missed-meal guilt or Rhythm penalties, and surface fasting-compatible nourishment options when active.
+- **Non-Judgemental Alcohol & Supplement Logging:**
+  - **Supplements:** Logged cleanly alongside meals; automatically cross-checked against `ICMR-NIN 2020/2024` Tolerable Upper Limits (`MICRONUTRIENT_TUL`, e.g., iron `45 mg`, vitamin D `100 mcg`, supplemental magnesium `350 mg`) to surface calm, informational upper-limit cautions without medical alarmism.
+  - **Alcohol:** Logged without moralizing labels or shame badges—reporting transparent energy contribution and a calm hydration reminder so users maintain honest self-tracking.
+
+### 7.4 Honest Photo-Assist Expectations & Multi-Modal Entry Autonomy
+- **Camera Strictly Optional (Autonomy):** Users are never guilted into taking meal photos nor forced through camera modals to log food. Manual search, Voice/NL text (`"two rotis, one katori dal tadka, half tbsp ghee and a glass of buttermilk"`), Barcode + OCR label parsing, and Photo Assist remain equal peers in the Add Food Sheet.
+- **Honest `"Photo Assist (Manual Confirm)"` Mode:** Because real-world culinary variation (oil hidden in gravy, bowl depth, mixed thalis) limits automated single-photo precision, photo estimation ships behind `photo_food_assist_only = True` by default—visibly badged **`Photo Assist (Manual Confirm)`**. Every detection presents tentative `[low_g..high_g]` portion ranges using `My Bowls` / FAO densities and routes directly into Meal Builder for quick human confirmation.
+- **Transient Capture Privacy:** Meal camera captures are disposed immediately after inference unless the user explicitly consents to save private evidence (`vital-evidence-private`); optional corrections improve personal bowl/item defaults locally via `UserFoodCorrection`.
+
+### 7.5 Forgiving Habit Loops (`Clean Plate 30`) & Community Catalog Trust
+- **`Clean Plate 30`:** Encourages simple, sustainable daily nourishment habits (balanced plate, veggies/protein check-in, mindful home meal) over 30 cumulative days without resetting progress to zero if a busy day is skipped.
+- **Report-an-Error Loop:** Providing a direct **"Report an error"** action on Food Detail turns user frustration over inaccurate labels or missing Jain/allergen tags into constructive agency routed directly to the **Admin Food Catalog & Error Moderation Queue**.
+
+### 7.6 Explicitly Banned Patterns in Phase 3
+- **Zero Diet Perfectionism or Moralizing Copy:** Never display `"perfect diet"`, `"bad food"`, `"cheat meal"`, `"over-budget penalty"`, or guilt-inducing red popups.
+- **Zero Coercive Camera Logging:** Never require a photo to log meals or lock manual/voice/barcode entry behind camera workflows.
+- **Zero Silent `0` Nutrient Fabrication:** Never display `0` for unmeasured micronutrients; explicitly distinguish `"Not available in logged foods"`.
+- **Zero Commercial Paywalls or Upsells:** Meal planning, shopping lists, 24-nutrient tracking, barcode scanning, and `My Bowls` calibration are core ethical health capabilities with zero upgrade gates.

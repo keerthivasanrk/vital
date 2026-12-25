@@ -91,6 +91,8 @@ def get_aura_plan(db: Session, user: User) -> dict[str, Any]:
                     dict.fromkeys(hyd_res.source_ids + act_res.source_ids + cons.source_ids)
                 ),
                 "conservative_mode": cons.active,
+                "is_custom_override": False,
+                "target_mode": "recommended",
             }
         )
         if no_numbers_mode:
@@ -130,9 +132,12 @@ def get_aura_plan(db: Session, user: User) -> dict[str, Any]:
         cited_ids.update(latest_metric.source_ids)
     cited_refs = [r for r in all_refs if r["id"] in cited_ids] if cited_ids else all_refs
 
+    is_custom_override = bool(target_payload.get("is_custom_override", False))
     return {
         "formula_version": FORMULA_VERSION,
         "engine_version": target_payload.get("engine_version", FORMULA_VERSION),
+        "is_custom_override": is_custom_override,
+        "target_mode": "custom" if is_custom_override else "recommended",
         "active_target": target_payload,
         "calorie_range": calorie_range,
         "metrics": (

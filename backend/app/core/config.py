@@ -35,6 +35,9 @@ class Settings(BaseSettings):
 
     cors_origins: Annotated[list[str], NoDecode] = list(_DEFAULT_CORS_ORIGINS)
     food_provider: str = "demo"
+    ifct_commercial_license_verified: bool = False
+    usda_fdc_api_key: str | None = None
+    off_user_agent: str = "VITAL/1.0 (https://vital.example.invalid)"
     vision_api_key: str | None = None
     vision_api_base: str | None = None
     vision_model: str = "gpt-4o-mini"

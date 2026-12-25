@@ -72,6 +72,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/nutrition/foods/{food_id}/moderate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Moderate Custom Food */
+        post: operations["moderate_custom_food_api_v1_admin_nutrition_foods__food_id__moderate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/nutrition/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nutrition Moderation Queue */
+        get: operations["nutrition_moderation_queue_api_v1_admin_nutrition_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/nutrition/reports/{report_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Food Report */
+        post: operations["resolve_food_report_api_v1_admin_nutrition_reports__report_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/overview": {
         parameters: {
             query?: never;
@@ -671,6 +722,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/health/targets/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset Targets */
+        post: operations["reset_targets_api_v1_health_targets_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -722,6 +790,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nutrition/clean-plate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Clean Plate */
+        get: operations["read_clean_plate_api_v1_nutrition_clean_plate_get"];
+        put?: never;
+        /** Post Clean Plate */
+        post: operations["post_clean_plate_api_v1_nutrition_clean_plate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nutrition/daily-summary": {
         parameters: {
             query?: never;
@@ -756,6 +842,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nutrition/foods/barcode/{barcode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Food By Barcode */
+        get: operations["get_food_by_barcode_api_v1_nutrition_foods_barcode__barcode__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/foods/custom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Custom Food */
+        post: operations["create_custom_food_api_v1_nutrition_foods_custom_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/foods/ocr-parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parse Food Label Ocr */
+        post: operations["parse_food_label_ocr_api_v1_nutrition_foods_ocr_parse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nutrition/foods/search": {
         parameters: {
             query?: never;
@@ -767,6 +904,40 @@ export interface paths {
         get: operations["search_foods_api_v1_nutrition_foods_search_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/foods/{food_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Food Detail */
+        get: operations["food_detail_api_v1_nutrition_foods__food_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/foods/{food_id}/report-error": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report Food Error */
+        post: operations["report_food_error_api_v1_nutrition_foods__food_id__report_error_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -824,6 +995,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nutrition/meal-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Meal Plan */
+        get: operations["read_meal_plan_api_v1_nutrition_meal_plan_get"];
+        put?: never;
+        /** Generate Meal Plan */
+        post: operations["generate_meal_plan_api_v1_nutrition_meal_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/meal-plan/swap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Swap Meal Plan */
+        put: operations["swap_meal_plan_api_v1_nutrition_meal_plan_swap_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nutrition/meals": {
         parameters: {
             query?: never;
@@ -835,6 +1041,110 @@ export interface paths {
         put?: never;
         /** Create Meal */
         post: operations["create_meal_api_v1_nutrition_meals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/meals/copy-yesterday": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy Yesterday */
+        post: operations["copy_yesterday_api_v1_nutrition_meals_copy_yesterday_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/meals/parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parse Meal Voice Or Text */
+        post: operations["parse_meal_voice_or_text_api_v1_nutrition_meals_parse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/meals/{meal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Meal */
+        get: operations["read_meal_api_v1_nutrition_meals__meal_id__get"];
+        /** Edit Meal */
+        put: operations["edit_meal_api_v1_nutrition_meals__meal_id__put"];
+        post?: never;
+        /** Remove Meal */
+        delete: operations["remove_meal_api_v1_nutrition_meals__meal_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/meals/{meal_id}/save-as-recipe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Meal As Recipe */
+        post: operations["save_meal_as_recipe_api_v1_nutrition_meals__meal_id__save_as_recipe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/next-meal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Next Meal Suggestions */
+        get: operations["next_meal_suggestions_api_v1_nutrition_next_meal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/offline-catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Offline Catalog */
+        get: operations["offline_catalog_api_v1_nutrition_offline_catalog_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -910,6 +1220,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nutrition/supplement-fasting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Supplement Fasting */
+        get: operations["get_supplement_fasting_api_v1_nutrition_supplement_fasting_get"];
+        put?: never;
+        /** Post Supplement Fasting */
+        post: operations["post_supplement_fasting_api_v1_nutrition_supplement_fasting_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nutrition/targets": {
         parameters: {
             query?: never;
@@ -920,6 +1248,24 @@ export interface paths {
         /** Nutrition Targets */
         get: operations["nutrition_targets_api_v1_nutrition_targets_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/utensils": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Utensils */
+        get: operations["get_utensils_api_v1_nutrition_utensils_get"];
+        /** Update Utensils */
+        put: operations["update_utensils_api_v1_nutrition_utensils_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1992,6 +2338,11 @@ export interface components {
             formula_version: string;
             /** Hide Weight Trends */
             hide_weight_trends: boolean;
+            /**
+             * Is Custom Override
+             * @default false
+             */
+            is_custom_override: boolean;
             /** Is Qualitative Baseline */
             is_qualitative_baseline: boolean;
             /** Metrics */
@@ -2012,6 +2363,12 @@ export interface components {
                 [key: string]: unknown;
             }[];
             screening: components["schemas"]["HealthScreeningResponse"];
+            /**
+             * Target Mode
+             * @default recommended
+             * @enum {string}
+             */
+            target_mode: "recommended" | "custom";
         };
         /** AwardActivityRequest */
         AwardActivityRequest: {
@@ -2118,6 +2475,18 @@ export interface components {
             /** New Password */
             new_password: string;
         };
+        /** CleanPlateLogRequest */
+        CleanPlateLogRequest: {
+            /**
+             * Completed
+             * @default true
+             */
+            completed: boolean;
+            /** Log Date */
+            log_date?: string | null;
+            /** Note */
+            note?: string | null;
+        };
         /** CoachActionExecuteRequest */
         CoachActionExecuteRequest: {
             /** Action Type */
@@ -2174,6 +2543,68 @@ export interface components {
             participant_user_ids: string[];
             /** Title */
             title?: string | null;
+        };
+        /** CopyYesterdayRequest */
+        CopyYesterdayRequest: {
+            /** Meal Type */
+            meal_type?: ("breakfast" | "lunch" | "snack" | "dinner" | "other") | null;
+        };
+        /** CustomFoodCreateRequest */
+        CustomFoodCreateRequest: {
+            /** Aliases */
+            aliases?: string[];
+            /** Allergens */
+            allergens?: string[];
+            /** Barcode */
+            barcode?: string | null;
+            /** Calories Per 100G */
+            calories_per_100g: number;
+            /** Canonical Name */
+            canonical_name: string;
+            /** Carbs G Per 100G */
+            carbs_g_per_100g: number;
+            /**
+             * Category
+             * @default composite
+             */
+            category: string;
+            /**
+             * Default Serving G
+             * @default 100
+             */
+            default_serving_g: number;
+            /** Density G Per Ml */
+            density_g_per_ml?: number | null;
+            /** Dietary Tags */
+            dietary_tags?: string[];
+            /** Fat G Per 100G */
+            fat_g_per_100g: number;
+            /**
+             * Fibre G Per 100G
+             * @default 0
+             */
+            fibre_g_per_100g: number;
+            /**
+             * Is Indian Dish
+             * @default true
+             */
+            is_indian_dish: boolean;
+            /** Micronutrients Per 100G */
+            micronutrients_per_100g?: {
+                [key: string]: number;
+            };
+            /**
+             * Nutrient Basis
+             * @default cooked
+             * @enum {string}
+             */
+            nutrient_basis: "raw" | "cooked";
+            /** Protein G Per 100G */
+            protein_g_per_100g: number;
+            /** Serving Options */
+            serving_options?: {
+                [key: string]: number;
+            };
         };
         /** CustomTargetsRequest */
         CustomTargetsRequest: {
@@ -2233,6 +2664,17 @@ export interface components {
              */
             choice: "log_water" | "mobility_starter";
         };
+        /** FoodErrorReportRequest */
+        FoodErrorReportRequest: {
+            /** Description */
+            description: string;
+            /** Issue Type */
+            issue_type: string;
+            /** Suggested Correction */
+            suggested_correction?: {
+                [key: string]: unknown;
+            };
+        };
         /** FoodRecognitionRequest */
         FoodRecognitionRequest: {
             /**
@@ -2251,6 +2693,17 @@ export interface components {
             detected_hints?: string[];
             /** Evidence Id */
             evidence_id?: string | null;
+            /**
+             * Portion Tier
+             * @default medium
+             * @enum {string}
+             */
+            portion_tier: "small" | "medium" | "large";
+            /**
+             * Save Evidence
+             * @default false
+             */
+            save_evidence: boolean;
             /**
              * Utensil Preset
              * @default medium_bowl
@@ -2423,6 +2876,11 @@ export interface components {
              */
             message_type: "text" | "shared_workout" | "shared_meal" | "shared_post" | "shared_challenge" | "shared_achievement";
         };
+        /** LabelOcrParseRequest */
+        LabelOcrParseRequest: {
+            /** Raw Text */
+            raw_text: string;
+        };
         /** LoginRequest */
         LoginRequest: {
             /** Email */
@@ -2435,11 +2893,20 @@ export interface components {
         /** MealCreateRequest */
         MealCreateRequest: {
             /**
+             * Consumed Fraction
+             * @default 1
+             */
+            consumed_fraction: number;
+            /**
              * Cooking Richness
              * @default standard
              * @enum {string}
              */
             cooking_richness: "home_light" | "standard" | "restaurant_rich";
+            /** Entry Metadata */
+            entry_metadata?: {
+                [key: string]: unknown;
+            };
             /** Evidence Id */
             evidence_id?: string | null;
             /**
@@ -2448,6 +2915,11 @@ export interface components {
              * @enum {string}
              */
             input_method: "camera" | "voice" | "text" | "barcode" | "recipe";
+            /**
+             * Is Fasting Day
+             * @default false
+             */
+            is_fasting_day: boolean;
             /** Items */
             items: components["schemas"]["MealItemInput"][];
             /**
@@ -2455,9 +2927,19 @@ export interface components {
              * @enum {string}
              */
             meal_type: "breakfast" | "lunch" | "snack" | "dinner" | "other";
+            /**
+             * Shared Servings
+             * @default 1
+             */
+            shared_servings: number;
         };
         /** MealItemInput */
         MealItemInput: {
+            /**
+             * Added Oil G
+             * @default 0
+             */
+            added_oil_g: number;
             /** Bowl Mode */
             bowl_mode?: string | null;
             /** Confidence High G */
@@ -2470,8 +2952,56 @@ export interface components {
             display_name: string;
             /** Food Id */
             food_id?: string | null;
+            /** Method Tag */
+            method_tag?: string | null;
             /** Quantity G */
-            quantity_g: number;
+            quantity_g?: number | null;
+            /** Serving Count */
+            serving_count?: number | null;
+            /** Unit */
+            unit?: string | null;
+        };
+        /** MealPlanGenerateRequest */
+        MealPlanGenerateRequest: {
+            /** Budget Inr Per Day */
+            budget_inr_per_day?: number | null;
+            /** Dietary Pattern */
+            dietary_pattern?: ("vegetarian" | "eggitarian" | "non_vegetarian" | "vegan" | "jain") | null;
+            /**
+             * Force Regenerate
+             * @default true
+             */
+            force_regenerate: boolean;
+            /** Max Prep Minutes */
+            max_prep_minutes?: number | null;
+        };
+        /** MealPlanSwapRequest */
+        MealPlanSwapRequest: {
+            /** Item Id */
+            item_id: string;
+            /** Replacement Food Id */
+            replacement_food_id?: string | null;
+            /** Replacement Recipe Id */
+            replacement_recipe_id?: string | null;
+        };
+        /** MealUpdateRequest */
+        MealUpdateRequest: {
+            /** Consumed Fraction */
+            consumed_fraction?: number | null;
+            /** Cooking Richness */
+            cooking_richness?: ("home_light" | "standard" | "restaurant_rich") | null;
+            /** Entry Metadata */
+            entry_metadata?: {
+                [key: string]: unknown;
+            } | null;
+            /** Is Fasting Day */
+            is_fasting_day?: boolean | null;
+            /** Items */
+            items?: components["schemas"]["MealItemInput"][] | null;
+            /** Meal Type */
+            meal_type?: ("breakfast" | "lunch" | "snack" | "dinner" | "other") | null;
+            /** Shared Servings */
+            shared_servings?: number | null;
         };
         /** MeasurementCreateRequest */
         MeasurementCreateRequest: {
@@ -2502,6 +3032,16 @@ export interface components {
             waist_cm?: number | null;
             /** Weight Kg */
             weight_kg?: number | null;
+        };
+        /** ModerateFoodRequest */
+        ModerateFoodRequest: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "reject";
+            /** Note */
+            note?: string | null;
         };
         /** NotificationPrefUpdate */
         NotificationPrefUpdate: {
@@ -2584,10 +3124,17 @@ export interface components {
              * @enum {string}
              */
             cooking_richness: "home_light" | "standard" | "restaurant_rich";
+            /** Dietary Tags */
+            dietary_tags?: string[];
             /** Ingredients */
             ingredients: components["schemas"]["RecipeIngredientInput"][];
             /** Name */
             name: string;
+            /**
+             * Prep Minutes
+             * @default 25
+             */
+            prep_minutes: number;
             /**
              * Servings
              * @default 1
@@ -2615,16 +3162,16 @@ export interface components {
         RecipeUpdateRequest: {
             /** Cooking Method */
             cooking_method?: string | null;
-            /**
-             * Cooking Richness
-             * @default standard
-             * @enum {string}
-             */
-            cooking_richness: "home_light" | "standard" | "restaurant_rich";
+            /** Cooking Richness */
+            cooking_richness?: ("home_light" | "standard" | "restaurant_rich") | null;
+            /** Dietary Tags */
+            dietary_tags?: string[] | null;
             /** Ingredients */
             ingredients?: components["schemas"]["RecipeIngredientInput"][] | null;
             /** Name */
             name?: string | null;
+            /** Prep Minutes */
+            prep_minutes?: number | null;
             /** Servings */
             servings?: number | null;
         };
@@ -2692,6 +3239,47 @@ export interface components {
             /** Target Date */
             target_date?: string | null;
         };
+        /** ResolveFoodReportRequest */
+        ResolveFoodReportRequest: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "resolved_updated" | "dismissed";
+            /** Calories Per 100G */
+            calories_per_100g?: number | null;
+            /** Carbs G Per 100G */
+            carbs_g_per_100g?: number | null;
+            /** Fat G Per 100G */
+            fat_g_per_100g?: number | null;
+            /** Fibre G Per 100G */
+            fibre_g_per_100g?: number | null;
+            /** Protein G Per 100G */
+            protein_g_per_100g?: number | null;
+            /** Resolution Note */
+            resolution_note?: string | null;
+        };
+        /** SaveMealAsRecipeRequest */
+        SaveMealAsRecipeRequest: {
+            /**
+             * Cooking Method
+             * @default as_entered
+             */
+            cooking_method: string;
+            /** Cooking Richness */
+            cooking_richness?: ("home_light" | "standard" | "restaurant_rich") | null;
+            /** Dietary Tags */
+            dietary_tags?: string[];
+            /** Name */
+            name?: string | null;
+            /**
+             * Prep Minutes
+             * @default 25
+             */
+            prep_minutes: number;
+            /** Servings */
+            servings?: number | null;
+        };
         /** SetLogInput */
         SetLogInput: {
             /**
@@ -2751,6 +3339,34 @@ export interface components {
              * @enum {string}
              */
             provider: "razorpay" | "revenuecat" | "internal";
+        };
+        /** SupplementFastingLogRequest */
+        SupplementFastingLogRequest: {
+            /** Abv Pct */
+            abv_pct?: number | null;
+            /** Dose Unit */
+            dose_unit?: string | null;
+            /** Dose Value */
+            dose_value?: number | null;
+            /**
+             * Entry Kind
+             * @enum {string}
+             */
+            entry_kind: "supplement" | "fasting" | "alcohol";
+            /** Ethanol G */
+            ethanol_g?: number | null;
+            /** Fasting Mode */
+            fasting_mode?: ("Navratri" | "Ramadan" | "Ekadashi" | "Intermittent" | "custom") | null;
+            /** Name */
+            name: string;
+            /** Nutrients Json */
+            nutrients_json?: {
+                [key: string]: number;
+            };
+            /** Standard Drinks */
+            standard_drinks?: number | null;
+            /** Volume Ml */
+            volume_ml?: number | null;
         };
         /** TDEECalcRequest */
         TDEECalcRequest: {
@@ -2963,6 +3579,22 @@ export interface components {
             /** Units System */
             units_system?: ("metric" | "imperial") | null;
         };
+        /** UtensilPresetInput */
+        UtensilPresetInput: {
+            /** Is Default */
+            is_default?: boolean | null;
+            /** Label */
+            label?: string | null;
+            /** Utensil Key */
+            utensil_key: string;
+            /** Volume Ml */
+            volume_ml: number;
+        };
+        /** UtensilUpsertRequest */
+        UtensilUpsertRequest: {
+            /** Presets */
+            presets: components["schemas"]["UtensilPresetInput"][];
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -2975,6 +3607,16 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VoiceMealParseRequest */
+        VoiceMealParseRequest: {
+            /**
+             * Language
+             * @default en-IN
+             */
+            language: string;
+            /** Text */
+            text: string;
         };
         /** WorkoutGenerateRequest */
         WorkoutGenerateRequest: {
@@ -3126,6 +3768,102 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    moderate_custom_food_api_v1_admin_nutrition_foods__food_id__moderate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                food_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModerateFoodRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nutrition_moderation_queue_api_v1_admin_nutrition_queue_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    resolve_food_report_api_v1_admin_nutrition_reports__report_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveFoodReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
                     };
                 };
             };
@@ -4236,6 +4974,28 @@ export interface operations {
             };
         };
     };
+    reset_targets_api_v1_health_targets_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     list_notifications_api_v1_notifications_get: {
         parameters: {
             query?: never;
@@ -4328,6 +5088,63 @@ export interface operations {
             };
         };
     };
+    read_clean_plate_api_v1_nutrition_clean_plate_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    post_clean_plate_api_v1_nutrition_clean_plate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CleanPlateLogRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     daily_summary_api_v1_nutrition_daily_summary_get: {
         parameters: {
             query?: never;
@@ -4385,10 +5202,117 @@ export interface operations {
             };
         };
     };
+    get_food_by_barcode_api_v1_nutrition_foods_barcode__barcode__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                barcode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_custom_food_api_v1_nutrition_foods_custom_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomFoodCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parse_food_label_ocr_api_v1_nutrition_foods_ocr_parse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabelOcrParseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     search_foods_api_v1_nutrition_foods_search_get: {
         parameters: {
             query?: {
                 q?: string;
+                dietary_tag?: string | null;
+                jain_only?: boolean;
+                fasting_ok?: boolean;
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -4398,6 +5322,76 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    food_detail_api_v1_nutrition_foods__food_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                food_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_food_error_api_v1_nutrition_foods__food_id__report_error_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                food_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoodErrorReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4522,6 +5516,98 @@ export interface operations {
             };
         };
     };
+    read_meal_plan_api_v1_nutrition_meal_plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    generate_meal_plan_api_v1_nutrition_meal_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MealPlanGenerateRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    swap_meal_plan_api_v1_nutrition_meal_plan_swap_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealPlanSwapRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_meal_api_v1_nutrition_meals_post: {
         parameters: {
             query?: never;
@@ -4559,7 +5645,252 @@ export interface operations {
             };
         };
     };
-    list_recipes_api_v1_nutrition_recipes_get: {
+    copy_yesterday_api_v1_nutrition_meals_copy_yesterday_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CopyYesterdayRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parse_meal_voice_or_text_api_v1_nutrition_meals_parse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoiceMealParseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_meal_api_v1_nutrition_meals__meal_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_meal_api_v1_nutrition_meals__meal_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_meal_api_v1_nutrition_meals__meal_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_meal_as_recipe_api_v1_nutrition_meals__meal_id__save_as_recipe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SaveMealAsRecipeRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    next_meal_suggestions_api_v1_nutrition_next_meal_get: {
+        parameters: {
+            query?: {
+                slot?: ("breakfast" | "lunch" | "snack" | "dinner") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    offline_catalog_api_v1_nutrition_offline_catalog_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -4577,6 +5908,40 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    list_recipes_api_v1_nutrition_recipes_get: {
+        parameters: {
+            query?: {
+                include_curated?: boolean;
+                dietary_tag?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -4710,6 +6075,63 @@ export interface operations {
             };
         };
     };
+    get_supplement_fasting_api_v1_nutrition_supplement_fasting_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    post_supplement_fasting_api_v1_nutrition_supplement_fasting_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplementFastingLogRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     nutrition_targets_api_v1_nutrition_targets_get: {
         parameters: {
             query?: never;
@@ -4728,6 +6150,63 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    get_utensils_api_v1_nutrition_utensils_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    update_utensils_api_v1_nutrition_utensils_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UtensilUpsertRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

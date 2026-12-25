@@ -1,6 +1,6 @@
+import { createFitnessNutritionPhase3Methods } from "@/src/lib/api/fitnessNutritionPhase3";
 import { VitalHttpTransport } from "@/src/lib/api/httpClient";
 import type {
-  FoodItem,
   FoodRecognitionInput,
   FoodRecognitionResponse,
   HydrationToday,
@@ -165,9 +165,7 @@ export function createFitnessNutritionMethods(transport: VitalHttpTransport) {
       );
     },
 
-    searchFoods(q: string) {
-      return transport.request<{ items: FoodItem[] }>(`/nutrition/foods/search?q=${encodeURIComponent(q)}`);
-    },
+    ...createFitnessNutritionPhase3Methods(transport),
 
     recognizeFood(payload: Partial<FoodRecognitionInput>) {
       return transport.requestOpenApi<FoodRecognitionResponse>(
@@ -177,6 +175,8 @@ export function createFitnessNutritionMethods(transport: VitalHttpTransport) {
             bowl_mode: "basic",
             utensil_preset: "medium_bowl",
             cooking_richness: "standard",
+            save_evidence: false,
+            portion_tier: "medium",
             ...payload,
           },
         }) as Promise<{ data?: FoodRecognitionResponse; error?: unknown; response: Response }>

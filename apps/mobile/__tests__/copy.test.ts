@@ -6,21 +6,32 @@ import {
   formatDifficulty,
   formatEvidenceStatus,
   formatExerciseCategory,
+  formatFastingMode,
+  formatFoodModerationStatus,
+  formatFoodReportStatus,
+  formatFoodUnit,
   formatInboxMessageType,
   formatLeaderboardCategory,
+  formatMealInputMethod,
   formatMealType,
   formatMissionStatus,
   formatModality,
   formatNutrientConfidence,
+  formatNutrientStatus,
   formatPostType,
   formatReviewStatus,
   formatSubscriptionPlan,
+  formatSupplementEntryKind,
+  formatTargetMode,
   formatThemeMode,
   formatTrainingStyle,
   formatUtensilPreset,
   formatVisibility,
   formatWorkoutStatus,
 } from "@/src/lib/copy";
+import enLocale from "@/src/locales/en.json";
+import hiLocale from "@/src/locales/hi.json";
+import taLocale from "@/src/locales/ta.json";
 
 describe("copy enum formatters", () => {
   const cases: readonly (readonly [string, (val: string) => string, readonly string[]])[] = [
@@ -110,6 +121,29 @@ describe("copy enum formatters", () => {
     ],
     ["UtensilPreset", formatUtensilPreset, ["small_katori", "medium_bowl", "large_bowl"]],
     [
+      "FoodUnit",
+      formatFoodUnit,
+      [
+        "small_katori",
+        "medium_bowl",
+        "large_bowl",
+        "cup",
+        "tbsp",
+        "tsp",
+        "glass",
+        "roti",
+        "piece",
+        "grams",
+      ],
+    ],
+    ["FastingMode", formatFastingMode, ["Navratri", "Ramadan", "Ekadashi", "Intermittent", "custom"]],
+    ["SupplementEntryKind", formatSupplementEntryKind, ["supplement", "fasting", "alcohol"]],
+    ["NutrientStatus", formatNutrientStatus, ["not_available", "low", "on_track", "high", "above_ul"]],
+    ["FoodModerationStatus", formatFoodModerationStatus, ["pending", "approved", "rejected"]],
+    ["FoodReportStatus", formatFoodReportStatus, ["open", "resolved_updated", "dismissed"]],
+    ["TargetModeLabel", formatTargetMode, ["recommended", "custom"]],
+    ["MealInputMethod", formatMealInputMethod, ["camera", "voice", "text", "barcode", "recipe"]],
+    [
       "PostType",
       formatPostType,
       ["flex", "workout", "meal", "milestone", "transformation", "clip", "general"],
@@ -173,5 +207,21 @@ describe("copy enum formatters", () => {
     expect(formatReviewStatus("approved")).toBe("Clinician Reviewed");
     expect(formatDietaryPattern("non_vegetarian")).toBe("Non-Vegetarian");
     expect(formatConsentLabel("health_data_processing")).toBe("Health Data Processing (DPDP)");
+    expect(formatFoodUnit("grams")).toBe("Grams (g)");
+    expect(formatFastingMode("Navratri")).toBe("Navratri Fast");
+    expect(formatNutrientStatus("not_available")).toBe("Not available");
+    expect(formatNutrientStatus("on_track")).toBe("On Track");
+  });
+
+  it("keeps FUEL v2 locale keys aligned across en, hi, and ta", () => {
+    const enFuelKeys = Object.keys(enLocale.fuel).sort();
+    const hiFuelKeys = Object.keys(hiLocale.fuel).sort();
+    const taFuelKeys = Object.keys(taLocale.fuel).sort();
+    expect(hiFuelKeys).toEqual(enFuelKeys);
+    expect(taFuelKeys).toEqual(enFuelKeys);
+    expect(enLocale.fuel.bestFitPlan).toBe("Best-fit plan for today");
+    expect(enLocale.fuel.photoAssistBadge).toBe("Photo Assist (Manual Confirm)");
+    expect(enLocale.fuel.notAvailableInLogged).toBe("Not available in logged foods");
+    expect(enLocale.fuel.reportError).toBe("Report an error");
   });
 });

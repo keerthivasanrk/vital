@@ -178,4 +178,182 @@ As a user finishing onboarding, I see clear privacy explanations before OS permi
    - Retain published Mifflin-St Jeor (`+5 / -161`) or Katch-McArdle (`370 + 21.6 * LBM` when reliable body-fat % is available) as the deterministic anchor value (`bmr_kcal`).
    - Emit an explicit `bmr_uncertainty_note` for South Asian country profiles (`IN, PK, BD, LK, NP`) or unmeasured lean mass, disclosing the **`-5% to -7%` resting energy variance**.
    - Compute and persist `[calorie_range_min, calorie_range_max]` alongside `calorie_target_kcal` (respecting calorie safety floors) and surface both the band and uncertainty rationale inside **Your Aura Plan Reveal** -> *"Why this number?"*.
+
+---
+
+## 4. Phase 3 Specification (`US-3.1` – `US-3.9`) — FUEL v2, Multi-Source Food Catalog & Food Intelligence
+
+**Source:** [01-psych-research.md](file:///c:/Users/keert/Documents/vital/docs/01-psych-research.md) (§7)  
+**Target Branch & Schema Revision:** `feat/phase-3-fuel-v2` / Alembic `c4d1e8a2f709` (from `b9e2c4a1f803`)  
+**Feature Flags:** `photo_food_estimation` (`True`), `photo_food_assist_only` (`True` default — manual confirm mode), `open_food_facts_lookup` (`True`), `demo_food_provider` (`False` in `production`)  
+**Policy:** Deterministic nutrition & household yield arithmetic, honest `"Not available"` vs `0` micronutrient provenance, strict commercial licensing gates (`IFCT_2017` disabled without verified license), non-shaming ED-safe UX (`"best-fit plan for today"`, `No-Numbers Mode`), and zero paywalls or upsells.
+
+### 4.1 User Stories & Concrete Acceptance Criteria
+
+#### `US-3.1` — Multi-Source Canonical Food Catalog, Licensing & Bulk Ingestion CLI
+As a VITAL user and platform maintainer, my food catalog must combine richly curated Indian home dishes and global whole ingredients from commercially compliant open datasets while strictly isolating unlicensed sources and deduplicating across providers deterministically.
+- **Seeded Canonical Catalog (`120+` Foods):** Expands baseline seed data from `15` to **`120+`** Indian and global foods plus composite dishes across verified `food_sources`:
+  - `INDB` (`CC_BY_4_0`, `commercial_allowed=True`, attribution `"Indian Nutrient Databank (INDB), Anuvaad & University of Edinburgh (CC BY 4.0)"`)
+  - `USDA_FDC` (`CC0_PUBLIC_DOMAIN`, `commercial_allowed=True`, attribution `"USDA FoodData Central (CC0)"`)
+  - `OPEN_FOOD_FACTS` (`ODBL_DBCL`, `commercial_allowed=True`, attribution `"Contains data from Open Food Facts, available under the Open Database License (ODbL)."`)
+  - `VITAL_CURATED_IN` (`PROPRIETARY_INTERNAL`, `commercial_allowed=True`)
+  - `IFCT_2017` (`COMMERCIAL_PERMISSION_REQUIRED`, **`commercial_allowed=False`** unless `VITAL_IFCT_COMMERCIAL_LICENSE_VERIFIED=True` in runtime config)
+- **Rich Food Metadata:** Stores `dietary_tags` (`vegetarian`, `eggitarian`, `vegan`, `jain_safe`, `allium_free`, `fasting_navratri`, `gluten_free`, `dairy_free`, `alcohol`, `supplement`), `verified`, `moderation_status`, `allergens`, `available_nutrients`, `serving_options` (piece weights & utensil links), regional `FoodAlias` entries, and `nutrient_basis` (`cooked` / `raw`).
+- **Bulk Ingestion CLI (`backend/scripts/ingest_food_datasets.py`):** Ingests `USDA FDC` JSON/CSV, `INDB` CSV/JSON, `Open Food Facts` JSONL, and license-flagged `IFCT 2017` files with deterministic dedupe & merge precedence (**`INDB > USDA_FDC > OPEN_FOOD_FACTS > VITAL_CURATED_IN`**), barcode uniqueness handling, allergen tagging, and automatic alias generation. Refuses `--source ifct` unless `--confirm-ifct-commercial-license` and verified config are explicitly provided.
+- **AC:**
+  - Seeded catalog exposes `>= 120` commercially active canonical foods across `INDB`, `USDA_FDC`, and `VITAL_CURATED_IN`.
+  - Unlicensed `IFCT_2017` rows are never returned in `/nutrition/foods/search`, `/nutrition/offline-catalog`, `/nutrition/next-meal`, `/nutrition/meal-plan`, or CLI exports (`pytest` gate enforced).
+  - Bulk ingestion CLI deterministically deduplicates overlapping foods according to source precedence and rejects unlicensed `IFCT_2017` ingestion attempts.
+
+#### `US-3.2` — Fuzzy/Phonetic Localized Search & Offline Syncable Catalog (`< 100 ms` Builder Math)
+As a user typing regional transliterations (`dahi`, `thayir`, `paruppu`, `aval`) or editing meals in low-signal kitchens, search must resolve phonetic variants accurately and Meal Builder adjustments must update locally in `< 100 ms`.
+- **Phonetic & Fuzzy Search (`backend/app/modules/nutrition/search.py`):** Normalizes queries via Soundex/metaphone phonetic encoding + edit-distance ranking across `Food.canonical_name` and `FoodAlias` (`dahi / curd / thayir`, `paruppu / dal`, `chapati / roti`, `aval / poha`), filtering strictly on `Food.is_active`, `FoodSource.commercial_allowed`, and optional dietary/fasting filters (`jain_safe`, `vegetarian`, `vegan`, `fasting_navratri`, `allium_free`).
+- **Offline Syncable Catalog (`GET /api/v1/nutrition/offline-catalog`):** Delivers a compact versioned snapshot (`foods`, `aliases`, `servings`, `yields`, `densities`) cached on-device (`apps/mobile/src/lib/offlineFoodCache.ts`), keeping the mobile JS bundle `<= 15.00 MiB` while enabling synchronous offline search and pure-TS Meal Builder arithmetic (`apps/mobile/src/lib/mealBuilderMath.ts`) in **`< 100 ms`**.
+- **AC:**
+  - Queries for `"thayir"`, `"dahi"`, `"paruppu"`, and common misspellings rank matching canonical dishes accurately; `jain_safe=true` excludes onion/garlic/root items.
+  - `GET /api/v1/nutrition/offline-catalog` excludes restricted `IFCT_2017` items and provides all density, serving, and yield metadata required offline.
+  - Client `mealBuilderMath.test.ts` benchmarks Meal Builder recalculation under `< 100 ms` per update.
+
+#### `US-3.3` — Household Meal Builder, `My Bowls`, FAO/INFOODS Densities & Meal Lifecycle
+As a user logging home-cooked Indian or global meals, I can log using calibrated household utensils, adjust cooking oil/richness, expand composite recipes into editable ingredients, split shared family pots, and edit or copy meals in `<= 3` taps.
+- **FAO/INFOODS v2.0 Densities & `My Bowls` (`densities.py` & `/api/v1/nutrition/utensils`):** Seeds FAO/INFOODS v2.0 density constants (cooked rice `~0.70 g/mL`, legumes/dal `~0.75–0.80 g/mL`, milk `~1.03 g/mL`, buttermilk `~1.022 g/mL`, cooking oils `~0.914–0.927 g/mL`) and persists user-calibrated utensil volumes (`user_utensil_presets`, e.g., `small_katori`, `medium_bowl`, `large_bowl`, `cup`, `glass`).
+- **Household Meal Builder & Editor (`apps/mobile/app/fuel/meal/[id].tsx`, `recipes.py`, `calculator.py`, `meals.py`):**
+  - Supports household units (`small_katori`, `medium_bowl`, `large_bowl`, `cup`, `tbsp`, `tsp`, `glass`, `roti`, `piece`, `g`), added cooking oil/ghee (`added_oil_g`), `cooking_richness` (`home_light` `0.90`, `standard` `1.00`, `restaurant_rich` `1.20` fat scaling), and **shared-meal / leftover yield splitting** (`shared_servings`, `consumed_fraction`).
+  - Expands composite dishes (*Dal Tadka*, *Vegetable Poha*, *Rajma Chawal*, *Paneer Bhurji*) into editable ingredient rows and supports **Save as My Recipe** (`input_method="recipe"`).
+  - Supports editing & deleting logged meals (`PUT /api/v1/nutrition/meals/{meal_id}`, `DELETE /api/v1/nutrition/meals/{meal_id}`) and 1-tap **Copy Yesterday** (`POST /api/v1/nutrition/meals/copy-yesterday`).
+- **AC:**
+  - `My Bowls` presets persist per user and recompute gram weights via `volume_ml * density_g_per_ml` consistently on client and server.
+  - Shared-meal splitting (`shared_servings=3`, `consumed_fraction=0.5`) scales meal/item totals deterministically and stores provenance fields on `meals`/`meal_items`.
+  - Composite dish expansion populates individual ingredient rows, Save as My Recipe persists reusable recipes, and `PUT`/`DELETE` meal + `copy-yesterday` routes pass integration tests and enforce `<= 3` tap quick logging from saved/recent items (`<= 5` taps from Photo Assist).
+
+#### `US-3.4` — 24-Nutrient Detail, Honest `"Not Available"` Provenance & `TUL` Cautions
+As a user inspecting daily micronutrients, VITAL must distinguish genuinely `0` values from unmeasured nutrients so I am never misled by false deficiency alerts.
+- **24 Tracked Nutrients (`nutrient_analytics.py`):** Expands tracked nutrients from `16` to **24**: `energy`, `protein`, `carbs`, `sugar`, `added_sugar`, `fibre`, `fat`, `saturated_fat`, `monounsaturated_fat`, `polyunsaturated_fat`, `sodium`, `potassium`, `calcium`, `iron`, `magnesium`, `zinc`, `vitamin_a`, `vitamin_b12`, `vitamin_c`, `vitamin_d`, `vitamin_e`, `vitamin_k`, `folate`, `omega3`.
+- **Coverage & Status Semantics:** Tracks `available_nutrients` per food and computes `measured_coverage_pct` per daily nutrient. When `0` logged foods/items report a given nutrient, status explicitly returns **`"not_available"`** (`"Not available in logged foods"`, never displaying a misleading `0`); measured nutrients return `low | on_track | high | above_ul`, `ICMR-NIN 2020/2024` sex-specific RDAs, `MICRONUTRIENT_TUL` cautions (`above_ul`), `top_contributors`, and the single-day non-deficiency explainer.
+- **Mobile Nutrient Detail (`apps/mobile/app/fuel/nutrients.tsx`):** Displays all 24 nutrients grouped cleanly with coverage badges, `accessibilityRole="progressbar"` indicators, TUL caution banners, and top food contributors today.
+- **AC:**
+  - Unmeasured nutrients across logged meals report `status == "not_available"` and `measured_coverage_pct == 0.0` instead of `consumed == 0.0` with `"low"`.
+  - Measured `0.0` values (`available_nutrients` explicitly includes the nutrient key at `0.0`) report `measured_coverage_pct > 0` and `"low"` / `"on_track"` appropriately.
+  - Exceeding `MICRONUTRIENT_TUL` surfaces `status == "above_ul"` and a calm caution banner.
+
+#### `US-3.5` — Guards on Targets Editor (`Recommended` vs `Custom`, Reset & Conservative Mode Lock)
+As a user viewing or tailoring daily nutrition targets on FUEL Home, VITAL clearly labels my `"best-fit plan for today"` as a range, honors `No-Numbers Mode`, and enforces clinical safety floors and Conservative Mode locks on overrides.
+- **Recommended vs Custom + Reset:** FUEL Home (`apps/mobile/app/fuel/index.tsx`) displays `[calorie_range_min..calorie_range_max]` (or qualitative cues in `No-Numbers Mode`) with `"best-fit plan for today"` framing (never `"perfect diet"`). Targets Editor allows toggling **Recommended** vs **Custom** (`PUT /api/v1/health/targets/custom`) and 1-tap **Reset to Recommended** (`POST /api/v1/health/targets/reset`).
+- **Safety Floors & Conservative Lock:** Rejects custom overrides below adult calorie floors (`1500` M / `1200` F / `1350` default kcal/d) or violating **Conservative Mode** (`0 kcal` deficit lock for `ed_safeguard_flag`, `pregnancy_or_breastfeeding`, `BMI < 18.5`, cardiac/dizziness triggers; renal protein cap) with RFC 7807 `422` `VitalAppError` and calm explanation.
+- **AC:**
+  - Custom targets persist cleanly, Reset to Recommended restores deterministic `vital-health-v2.0.0` targets, and unsafe/Conservative-violating overrides return `422` without mutating active targets.
+  - `No-Numbers Mode` hides numeric calories/macro grams across FUEL Home, Nutrient Detail, and Targets Editor while preserving non-numeric balance guidance.
+
+#### `US-3.6` — `"What should I eat next?"` Deterministic Recommender & Weekly Meal Plan v1 + Shopping List
+As a user deciding what to eat next or planning my week within budget and kitchen time, VITAL provides deterministic, culturally aligned choices and an instant categorized shopping list.
+- **`"What should I eat next?"` (`GET /api/v1/nutrition/next-meal`):** Deterministically evaluates remaining energy/macros, `dietary_pattern` (including `jain`), allergies, fasting mode, current meal slot, and today's logged history to return **3 options** with a 1-line deterministic rationale, swap action, and 1-tap add or open-in-Meal-Builder. (Preserves `/nutrition/recommendations` compatibility.)
+- **Weekly Meal Plan v1 + Shopping List (`GET/POST /api/v1/nutrition/meal-plan`, `PUT /api/v1/nutrition/meal-plan/swap`, `apps/mobile/app/fuel/plan.tsx`):** Generates a 7-day plan respecting dietary pattern, regional preferences, variety (non-repetitive slots), `budget_inr_per_day`, and `max_prep_minutes`, supporting instant slot swaps (`swapped_from` tracking) and a categorized auto-generated Shopping List checklist.
+- **AC:**
+  - `/nutrition/next-meal` returns 3 deterministic options excluding incompatible items (`jain`, allergens, fasting) with non-empty 1-line rationales.
+  - `/nutrition/meal-plan` builds 7 days (`21+` meal slots) respecting `budget_inr_per_day` and `max_prep_minutes`; `/nutrition/meal-plan/swap` updates the targeted slot and refreshes shopping list totals deterministically.
+
+#### `US-3.7` — Multi-Modal Add Food (`Barcode + OFF ODbL + OCR`, `Voice/NL Text Parser`, `Photo Assist`)
+As a user logging packaged goods, quick spoken meals, or occasional meal photos, VITAL provides fast barcode/OCR lookup, natural-language parsing, and honest manual-confirm Photo Assist behind feature flags.
+- **Barcode Lookup & OCR Label Parser (`barcode.py`):**
+  - `GET /api/v1/nutrition/foods/barcode/{code}` checks local `foods.barcode` first; if absent and `open_food_facts_lookup` is enabled, queries `GET https://world.openfoodfacts.org/api/v2/product/{code}.json` ONLY (never `/search` for autocomplete) with mandatory custom `User-Agent` (`VITAL/1.0`) and `"Contains data from Open Food Facts, available under the Open Database License (ODbL)."` attribution, caching valid hits locally.
+  - `POST /api/v1/nutrition/barcode/ocr-parse` parses structured nutrition label text (`Energy`, `Protein`, `Carbs`, `Sugar`, `Fat`, `Sodium` per `100g`) into a ready-to-save custom food draft.
+- **Voice & Natural-Language Text Parser (`voice_parser.py`):** `POST /api/v1/nutrition/meals/parse` parses conversational strings (e.g., `"two rotis, one katori dal tadka, half tbsp ghee and a glass of buttermilk"`) into structured quantity + household unit + canonical food matches with gram weights, `[low_g..high_g]` bounds, and confidence scores.
+- **Photo Assist Pipeline (`portion_tiers.py`, `providers.py`, `recognition.py`, `camera-verify.tsx`, `MealConfirmList.tsx`):** Estimates grams from `My Bowls` / FAO density × fill fraction (`confidence_low_g <= est_g <= confidence_high_g`), **disposes transient captures** immediately unless the user explicitly consents to store private evidence (`vital-evidence-private`), records opt-in `UserFoodCorrection` preferences, and ships gated under `photo_food_estimation` and `photo_food_assist_only = True` (**`Photo Assist (Manual Confirm)`** badge + `"Open Meal Builder"` handoff, `<= 5` taps).
+- **AC:**
+  - Barcode lookup hits local DB first, attaches custom `User-Agent` and ODbL attribution on OFF lookups, and OCR parser extracts per-100g fields into a validated draft.
+  - Voice/NL parser accurately decomposes multi-item Indian sentences into units, quantities, canonical IDs, and `[low_g..high_g]` bounds.
+  - Photo pipeline preserves `low_g <= est_g <= high_g`, disposes transient bytes when `save_evidence=False`, and passes deterministic benchmark harness checks (`scripts/ci/benchmark_food_pipeline.py`).
+
+#### `US-3.8` — Clean Plate 30 Forgiving Habit Challenge, Fasting, Jain, Supplement & Alcohol Logging
+As a user building everyday consistency while observing cultural fasts or logging supplements/drinks, VITAL tracks habits without shame and monitors supplement safety calmly.
+- **Clean Plate 30 (`POST /api/v1/nutrition/clean-plate`, `GET /api/v1/nutrition/clean-plate`):** Self-reported 30-day nourishment habit log (`nutrition_challenge_logs`) recording positive check-ins (balanced plate, home meal, mindful pace) with forgiving cumulative progress (skipping a day never wipes prior days).
+- **Fasting, Jain, Supplement & Alcohol Logs (`POST/GET /api/v1/nutrition/supplement-fasting`):** Tracks cultural fasting modes (`Navratri`, `Ramadan`, `Ekadashi`) and meal `is_fasting_day` flags, enforces Jain (`jain_safe`, `allium_free`) tags, logs alcoholic beverages neutrally (calories + calm hydration balance cue), and evaluates daily supplements against `MICRONUTRIENT_TUL` emitting a non-alarming `tul_warning` when exceeding safe daily limits.
+- **AC:**
+  - Clean Plate 30 accumulates completed days forgivingly across gaps without resetting progress to `0`.
+  - Excess supplement dosing (e.g., `> 45 mg` iron or `> 350 mg` supplemental magnesium) triggers deterministic `tul_warning` text; alcohol & fasting entries persist cleanly without punitive copy.
+
+#### `US-3.9` — Food Detail `Report-an-Error` & Admin Console Moderation Queue
+As a user spotting an inaccurate food macro, serving weight, or missing Jain/allergen tag, I can report it in-app so VITAL moderators can verify custom foods and resolve catalog errors.
+- **User Error Reporting (`POST /api/v1/nutrition/foods/{food_id}/report-error`):** Accessible from `FoodDetailModal` inside FUEL / Meal Builder; persists `food_error_reports` (`issue_type`, `description`, `suggested_correction`, `status='open'`).
+- **Admin Food Catalog & Error Moderation Queue (`backend/app/modules/platform/admin_nutrition_routes.py`, `apps/admin/src/components/FoodModerationCard.tsx`):** Allows `admin`/`moderator` roles to review pending custom user foods (`approve` / `reject` updating `foods.moderation_status` & `foods.verified`), resolve or dismiss `food_error_reports` (`resolved_by`, `resolution_note`), toggle `photo_food_assist_only` and `open_food_facts_lookup` flags, and inspect photo benchmark threshold status with full `audit_logs` lineage.
+- **AC:**
+  - Non-admin users cannot access `/admin/nutrition/*` moderation routes (`403`).
+  - Submitting an error report queues it for Admin review; resolving/dismissing updates status, timestamps, and `audit_logs`, and approving a custom food marks it `verified=True, moderation_status="approved"`.
+
+---
+
+### 4.2 Phase 3 API & Mobile Route Architecture Overview
+
+#### Backend Endpoints (Additive & Backwards-Compatible with Phase 0–2)
+
+| Endpoint | Method | Auth | Domain | Purpose & Contract Notes |
+|---|---|---|---|---|
+| `/api/v1/nutrition/offline-catalog` | `GET` | JWT | `nutrition` | Compact sync payload (`foods`, `aliases`, `servings`, `yields`, `densities`), commercial sources only (`IFCT_2017` excluded unless licensed). |
+| `/api/v1/nutrition/utensils` | `GET`, `PUT` | JWT | `nutrition` | Read/calibrate user `My Bowls` presets (`small_katori`, `medium_bowl`, `large_bowl`, `cup`, `glass`). |
+| `/api/v1/nutrition/meals/{meal_id}` | `PUT`, `DELETE` | JWT | `nutrition` | Edit logged meal items/oil/richness/shared splits or delete logged meal (owner-scoped). |
+| `/api/v1/nutrition/meals/copy-yesterday` | `POST` | JWT | `nutrition` | Copies user's previous local-day meals (or specified slot) idempotently into today. |
+| `/api/v1/nutrition/meals/parse` | `POST` | JWT | `nutrition` | Voice / NL meal parser converting conversational text into quantities, units, canonical foods, and `[low_g..high_g]` bounds. |
+| `/api/v1/nutrition/foods/barcode/{code}` | `GET` | JWT | `nutrition` | Local barcode DB lookup first; optional Open Food Facts `/api/v2/product/{code}.json` behind `open_food_facts_lookup` with custom `User-Agent` & ODbL attribution. |
+| `/api/v1/nutrition/barcode/ocr-parse` | `POST` | JWT | `nutrition` | Parses raw OCR nutrition label text into per-100g macro/sodium draft fields. |
+| `/api/v1/nutrition/foods/{food_id}/report-error` | `POST` | JWT | `nutrition` | Creates `food_error_reports` row for inaccurate nutrients, units, or dietary/allergen tags. |
+| `/api/v1/nutrition/next-meal` | `GET` | JWT | `nutrition` | Deterministic 3-option `"What should I eat next?"` recommender with 1-line rationale (slot, dietary/Jain, fasting, allergy aware). |
+| `/api/v1/nutrition/meal-plan` | `GET`, `POST` | JWT | `nutrition` | Generates/fetches 7-day deterministic Weekly Meal Plan v1 + categorized Shopping List (`budget_inr_per_day`, `max_prep_minutes`, dietary filters). |
+| `/api/v1/nutrition/meal-plan/swap` | `PUT` | JWT | `nutrition` | Swaps a meal plan slot deterministically (`swapped_from` lineage) and refreshes shopping list. |
+| `/api/v1/nutrition/clean-plate` | `GET`, `POST` | JWT | `nutrition` | Logs/reads forgiving Clean Plate 30 daily nourishment check-ins (`nutrition_challenge_logs`). |
+| `/api/v1/nutrition/supplement-fasting` | `GET`, `POST` | JWT | `nutrition` | Logs/reads supplements (with `MICRONUTRIENT_TUL` caution checks), neutral alcohol entries, and fasting schedule logs. |
+| `/api/v1/health/targets/reset` | `POST` | JWT | `health` | Resets custom nutrition/health target overrides back to deterministic `vital-health-v2.0.0` Recommended values. |
+| `/api/v1/admin/nutrition/queue` & `/reports/{id}/resolve` & `/foods/{id}/moderate` | `GET`, `POST` | Admin/Mod | `platform` | Admin Console moderation queue for `food_error_reports`, pending custom `foods`, benchmark status, and `audit_logs`. |
+
+#### Mobile (`apps/mobile`) & Admin (`apps/admin`) Route Architecture
+- **FUEL Expo Router Group (`apps/mobile/app/fuel/`):** Replaces flat `app/fuel.tsx` with modular directory routes wired in `apps/mobile/app/_layout.tsx`:
+  - `app/fuel/index.tsx` — **FUEL Home** (calorie `[min..max]` range or No-Numbers mode, `MacroTriple`, Fibre & top micros %, meals timeline, fasting/Jain/Conservative notices, Add Food Sheet trigger, **What should I eat next?** 3 picks, Clean Plate 30 card).
+  - `app/fuel/nutrients.tsx` — **Nutrient Detail** (all 24 nutrients, user RDA/range, `"Not available"` vs `0`, coverage %, `TUL` cautions, top food contributors, non-diagnostic explainer).
+  - `app/fuel/plan.tsx` — **Meal Plan v1 + Shopping List** (7-day planner, prep time / INR budget / variety filters, slot swap sheet, categorized shopping checklist).
+  - `app/fuel/meal/[id].tsx` — **Meal Builder / Editor** (local `< 100 ms` math via `offlineFoodCache.ts` & `mealBuilderMath.ts`, `My Bowls` & katori/roti/cup/tbsp units, `+oil_g`, `cooking_richness`, composite recipe expansion, shared-meal split, Save as My Recipe, edit/delete meal, `FoodDetailModal` + `Report an error`).
+  - `app/camera-verify.tsx` + `MealConfirmList.tsx` — Badged **`Photo Assist (Manual Confirm)`** with transient vs consented private capture and `"Open Meal Builder"` handoff.
+- **Admin Console (`apps/admin/`):** `FoodModerationCard.tsx` surfaced on the dashboard for custom food verification, error report resolution, feature flag toggling (`photo_food_assist_only`, `open_food_facts_lookup`), and benchmark gate inspection.
+
+---
+
+### 4.3 Alembic Migration `c4d1e8a2f709` Summary
+
+**Revision:** `c4d1e8a2f709_phase3_fuel_v2_food_intelligence.py` (`down_revision = "b9e2c4a1f803"`) — uses SQLite-safe `batch_alter_table`, explicit `sa.true()` / `sa.false()` boolean defaults, and reversible `upgrade()` / `downgrade()`.
+
+| Table | Change Type | Columns & Semantics |
+|---|---|---|
+| `foods` | **ALTER (`batch`)** | Add `verified` (`Boolean`, `sa.true()`), `allergens` (`JSON`, `'[]'`), `available_nutrients` (`JSON`, `'[]'`), `serving_options` (`JSON`, `'[]'`), `moderation_status` (`String(24)`, `'approved'`), `created_by_user_id` (`String(36)` nullable FK -> `users.id`). |
+| `meals` | **ALTER (`batch`)** | Add `shared_servings` (`Float`, `'1.0'`), `consumed_fraction` (`Float`, `'1.0'`), `is_fasting_day` (`Boolean`, `sa.false()`), `entry_metadata` (`JSON`, `'{}'`). |
+| `meal_items` | **ALTER (`batch`)** | Add `unit` (`String(24)` nullable), `serving_count` (`Float` nullable), `added_oil_g` (`Float`, `'0.0'`), `method_tag` (`String(32)` nullable). |
+| `recipes` | **ALTER (`batch`)** | Add `is_curated_template` (`Boolean`, `sa.false()`), `cooking_richness` (`String(24)`, `'standard'`), `dietary_tags` (`JSON`, `'[]'`), `prep_minutes` (`Integer`, `'25'`). |
+| `user_utensil_presets` | **CREATE** | `id` PK, `user_id` FK (`users.id`, `CASCADE`), `utensil_key`, `label`, `volume_ml` (`Float`), `is_default` (`Boolean`), `updated_at`. |
+| `food_error_reports` | **CREATE** | `id` PK, `food_id` FK (`foods.id`, `CASCADE`), `reporter_user_id` FK (`users.id`, `CASCADE`), `issue_type`, `description`, `suggested_correction` (`JSON`), `status` (`'open'`), `resolved_by`, `resolution_note`, `created_at`, `updated_at`. |
+| `meal_plans` | **CREATE** | `id` PK, `user_id` FK (`users.id`, `CASCADE`), `week_start_date`, `dietary_pattern`, `budget_inr_per_day`, `max_prep_minutes`, `preferences` (`JSON`). |
+| `meal_plan_items` | **CREATE** | `id` PK, `meal_plan_id` FK (`meal_plans.id`, `CASCADE`), `day_index`, `slot`, `title`, `food_id`, `recipe_id`, `calories`, `protein_g`, `carbs_g`, `fat_g`, `prep_minutes`, `estimated_cost_inr`, `swapped_from`. |
+| `nutrition_challenge_logs` | **CREATE** | `id` PK, `user_id` FK (`users.id`, `CASCADE`), `challenge_code`, `log_date`, `completed` (`Boolean`), `note`, `created_at`. |
+| `supplement_and_fasting_logs` | **CREATE** | `id` PK, `user_id` FK (`users.id`, `CASCADE`), `entry_kind` (`supplement \| alcohol \| fasting`), `name`, `dose_value`, `dose_unit`, `nutrients_json` (`JSON`), `tul_warning` (`String` nullable), `logged_at`. |
+
+---
+
+### 4.4 Photo Food Estimation Release Policy & Deterministic Benchmark Gate
+
+1. **Default `"Assist"` Manual-First Shipping State:**
+   - Phase 3 ships with `photo_food_estimation = True` and **`photo_food_assist_only = True`** enabled by default.
+   - All camera meal detections badge **`Photo Assist (Manual Confirm)`**, present `[confidence_low_g..confidence_high_g]` ranges anchored to `My Bowls` / FAO/INFOODS v2.0 densities, and route users into the Meal Builder for human verification before saving.
+2. **Privacy & Transient Capture Rule:**
+   - Raw photo bytes captured for food assist are processed ephemerally and **disposed immediately after inference** unless the user explicitly consents to archive evidence inside the private bucket (`vital-evidence-private`).
+3. **Deterministic Benchmark Harness vs Field Promotion Gate:**
+   - CI validates pipeline stability via `scripts/ci/benchmark_food_pipeline.py` against `backend/tests/fixtures/food_benchmark_manifest.json` (covering single bowls, mixed thalis, packaged foods, poor lighting, and non-food inputs). This fixture set is explicitly labeled **`Curated Synthetic/Proxy Benchmark`**—VITAL never fabricates or substitutes real-world human culinary photo counts.
+   - **Promotion Gate to Disable `photo_food_assist_only`:** Automated single-tap estimation may only be promoted in the Admin Console after evaluating **`>= 500` real weighed Indian and global meal photos** against documented top-1/top-3 label recall, gram MAE/MAPE bounds, and non-food rejection thresholds, recorded via an auditable Admin flag update.
+
+---
+
+### 4.5 Multi-Source Food Data Licensing & Attribution Governance
+
+| Source Code | License Type | `commercial_allowed` | Attribution & Rate / Usage Rules |
+|---|---|---|---|
+| `INDB` | `CC_BY_4_0` | `True` | Attributed to Indian Nutrient Databank (Anuvaad / University of Edinburgh); highest merge precedence for Indian composite recipes & staples. |
+| `USDA_FDC` | `CC0_PUBLIC_DOMAIN` | `True` | Attributed to `"USDA FoodData Central (CC0)"`; uses optional env-configured `VITAL_USDA_FDC_API_KEY` (`1,000 req/hr/IP` limit). |
+| `OPEN_FOOD_FACTS` | `ODBL_DBCL` | `True` | Displays `"Contains data from Open Food Facts, available under the Open Database License (ODbL)."`; uses `GET /api/v2/product/{code}.json` ONLY (never `/search` for autocomplete) with mandatory `User-Agent: VITAL/1.0` and local DB barcode caching. |
+| `VITAL_CURATED_IN` | `PROPRIETARY_INTERNAL` | `True` | Household utensils, regional splits, and curated demo items (`is_demo=True` items strictly badged & rejected in `production`). |
+| `IFCT_2017` | `COMMERCIAL_PERMISSION_REQUIRED` | **`False`** (gated) | Excluded from search, offline catalog, planner, and CLI ingestion unless `VITAL_IFCT_COMMERCIAL_LICENSE_VERIFIED=True` and explicit CLI confirmation are set. |
 ```

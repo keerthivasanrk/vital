@@ -7,6 +7,33 @@ from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base, JSONVariant, new_uuid, utcnow
+from app.modules.nutrition.models_extras import (
+    FoodErrorReport,
+    MealPlan,
+    MealPlanItem,
+    NutritionChallengeLog,
+    SupplementAndFastingLog,
+    UserUtensilPreset,
+)
+
+__all__ = [
+    "CookingYieldFactor",
+    "Food",
+    "FoodAlias",
+    "FoodErrorReport",
+    "FoodNutrient",
+    "FoodSource",
+    "Meal",
+    "MealItem",
+    "MealPlan",
+    "MealPlanItem",
+    "NutritionChallengeLog",
+    "Recipe",
+    "RecipeIngredient",
+    "SupplementAndFastingLog",
+    "UserFoodCorrection",
+    "UserUtensilPreset",
+]
 
 
 class FoodSource(Base):
@@ -36,6 +63,16 @@ class Food(Base):
     dietary_tags: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
     nutrient_basis: Mapped[str] = mapped_column(String(16), nullable=False, default="cooked")
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    allergens: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    available_nutrients: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    serving_options: Mapped[dict[str, float] | list[Any]] = mapped_column(
+        JSONVariant, nullable=False, default=dict
+    )
+    moderation_status: Mapped[str] = mapped_column(String(24), nullable=False, default="approved")
+    created_by_user_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
 
     nutrients: Mapped["FoodNutrient | None"] = relationship(
         back_populates="food", uselist=False, cascade="all, delete-orphan"
@@ -97,6 +134,10 @@ class Recipe(Base):
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     servings: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
     cooking_method: Mapped[str] = mapped_column(String(64), nullable=False, default="pan_cooked")
+    is_curated_template: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    cooking_richness: Mapped[str] = mapped_column(String(24), nullable=False, default="standard")
+    dietary_tags: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    prep_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=25)
     nutrition_summary: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(
@@ -136,6 +177,10 @@ class Meal(Base):
     input_method: Mapped[str] = mapped_column(String(32), nullable=False, default="camera")
     evidence_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     cooking_richness: Mapped[str] = mapped_column(String(32), nullable=False, default="standard")
+    shared_servings: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
+    consumed_fraction: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
+    is_fasting_day: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    entry_metadata: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
     total_calories: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     total_protein_g: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     total_carbs_g: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
@@ -159,6 +204,10 @@ class MealItem(Base):
     food_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     display_name: Mapped[str] = mapped_column(String(160), nullable=False)
     quantity_g: Mapped[float] = mapped_column(Float, nullable=False)
+    unit: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    serving_count: Mapped[float | None] = mapped_column(Float, nullable=True)
+    added_oil_g: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    method_tag: Mapped[str | None] = mapped_column(String(32), nullable=True)
     bowl_mode: Mapped[str | None] = mapped_column(String(24), nullable=True)
     confidence_low_g: Mapped[float | None] = mapped_column(Float, nullable=True)
     confidence_high_g: Mapped[float | None] = mapped_column(Float, nullable=True)

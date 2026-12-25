@@ -144,6 +144,8 @@ export interface AuraPlanTarget {
   readonly safety_adjustments: readonly string[];
   readonly source_ids: readonly string[];
   readonly conservative_mode: boolean;
+  readonly is_custom_override?: boolean;
+  readonly target_mode?: "recommended" | "custom";
 }
 
 export interface AuraPlanMetrics {
@@ -165,6 +167,8 @@ export interface AuraPlanMetrics {
 export interface AuraPlanResponse {
   readonly formula_version: string;
   readonly engine_version: string;
+  readonly is_custom_override?: boolean;
+  readonly target_mode?: "recommended" | "custom";
   readonly active_target: AuraPlanTarget | null;
   readonly calorie_range: { readonly min: number; readonly max: number; readonly unit: string } | null;
   readonly metrics: AuraPlanMetrics | null;

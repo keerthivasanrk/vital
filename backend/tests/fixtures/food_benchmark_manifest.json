@@ -1,0 +1,244 @@
+{
+  "benchmark_scope": "Curated Synthetic/Proxy Benchmark (NOT a 500-photo real-world camera study)",
+  "version": "1.0.0",
+  "thresholds": {
+    "min_overall_pass_rate": 1.0,
+    "max_gram_mae": 1.0,
+    "max_gram_mape_pct": 2.0,
+    "max_kcal_mae": 2.0,
+    "max_kcal_mape_pct": 2.0,
+    "min_ocr_field_accuracy": 0.95,
+    "min_quality_rejection_rate": 1.0
+  },
+  "cases": [
+    {
+      "id": "tier_01_dal_katori_medium",
+      "category": "bowl_portion_tiering",
+      "detected_hint": "Dal Tadka",
+      "expected_food_name": "Dal Tadka",
+      "density_g_per_ml": 0.82,
+      "bowl_mode": "basic",
+      "utensil_preset": "small_katori",
+      "fill_ratio": 0.85,
+      "portion_tier": "medium",
+      "expected_bowl_g": 83.6,
+      "expected_tier_g": 83.6,
+      "expected_tier_label": "standard_portion"
+    },
+    {
+      "id": "tier_02_rice_bowl_large",
+      "category": "bowl_portion_tiering",
+      "detected_hint": "Cooked White Rice",
+      "expected_food_name": "Cooked White Rice",
+      "density_g_per_ml": 0.70,
+      "bowl_mode": "basic",
+      "utensil_preset": "medium_bowl",
+      "fill_ratio": 0.85,
+      "portion_tier": "large",
+      "expected_bowl_g": 130.9,
+      "expected_tier_g": 163.6,
+      "expected_tier_label": "generous_portion"
+    },
+    {
+      "id": "tier_03_curd_intermediate_small",
+      "category": "bowl_portion_tiering",
+      "detected_hint": "Curd (Dahi)",
+      "expected_food_name": "Curd (Dahi)",
+      "density_g_per_ml": 1.04,
+      "bowl_mode": "intermediate",
+      "utensil_preset": "small_katori",
+      "fill_ratio": 0.80,
+      "top_diameter_cm": 10.5,
+      "bottom_diameter_cm": 7.0,
+      "height_cm": 4.5,
+      "portion_tier": "small",
+      "expected_bowl_g": 228.1,
+      "expected_tier_g": 71.9,
+      "expected_tier_label": "small_portion"
+    },
+    {
+      "id": "tier_04_sambar_advanced_medium",
+      "category": "bowl_portion_tiering",
+      "detected_hint": "Sambar",
+      "expected_food_name": "Sambar",
+      "density_g_per_ml": 0.82,
+      "bowl_mode": "advanced",
+      "utensil_preset": "medium_bowl",
+      "fill_ratio": 0.85,
+      "depth_volume_ml": 195.0,
+      "portion_tier": "medium",
+      "expected_bowl_g": 159.9,
+      "expected_tier_g": 153.3,
+      "expected_tier_label": "standard_portion"
+    },
+    {
+      "id": "tier_05_paneer_personalized",
+      "category": "bowl_portion_tiering",
+      "detected_hint": "Paneer",
+      "expected_food_name": "Paneer",
+      "density_g_per_ml": 1.02,
+      "bowl_mode": "basic",
+      "utensil_preset": "small_katori",
+      "fill_ratio": 0.85,
+      "portion_tier": "medium",
+      "personalized_g": 140.0,
+      "expected_bowl_g": 104.0,
+      "expected_tier_g": 140.0,
+      "expected_tier_label": "personalized"
+    },
+    {
+      "id": "nl_01_two_katori_dal",
+      "category": "voice_nl_parsing",
+      "text": "2 katori dal",
+      "expected_foods": ["Dal Tadka"],
+      "expected_total_g": 196.8,
+      "expected_total_kcal": 232.18,
+      "expected_unresolved_count": 0
+    },
+    {
+      "id": "nl_02_three_rotis",
+      "category": "voice_nl_parsing",
+      "text": "3 rotis",
+      "expected_foods": ["Whole Wheat Roti"],
+      "expected_total_g": 120.0,
+      "expected_total_kcal": 316.8,
+      "expected_unresolved_count": 0
+    },
+    {
+      "id": "nl_03_paneer_with_ghee",
+      "category": "voice_nl_parsing",
+      "text": "150g paneer with 1 tsp ghee",
+      "expected_foods": ["Paneer"],
+      "expected_total_g": 150.0,
+      "expected_total_kcal": 438.45,
+      "expected_added_oil_g": 4.55,
+      "expected_unresolved_count": 0
+    },
+    {
+      "id": "nl_04_200ml_chai",
+      "category": "voice_nl_parsing",
+      "text": "200 ml chai",
+      "expected_foods": ["Masala Chai (Minimal Sugar)"],
+      "expected_total_g": 204.0,
+      "expected_total_kcal": 97.9,
+      "expected_unresolved_count": 0
+    },
+    {
+      "id": "nl_05_multi_item_thali",
+      "category": "voice_nl_parsing",
+      "text": "two rotis, one katori dal tadka, half tbsp ghee and a glass of buttermilk",
+      "expected_foods": ["Whole Wheat Roti", "Dal Tadka", "Desi Ghee", "Buttermilk (Chaas)"],
+      "expected_total_g": 440.7,
+      "expected_total_kcal": 460.07,
+      "expected_unresolved_count": 0
+    },
+    {
+      "id": "ocr_01_fssai_dual_column",
+      "category": "label_ocr_parsing",
+      "raw_text": "NUTRITION INFORMATION\nServing Size: 30 g\nPer 100g | Per Serve (30g)\nEnergy (kcal): 450 | 135\nProtein (g): 10.0 | 3.0\nCarbohydrate (g): 65.0 | 19.5\nTotal Sugars (g): 12.0 | 3.6\nDietary Fibre (g): 6.5 | 1.95\nTotal Fat (g): 16.0 | 4.8\nSaturated Fat (g): 4.0 | 1.2\nSodium (mg): 320 | 96",
+      "expected_basis": "per_100g",
+      "expected_serving_size_g": 30.0,
+      "expected_per_100g": {
+        "calories_per_100g": 450.0,
+        "protein_g_per_100g": 10.0,
+        "carbs_g_per_100g": 65.0,
+        "fat_g_per_100g": 16.0,
+        "sodium_mg_per_100g": 320.0
+      },
+      "expected_confidence": "high"
+    },
+    {
+      "id": "ocr_02_usda_per_serving_scaled",
+      "category": "label_ocr_parsing",
+      "raw_text": "Nutrition Facts\nServing size 2/3 cup (50g)\nCalories 200\nTotal Fat 6g\nSaturated Fat 1g\nSodium 160mg\nTotal Carbohydrate 30g\nDietary Fiber 4g\nTotal Sugars 5g\nProtein 7g",
+      "expected_basis": "per_serving",
+      "expected_serving_size_g": 50.0,
+      "expected_per_100g": {
+        "calories_per_100g": 400.0,
+        "protein_g_per_100g": 14.0,
+        "carbs_g_per_100g": 60.0,
+        "fat_g_per_100g": 12.0,
+        "sodium_mg_per_100g": 320.0
+      },
+      "expected_confidence": "high"
+    },
+    {
+      "id": "ocr_03_fssai_kj_and_salt_g",
+      "category": "label_ocr_parsing",
+      "raw_text": "NUTRITION FACTS\nPer 100 g\nEnergy 1673.6 kJ\nProtein 12 g\nCarbohydrates 60 g\nTotal Fat 11 g\nDietary Fibre 8 g\nSodium 0.4 g",
+      "expected_basis": "per_100g",
+      "expected_serving_size_g": null,
+      "expected_per_100g": {
+        "calories_per_100g": 400.0,
+        "protein_g_per_100g": 12.0,
+        "carbs_g_per_100g": 60.0,
+        "fat_g_per_100g": 11.0,
+        "sodium_mg_per_100g": 400.0
+      },
+      "expected_confidence": "high"
+    },
+    {
+      "id": "ocr_04_fssai_dairy_100ml",
+      "category": "label_ocr_parsing",
+      "raw_text": "Nutrition Information\nPer 100ml\nEnergy 58 kcal\nProtein 3.0 g\nCarbohydrate 4.7 g\nTotal Fat 3.0 g\nCalcium 115 mg\nSodium 50 mg",
+      "expected_basis": "per_100g",
+      "expected_serving_size_g": null,
+      "expected_per_100g": {
+        "calories_per_100g": 58.0,
+        "protein_g_per_100g": 3.0,
+        "carbs_g_per_100g": 4.7,
+        "fat_g_per_100g": 3.0,
+        "calcium_mg_per_100g": 115.0
+      },
+      "expected_confidence": "high"
+    },
+    {
+      "id": "ocr_05_incomplete_unknown_basis",
+      "category": "label_ocr_parsing",
+      "raw_text": "Energy 320 kcal\nProtein 8 g\nTotal Fat 12 g",
+      "expected_basis": "unknown",
+      "expected_serving_size_g": null,
+      "expected_per_100g": {
+        "calories_per_100g": 320.0,
+        "protein_g_per_100g": 8.0,
+        "fat_g_per_100g": 12.0
+      },
+      "expected_confidence": "medium"
+    },
+    {
+      "id": "img_01_too_dark",
+      "category": "image_quality_rejection",
+      "synthetic_kind": "too_dark",
+      "expected_quality_ok": false,
+      "expected_failure_reason": "too_dark"
+    },
+    {
+      "id": "img_02_flat_covered_lens",
+      "category": "image_quality_rejection",
+      "synthetic_kind": "flat_frame",
+      "expected_quality_ok": false,
+      "expected_failure_reason": "flat_frame"
+    },
+    {
+      "id": "img_03_blurry_motion",
+      "category": "image_quality_rejection",
+      "synthetic_kind": "blurry",
+      "expected_quality_ok": false,
+      "expected_failure_reason": "blurry"
+    },
+    {
+      "id": "img_04_overexposed_glare",
+      "category": "image_quality_rejection",
+      "synthetic_kind": "overexposed",
+      "expected_quality_ok": false,
+      "expected_failure_reason": "overexposed"
+    },
+    {
+      "id": "img_05_low_resolution",
+      "category": "image_quality_rejection",
+      "synthetic_kind": "resolution_too_low",
+      "expected_quality_ok": false,
+      "expected_failure_reason": "resolution_too_low"
+    }
+  ]
+}

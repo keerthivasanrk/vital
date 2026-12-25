@@ -79,6 +79,16 @@ def get_current_user(
     return user
 
 
+def get_optional_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> AuthenticatedUser | None:
+    """Return authenticated active user when valid Bearer token is supplied, else None."""
+    if credentials is None:
+        return None
+    return authenticate_access_token(db, credentials.credentials)
+
+
 def require_admin(user: AuthenticatedUser = Depends(get_current_user)) -> AuthenticatedUser:
     if user.role != "admin":
         raise HTTPException(
