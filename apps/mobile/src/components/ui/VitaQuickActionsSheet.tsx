@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
-import { Camera, ChevronRight, Droplets, Dumbbell, Scale } from "lucide-react-native";
+import { Camera, ChevronRight, Droplets, Dumbbell, Moon, Scale } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useOptionalToast } from "@/src/components/ui/Toast";
 import { VitalBottomSheet } from "@/src/components/ui/VitalBottomSheet";
@@ -15,7 +15,7 @@ export interface VitaQuickActionsSheetProps {
 }
 
 interface QuickActionDef {
-  readonly id: "water" | "food" | "workout" | "weigh_in";
+  readonly id: "water" | "food" | "workout" | "rest" | "weigh_in";
   readonly label: string;
   readonly subtitle: string;
   readonly domain: AuraDomain;
@@ -34,6 +34,14 @@ const QUICK_ACTIONS: readonly QuickActionDef[] = [
     route: "/camera-verify?activityType=eating_lunch",
   },
   { id: "workout", label: "Start Workout", subtitle: "Open Train & active session", domain: "train", Icon: Dumbbell, route: "/train" },
+  {
+    id: "rest",
+    label: "Recovery & Sleep Check-in",
+    subtitle: "Readiness score, sleep & guided breathwork",
+    domain: "rest",
+    Icon: Moon,
+    route: "/rest",
+  },
   { id: "weigh_in", label: "Weigh-in", subtitle: "Update weight & metrics", domain: "vita", Icon: Scale, route: "/account-centre" },
 ];
 

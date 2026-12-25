@@ -26,9 +26,12 @@ from app.modules.health.engine import (
 from app.modules.health.references import SCIENTIFIC_REFERENCE_IDS, SCIENTIFIC_REFERENCES
 
 
-def test_references_registry_has_16_verified_entries():
-    assert len(SCIENTIFIC_REFERENCES) == 16
-    assert len(SCIENTIFIC_REFERENCE_IDS) == 16
+def test_references_registry_has_19_verified_entries():
+    assert len(SCIENTIFIC_REFERENCES) == 19
+    assert len(SCIENTIFIC_REFERENCE_IDS) == 19
+    assert {"maughan-bhi-2016", "acsm-progression-2009", "movenet-apache-2021"}.issubset(
+        SCIENTIFIC_REFERENCE_IDS
+    )
     required_keys = {
         "id", "org", "title", "source", "url", "publication_year", "version",
         "licence", "intended_population", "mapped_rule", "evidence_limitation",

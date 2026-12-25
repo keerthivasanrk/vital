@@ -5,4 +5,5 @@ export type OpenApiSchemas = components["schemas"];
 export * from "@/src/lib/api/authHealthTypes";
 export * from "@/src/lib/api/fitnessNutritionTypes";
 export * from "@/src/lib/api/fitnessNutritionPhase3Types";
+export * from "@/src/lib/api/fitnessNutritionPhase4Types";
 export * from "@/src/lib/api/socialPlatformTypes";

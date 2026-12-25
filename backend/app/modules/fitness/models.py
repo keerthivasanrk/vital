@@ -7,6 +7,28 @@ from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, Stri
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base, JSONVariant, new_uuid, utcnow
+from app.modules.fitness.models_recovery import (
+    HydrationPreset,
+    ReadinessCheckin,
+    RecoverySession,
+    SleepLog,
+    WearableSyncEvent,
+)
+
+__all__ = [
+    "ActivitySession",
+    "DailyScheduleItem",
+    "Exercise",
+    "HydrationPreset",
+    "PersonalRecord",
+    "ReadinessCheckin",
+    "RecoverySession",
+    "SleepLog",
+    "WearableSyncEvent",
+    "WorkoutPlan",
+    "WorkoutSession",
+    "WorkoutSet",
+]
 
 
 class Exercise(Base):
@@ -27,6 +49,10 @@ class Exercise(Base):
     restrictions: Mapped[str | None] = mapped_column(String(255), nullable=True)
     progression_chain: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     progression_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    setup_cues: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    common_mistakes: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    contraindications: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
+    pose_key: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
 
 class WorkoutPlan(Base):
@@ -64,6 +90,10 @@ class WorkoutSession(Base):
     evidence_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    session_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    perceived_rpe: Mapped[float | None] = mapped_column(Float, nullable=True)
+    readiness_adjusted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_deload: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
     sets: Mapped[list["WorkoutSet"]] = relationship(
         back_populates="session", cascade="all, delete-orphan"
@@ -84,6 +114,9 @@ class WorkoutSet(Base):
     weight_kg: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     duration_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     completed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    rpe: Mapped[float | None] = mapped_column(Float, nullable=True)
+    rir: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    is_pr: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
     session: Mapped[WorkoutSession] = relationship(back_populates="sets")
 
@@ -104,6 +137,12 @@ class ActivitySession(Base):
     sensor_supported: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     evidence_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    beverage_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    hydration_factor: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
+    electrolytes_json: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
+    external_sync_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    sync_provider: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    note: Mapped[str | None] = mapped_column(String(280), nullable=True)
 
 
 class PersonalRecord(Base):

@@ -1,59 +1,108 @@
-"""Exercise library seeding and deterministic multi-day workout split builder."""
+"""Exercise library seeding and deterministic multi-modal workout split builder."""
 
-from typing import Any
+from typing import Any, Final
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.modules.fitness.catalog_data import ALL_EXERCISES, ExerciseSeedDict
 from app.modules.fitness.models import Exercise
+
+_STYLE_TEMPLATE_SPECS: Final[dict[str, tuple[tuple[str, tuple[str, ...]], ...]]] = {
+    "gym": (
+        ("Upper Push", ("Barbell Bench Press", "Standard Push-Up", "Plank Hold")),
+        ("Lower & Core", ("Barbell Back Squat", "Dumbbell Romanian Deadlift", "Plank Hold")),
+        ("Pull & Back", ("Lat Pulldown", "Australian Body Row", "Hollow Body Hold")),
+        ("Conditioning & Mobility", ("Zone-2 Run", "Sun Salutation Flow", "Plank Hold")),
+    ),
+    "running": (
+        ("Aerobic Base Run", ("Continuous Easy 20-Min Run", "Strides & Cadence Pickups", "Ankle Dorsiflexion Knee-to-Wall")),
+        ("Speed & Cadence", ("Tempo Cruise Intervals", "A-Skip Running Drill", "Plank Hold")),
+        ("Strength & Recovery Jog", ("Recovery Shakeout Jog", "Single-Leg Calf Raise", "Hip Mobility Flow")),
+        ("Long Endurance Run", ("Long Aerobic Progression Run", "High-Knee Cadence Drill", "Couch Stretch Hip Flexor")),
+    ),
+    "cycling": (
+        ("Aerobic Endurance Ride", ("Zone-2 Endurance Ride", "High-Cadence Spin-Ups (100+ RPM)", "Active Flush Cool-Down Spin")),
+        ("Sweet Spot & Torque", ("Sweet Spot Cadence Intervals", "Low-Cadence Torque Climb", "Plank Hold")),
+        ("Recovery Spin & Mobility", ("Zone-1 Recovery Spin", "Hip Mobility Flow", "Thoracic Open-Book Rotation")),
+        ("Threshold Climb", ("Threshold Climbing Repeats", "Tempo Steady-State Ride", "Couch Stretch Hip Flexor")),
+    ),
+    "walking": (
+        ("Brisk Aerobic Walk", ("Morning Sunlight Walk", "Heel-to-Toe Balance Walk", "Single-Leg Calf Raise")),
+        ("Interval & Incline Walk", ("Pace-Alternating Interval Walk", "Incline Treadmill Walk", "Plank Hold")),
+        ("Gait & Loaded Carry", ("Farmer Carry Walk (Light)", "Toe-Walk Calf Drill", "Hip Mobility Flow")),
+        ("Endurance & Recovery Walk", ("Long Weekend Endurance Walk", "Post-Meal 10-Min Walk", "Ankle Dorsiflexion Knee-to-Wall")),
+    ),
+    "mobility": (
+        ("Hip & Lower Mobility", ("Hip Mobility Flow", "90/90 Hip Internal-External Switch", "Deep Squat Pry & Hold")),
+        ("Thoracic & Shoulder Flow", ("Thoracic Open-Book Rotation", "Wall Slide Scapular Opener", "Shoulder CARs (Controlled Rotations)")),
+        ("Ankle, Posterior & Squat", ("World's Greatest Stretch", "Ankle Dorsiflexion Knee-to-Wall", "Couch Stretch Hip Flexor")),
+        ("Full Body Somatic Reset", ("Scapular Push-Up", "Quadruped Thoracic Reach", "Diaphragmatic 360 Breathing Reset")),
+    ),
+    "sports": (
+        ("Agility & Footwork", ("Agility Ladder Quick Feet", "Lateral Shuffle Cone Drill", "Jump Rope Boxer Step")),
+        ("Power & Plyometrics", ("Box Jump (Controlled Landing)", "Broad Jump Stick Landing", "Medicine Ball Rotational Slam")),
+        ("Change of Direction", ("5-10-5 Pro Agility Shuttle", "T-Test Change of Direction", "Plank Hold")),
+        ("Engine & Recovery", ("Rowing Zone-2 Steady Pull", "Lateral Skater Bound", "World's Greatest Stretch")),
+    ),
+    "default": (
+        ("Upper Push", ("Standard Push-Up", "Incline Push-Up", "Plank Hold")),
+        ("Lower & Core", ("Bodyweight Squat", "Lunges", "Plank Hold")),
+        ("Pull & Back", ("Resistance Band Row", "Australian Body Row", "Hollow Body Hold")),
+        ("Conditioning & Mobility", ("Brisk Walk", "Sun Salutation Flow", "Plank Hold")),
+    ),
+}
+
+
+def _is_exercise_hydrated(row: Exercise | None) -> bool:
+    return (
+        row is not None
+        and bool(row.setup_cues)
+        and bool(row.common_mistakes)
+        and bool(row.contraindications)
+        and bool(row.pose_key)
+    )
+
+
+def _apply_exercise_fields(row: Exercise, spec: ExerciseSeedDict) -> None:
+    row.category = spec["category"]
+    row.muscle_groups = list(spec["muscle_groups"])
+    row.difficulty = spec["difficulty"]
+    row.equipment = list(spec["equipment"])
+    row.instructions = spec["instructions"]
+    row.suggested_sets = spec["suggested_sets"]
+    row.suggested_reps = spec["suggested_reps"]
+    row.rest_seconds = spec["rest_seconds"]
+    row.alternatives = list(spec["alternatives"])
+    row.restrictions = spec["restrictions"]
+    row.progression_chain = spec["progression_chain"]
+    row.progression_order = spec["progression_order"]
+    row.setup_cues = list(spec["setup_cues"])
+    row.common_mistakes = list(spec["common_mistakes"])
+    row.contraindications = list(spec["contraindications"])
+    row.pose_key = spec["pose_key"]
 
 
 def seed_exercise_library(db: Session) -> None:
-    """Idempotently seed VITAL's exercise library across calisthenics, gym, home, cardio, and yoga."""
-    if db.scalar(select(Exercise.id).limit(1)):
+    """Idempotently upsert VITAL's >= 305 multi-modal exercise catalog and backfill cues."""
+    existing_rows = list(db.scalars(select(Exercise)).all())
+    existing_by_name = {ex.name: ex for ex in existing_rows}
+
+    if len(existing_rows) >= len(ALL_EXERCISES) and all(
+        _is_exercise_hydrated(existing_by_name.get(spec["name"])) for spec in ALL_EXERCISES
+    ):
         return
 
-    exercises = [
-        ("Incline Push-Up", "calisthenics", ["chest", "triceps", "shoulders"], "beginner", ["none"], 3, "8-12", 60, ["Wall Push-Up"], "pushups", 1),
-        ("Standard Push-Up", "calisthenics", ["chest", "triceps", "core"], "beginner", ["none"], 3, "10-15", 75, ["Incline Push-Up"], "pushups", 2),
-        ("Diamond Push-Up", "calisthenics", ["triceps", "chest"], "intermediate", ["none"], 3, "8-12", 90, ["Standard Push-Up"], "pushups", 3),
-        ("Archer Push-Up", "calisthenics", ["chest", "shoulders", "triceps"], "advanced", ["none"], 4, "6-10", 120, ["Diamond Push-Up"], "pushups", 4),
-        ("Australian Body Row", "calisthenics", ["back", "biceps"], "beginner", ["bar"], 3, "8-12", 75, ["Resistance Band Row"], "pullups", 1),
-        ("Negative Pull-Up", "calisthenics", ["lats", "biceps"], "beginner", ["pullup_bar"], 3, "5-8", 90, ["Australian Body Row"], "pullups", 2),
-        ("Standard Pull-Up", "calisthenics", ["lats", "biceps", "core"], "intermediate", ["pullup_bar"], 4, "5-10", 120, ["Negative Pull-Up"], "pullups", 3),
-        ("Muscle-Up", "calisthenics", ["lats", "chest", "triceps"], "advanced", ["pullup_bar"], 4, "3-6", 150, ["Standard Pull-Up"], "pullups", 4),
-        ("Plank Hold", "calisthenics", ["core"], "beginner", ["none"], 3, "30-60s", 60, ["Dead Bug"], "core_hold", 1),
-        ("Hollow Body Hold", "calisthenics", ["core"], "intermediate", ["none"], 3, "30-45s", 60, ["Plank Hold"], "core_hold", 2),
-        ("Wall Handstand Hold", "calisthenics", ["shoulders", "core"], "intermediate", ["wall"], 3, "20-45s", 90, ["Pike Push-Up"], "handstand", 1),
-        ("Barbell Bench Press", "gym", ["chest", "triceps", "front_delts"], "intermediate", ["barbell", "bench"], 4, "6-10", 120, ["Dumbbell Bench Press", "Standard Push-Up"], None, 0),
-        ("Barbell Back Squat", "gym", ["quads", "glutes", "core"], "intermediate", ["barbell", "rack"], 4, "6-10", 150, ["Goblet Squat", "Bodyweight Squat"], None, 0),
-        ("Lat Pulldown", "gym", ["lats", "biceps"], "beginner", ["cable_machine"], 3, "10-12", 90, ["Negative Pull-Up"], None, 0),
-        ("Dumbbell Romanian Deadlift", "gym", ["hamstrings", "glutes"], "intermediate", ["dumbbells"], 3, "8-12", 120, ["Glute Bridge"], None, 0),
-        ("Bodyweight Squat", "home", ["quads", "glutes"], "beginner", ["none"], 3, "15-20", 60, ["Goblet Squat"], None, 0),
-        ("Lunges", "home", ["quads", "glutes"], "beginner", ["none"], 3, "12 each", 60, ["Bodyweight Squat"], None, 0),
-        ("Resistance Band Row", "home", ["back", "biceps"], "beginner", ["resistance_band"], 3, "12-15", 60, ["Australian Body Row"], None, 0),
-        ("Brisk Walk", "cardio", ["cardiovascular", "legs"], "beginner", ["none"], 1, "30 min", 0, ["Outdoor Run"], None, 0),
-        ("Zone-2 Run", "cardio", ["cardiovascular", "legs"], "intermediate", ["none"], 1, "25-40 min", 0, ["Brisk Walk"], None, 0),
-        ("Sun Salutation Flow", "yoga", ["full_body", "mobility"], "beginner", ["mat"], 3, "5 rounds", 30, ["Hip Mobility Flow"], None, 0),
-    ]
+    for spec in ALL_EXERCISES:
+        existing = existing_by_name.get(spec["name"])
+        if existing is None:
+            row = Exercise(name=spec["name"])
+            _apply_exercise_fields(row, spec)
+            db.add(row)
+            existing_by_name[spec["name"]] = row
+        else:
+            _apply_exercise_fields(existing, spec)
 
-    for name, cat, muscles, diff, equip, sets, reps, rest, alts, chain, order in exercises:
-        db.add(
-            Exercise(
-                name=name,
-                category=cat,
-                muscle_groups=muscles,
-                difficulty=diff,
-                equipment=equip,
-                instructions=f"Perform {name} with controlled tempo and full range of motion.",
-                suggested_sets=sets,
-                suggested_reps=reps,
-                rest_seconds=rest,
-                alternatives=alts,
-                progression_chain=chain,
-                progression_order=order,
-            )
-        )
     db.commit()
 
 
@@ -76,90 +125,55 @@ def _select_calisthenics_exercises(db: Session, baseline: dict[str, int] | None)
     pushups = (baseline or {}).get("pushups", 5)
     pullups = (baseline or {}).get("pullups", 0)
     plank_s = (baseline or {}).get("plank_seconds", 20)
-
-    push_order = 1 if pushups < 8 else (2 if pushups < 20 else 3)
-    pull_order = 1 if pullups == 0 else (2 if pullups < 3 else 3)
-    core_order = 1 if plank_s < 45 else 2
-
-    selected: dict[str, Exercise | None] = {}
-    for chain, order in [("pushups", push_order), ("pullups", pull_order), ("core_hold", core_order)]:
-        selected[chain] = db.scalar(
-            select(Exercise).where(
-                Exercise.progression_chain == chain, Exercise.progression_order == order
-            )
-        )
-    return selected
+    targets = [
+        ("pushups", 1 if pushups < 8 else (2 if pushups < 20 else 3)),
+        ("pullups", 1 if pullups == 0 else (2 if pullups < 3 else 3)),
+        ("core_hold", 1 if plank_s < 45 else 2),
+    ]
+    return {
+        chain: db.scalar(select(Exercise).where(Exercise.progression_chain == chain, Exercise.progression_order == order))
+        for chain, order in targets
+    }
 
 
-def build_split_plan_days(
-    db: Session,
-    *,
-    style: str,
-    weekly_days: int,
-    baseline: dict[str, int] | None,
-    include_mobility: bool,
-) -> list[dict[str, Any]]:
-    """Build distinct multi-day split sessions rotating muscle groups and movement focus."""
-    by_name = {ex.name: ex for ex in db.scalars(select(Exercise)).all()}
-    cali_map = _select_calisthenics_exercises(db, baseline)
-    push_ex, pull_ex, core_ex = cali_map.get("pushups"), cali_map.get("pullups"), cali_map.get("core_hold")
-
+def _resolve_templates(
+    db: Session, style: str, by_name: dict[str, Exercise], baseline: dict[str, int] | None
+) -> list[tuple[str, list[Exercise | None]]]:
     if style == "calisthenics":
-        templates: list[tuple[str, list[Exercise | None]]] = [
+        cali = _select_calisthenics_exercises(db, baseline)
+        push_ex, pull_ex, core_ex = cali.get("pushups"), cali.get("pullups"), cali.get("core_hold")
+        return [
             ("Upper Push", [push_ex, by_name.get("Wall Handstand Hold"), core_ex]),
             ("Lower & Core", [by_name.get("Bodyweight Squat"), by_name.get("Lunges"), core_ex]),
             ("Pull & Back", [pull_ex, by_name.get("Resistance Band Row"), by_name.get("Hollow Body Hold")]),
             ("Conditioning & Mobility", [by_name.get("Brisk Walk"), by_name.get("Sun Salutation Flow"), core_ex]),
         ]
-    elif style == "gym":
-        templates = [
-            ("Upper Push", [by_name.get("Barbell Bench Press"), by_name.get("Standard Push-Up"), by_name.get("Plank Hold")]),
-            ("Lower & Core", [by_name.get("Barbell Back Squat"), by_name.get("Dumbbell Romanian Deadlift"), by_name.get("Plank Hold")]),
-            ("Pull & Back", [by_name.get("Lat Pulldown"), by_name.get("Australian Body Row"), by_name.get("Hollow Body Hold")]),
-            ("Conditioning & Mobility", [by_name.get("Zone-2 Run"), by_name.get("Sun Salutation Flow"), by_name.get("Plank Hold")]),
-        ]
-    elif style in {"cardio", "yoga"}:
-        primary_rows = list(db.scalars(select(Exercise).where(Exercise.category == style)).all())
+    if style in {"cardio", "yoga"}:
+        primary_rows = list(db.scalars(select(Exercise).where(Exercise.category == style).limit(3)).all())
         alt_rows = list(db.scalars(select(Exercise).where(Exercise.category == "home").limit(3)).all())
-        templates = [
+        return [
             ("Cardio & Mobility", [*primary_rows, by_name.get("Plank Hold")]),
             ("Lower & Core", [*alt_rows[:2], by_name.get("Hollow Body Hold")]),
             ("Endurance & Flow", [by_name.get("Brisk Walk"), by_name.get("Sun Salutation Flow"), by_name.get("Plank Hold")]),
             ("Full Body Conditioning", [by_name.get("Zone-2 Run"), by_name.get("Bodyweight Squat"), by_name.get("Resistance Band Row")]),
         ]
-    else:
-        templates = [
-            ("Upper Push", [by_name.get("Standard Push-Up"), by_name.get("Incline Push-Up"), by_name.get("Plank Hold")]),
-            ("Lower & Core", [by_name.get("Bodyweight Squat"), by_name.get("Lunges"), by_name.get("Plank Hold")]),
-            ("Pull & Back", [by_name.get("Resistance Band Row"), by_name.get("Australian Body Row"), by_name.get("Hollow Body Hold")]),
-            ("Conditioning & Mobility", [by_name.get("Brisk Walk"), by_name.get("Sun Salutation Flow"), by_name.get("Plank Hold")]),
-        ]
+    spec_rows = _STYLE_TEMPLATE_SPECS.get(style, _STYLE_TEMPLATE_SPECS["default"])
+    return [(label, [by_name.get(name) for name in names]) for label, names in spec_rows]
 
+
+def build_split_plan_days(
+    db: Session, *, style: str, weekly_days: int, baseline: dict[str, int] | None, include_mobility: bool
+) -> list[dict[str, Any]]:
+    """Build distinct multi-day split sessions rotating muscle groups and movement focus."""
+    by_name = {ex.name: ex for ex in db.scalars(select(Exercise)).all()}
+    templates = _resolve_templates(db, style, by_name, baseline)
     mob = by_name.get("Sun Salutation Flow") if include_mobility else None
+
     plan_days: list[dict[str, Any]] = []
     for i in range(weekly_days):
         focus_label, raw_exs = templates[i % len(templates)]
-        day_exercises = [
-            format_exercise_entry(ex, progression_chain=ex.progression_chain)
-            for ex in raw_exs
-            if ex is not None
-        ]
+        day_exercises = [format_exercise_entry(ex, progression_chain=ex.progression_chain) for ex in raw_exs if ex is not None]
         if mob and not any(item["exercise_id"] == mob.id for item in day_exercises):
-            day_exercises.append(
-                {
-                    "exercise_id": mob.id,
-                    "name": mob.name,
-                    "sets": 2,
-                    "reps": "3 rounds",
-                    "rest_seconds": 30,
-                    "alternatives": mob.alternatives,
-                }
-            )
-        plan_days.append(
-            {
-                "day": i + 1,
-                "focus": f"{style.title()} — {focus_label}",
-                "exercises": day_exercises,
-            }
-        )
+            day_exercises.append({"exercise_id": mob.id, "name": mob.name, "sets": 2, "reps": "3 rounds", "rest_seconds": 30, "alternatives": mob.alternatives})
+        plan_days.append({"day": i + 1, "focus": f"{style.title()} — {focus_label}", "exercises": day_exercises})
     return plan_days

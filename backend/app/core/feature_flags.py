@@ -60,6 +60,18 @@ DEFAULT_FLAG_DEFINITIONS: Final[tuple[FlagDefinition, ...]] = (
         key="photo_food_assist_only",
         description="Keep photo food estimation in manual-first Assist mode until 500-photo benchmark passes",
     ),
+    FlagDefinition(
+        key="smart_hydration_reminders",
+        description="Suppress redundant hydration reminders after logs and enforce quiet-hour/daily caps",
+    ),
+    FlagDefinition(
+        key="wearable_health_sync",
+        description="Allow consented wearable/OS step, workout, and sleep summary import",
+    ),
+    FlagDefinition(
+        key="form_lens_spike",
+        description="Enable experimental opt-in on-device Form Lens pose feedback spike (EAS Dev Build only)",
+    ),
 )
 
 _TRUE_ENV_VALUES: Final[set[str]] = {"1", "true", "yes", "on"}
@@ -75,6 +87,9 @@ def _default_enabled_for_env(key: str, fallback: bool = False) -> bool:
         "self_serve_plan_activation": env in {"test", "dev_test", "dev-test"},
         "open_food_facts_lookup": env != "production",
         "photo_food_assist_only": True,
+        "smart_hydration_reminders": True,
+        "wearable_health_sync": True,
+        "form_lens_spike": False,
     }
     return defaults.get(key, fallback)
 

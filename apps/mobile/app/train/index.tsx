@@ -1,15 +1,18 @@
-import React, { useCallback } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useState } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Dumbbell } from "lucide-react-native";
 import { PlanProposalSheet } from "@/src/components/train/PlanProposalSheet";
-import {
-  ExerciseLibraryCard,
-  PersonalRecordsCard,
-} from "@/src/components/train/TrainLibraryAndRecords";
+import { RunCycleTrackerSheet } from "@/src/components/train/RunCycleTrackerSheet";
+import { TrainAnalyticsCard } from "@/src/components/train/TrainAnalyticsCard";
+import { PersonalRecordsCard } from "@/src/components/train/TrainLibraryAndRecords";
+import { TrainQuickLinksBar } from "@/src/components/train/TrainQuickLinksBar";
 import { TodaySessionCard } from "@/src/components/train/TrainSections";
+import { TrainSensorsSheet } from "@/src/components/train/TrainSensorsSheet";
+import { TrainWeeklyScheduleCard } from "@/src/components/train/TrainWeeklyScheduleCard";
 import { TRAIN_STYLES, useTrainState } from "@/src/components/train/useTrainState";
+import { Chip } from "@/src/components/ui/Chip";
 import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
 import { VitalBottomSheet } from "@/src/components/ui/VitalBottomSheet";
 import { VitalButton } from "@/src/components/ui/VitalButton";
@@ -17,7 +20,7 @@ import { VitalInput } from "@/src/components/ui/VitalInput";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useTheme } from "@/src/context/ThemeContext";
 import { formatTrainingStyle } from "@/src/lib/copy";
-import { RADII, SPACING, TYPE } from "@/src/theme/tokens";
+import { SPACING, TYPE } from "@/src/theme/tokens";
 
 export function resolveWorkoutVerifyActivityType(trainingStyle: string): string {
   switch (trainingStyle) {
@@ -25,10 +28,16 @@ export function resolveWorkoutVerifyActivityType(trainingStyle: string): string 
       return "calisthenics";
     case "home":
     case "general_fitness":
+    case "mobility":
       return "home_workout";
     case "yoga":
       return "yoga";
+    case "cycling":
+      return "cycling";
     case "cardio":
+    case "running":
+    case "walking":
+    case "sports":
       return "running";
     case "gym":
     default:
@@ -42,12 +51,17 @@ export default function TrainScreen() {
   const { palette } = useTheme();
   const state = useTrainState();
   const { loadTrain } = state;
+  const [runCycleOpen, setRunCycleOpen] = useState(false);
+  const [sensorsOpen, setSensorsOpen] = useState(false);
+  const [sheetStatusMsg, setSheetStatusMsg] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       void loadTrain();
     }, [loadTrain])
   );
+
+  const combinedStatus = sheetStatusMsg ?? state.statusMsg;
 
   return (
     <ScrollView
@@ -63,54 +77,45 @@ export default function TrainScreen() {
           <Dumbbell size={18} color={palette.accentLimeText} />
         </View>
         <Text style={[TYPE.caption, { color: palette.textSecondary }]}>
-          Select a style to preview changes before updating your active programme.
+          Select any modality to preview weekly schedule, deloads, and readiness adjustments.
         </Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-          {TRAIN_STYLES.map((st) => {
-            const active = state.selectedStyle === st;
-            return (
-              <Pressable
-                key={st}
-                onPress={() => void state.requestPlanPreview(st)}
-                disabled={state.previewBusy}
-                accessibilityRole="button"
-                accessibilityLabel={`Preview ${formatTrainingStyle(st)} training plan`}
-                style={[
-                  styles.chip,
-                  {
-                    backgroundColor: active ? palette.accentLime : palette.surface,
-                    borderColor: palette.borderSubtle,
-                    opacity: state.previewBusy ? 0.65 : 1,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    TYPE.caption,
-                    {
-                      color: active ? palette.accentLimeInk : palette.textPrimary,
-                      fontWeight: "700",
-                    },
-                  ]}
-                >
-                  {formatTrainingStyle(st)}
-                </Text>
-              </Pressable>
-            );
-          })}
+          {TRAIN_STYLES.map((st) => (
+            <Chip
+              key={st}
+              testID={`modality-chip-${st}`}
+              domain="train"
+              selected={state.selectedStyle === st}
+              disabled={state.previewBusy}
+              label={formatTrainingStyle(st)}
+              accessibilityLabel={`Preview ${formatTrainingStyle(st)} training plan`}
+              onPress={() => void state.requestPlanPreview(st)}
+            />
+          ))}
         </ScrollView>
       </VitalSurface>
 
+      <TrainQuickLinksBar
+        onOpenLibrary={() => router.push("/train/library")}
+        onOpenRunCycle={() => setRunCycleOpen(true)}
+        onOpenSensors={() => setSensorsOpen(true)}
+      />
+
       {state.errorMsg ? <ErrorBanner message={state.errorMsg} onRetry={state.loadTrain} /> : null}
-      {state.statusMsg ? (
-        <Text style={[TYPE.secondary, { color: palette.success }]}>{state.statusMsg}</Text>
+      {combinedStatus ? (
+        <Text style={[TYPE.secondary, { color: palette.successText }]}>{combinedStatus}</Text>
       ) : null}
 
       <TodaySessionCard
         session={state.session}
         selectedStyle={state.selectedStyle}
+        readinessBand={state.recovery?.today_readiness?.band ?? null}
         busy={state.actionBusy}
         onPreviewSelectedStyle={() => void state.requestPlanPreview(state.selectedStyle)}
+        onOpenPlayer={() => {
+          if (!state.session) return;
+          router.push(`/train/workout/${state.session.id}`);
+        }}
         onVerify={() => {
           if (!state.session) return;
           router.push({
@@ -122,14 +127,24 @@ export default function TrainScreen() {
         onOpenLogSet={state.setLogExName}
         onSwitchToHome={() => void state.handleSwitchToHome()}
         onMarkCompleted={() => void state.handleMarkCompleted()}
+        onOpenRest={() => router.push("/rest")}
       />
 
-      <ExerciseLibraryCard
-        stylesList={TRAIN_STYLES}
-        libraryCat={state.libraryCat}
-        exercises={state.exercises}
-        onSelectCategory={state.setLibraryCat}
-        onRetry={() => void state.loadTrain()}
+      <TrainWeeklyScheduleCard
+        sessions={state.weeklySessions}
+        onOpenSession={(sessionId) => router.push(`/train/workout/${sessionId}`)}
+        onPreviewPlan={() => void state.requestPlanPreview(state.selectedStyle)}
+      />
+
+      <TrainAnalyticsCard
+        analytics={state.analytics}
+        onOpenSkillTrees={(chain) =>
+          router.push(
+            chain
+              ? { pathname: "/train/library", params: { tab: "skills", chain } }
+              : { pathname: "/train/library", params: { tab: "skills" } }
+          )
+        }
       />
 
       <PersonalRecordsCard
@@ -173,6 +188,26 @@ export default function TrainScreen() {
           onPress={() => void state.logSetForExercise()}
         />
       </VitalBottomSheet>
+
+      <RunCycleTrackerSheet
+        visible={runCycleOpen}
+        onClose={() => setRunCycleOpen(false)}
+        onSaved={(msg) => {
+          setSheetStatusMsg(msg);
+          void state.loadTrain();
+        }}
+      />
+
+      <TrainSensorsSheet
+        visible={sensorsOpen}
+        wearableStatus={state.wearableStatus}
+        featureFlags={state.featureFlags}
+        onClose={() => setSensorsOpen(false)}
+        onSynced={(msg) => {
+          setSheetStatusMsg(msg);
+          void state.loadTrain();
+        }}
+      />
     </ScrollView>
   );
 }
@@ -181,18 +216,10 @@ const styles = StyleSheet.create({
   scroll: { padding: SPACING.xl, gap: SPACING.lg },
   rowBetween: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     gap: SPACING.sm,
   },
   chipRow: { flexDirection: "row", gap: SPACING.sm, paddingVertical: 2 },
-  chip: {
-    minWidth: 44,
-    minHeight: 44,
-    paddingHorizontal: 14,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
 });

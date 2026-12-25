@@ -14,7 +14,7 @@ import {
 
 export interface TodaySummaryCardShellProps {
   readonly testID?: string;
-  readonly domain: Exclude<AuraDomain, "vita" | "rest">;
+  readonly domain: Exclude<AuraDomain, "vita">;
   readonly title: string;
   readonly headerA11yLabel: string;
   readonly icon: React.ReactNode;

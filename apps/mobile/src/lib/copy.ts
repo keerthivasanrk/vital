@@ -1,5 +1,6 @@
 import {
   ACTIVITY_LABELS,
+  BEVERAGE_TYPE_LABELS,
   CONFIDENCE_LABELS,
   COOKING_RICHNESS_LABELS,
   DIFFICULTY_LABELS,
@@ -14,8 +15,14 @@ import {
   MEAL_INPUT_METHOD_LABELS,
   MEAL_TYPE_LABELS,
   MISSION_STATUS_LABELS,
+  MUSCLE_VOLUME_STATUS_LABELS,
   NUTRIENT_STATUS_LABELS,
+  PERSONAL_RECORD_TYPE_LABELS,
   POST_TYPE_LABELS,
+  READINESS_BAND_LABELS,
+  RECOVERY_CATEGORY_LABELS,
+  REMINDER_SKIP_REASON_LABELS,
+  SKILL_TREE_CHAIN_LABELS,
   SUBSCRIPTION_PLAN_LABELS,
   SUPPLEMENT_ENTRY_KIND_LABELS,
   TARGET_MODE_LABELS,
@@ -23,11 +30,14 @@ import {
   TRAINING_STYLE_LABELS,
   UTENSIL_PRESET_LABELS,
   VISIBILITY_LABELS,
+  WORKOUT_MODALITY_LABELS,
   WORKOUT_STATUS_LABELS,
+  EQUIPMENT_LABELS,
 } from "@/src/lib/copyLabels";
 
 export type {
   ActivityType,
+  BeverageTypeLabel,
   CookingRichness,
   EvidenceStatus,
   ExerciseCategory,
@@ -43,14 +53,19 @@ export type {
   MissionStatus,
   NutrientConfidence,
   NutrientStatus,
+  PersonalRecordTypeLabel,
   PostType,
   PostVisibility,
+  ReadinessBandLabel,
+  RecoveryCategoryLabel,
+  ReminderSkipReasonLabel,
   SubscriptionPlan,
   SupplementEntryKind,
   TargetModeLabel,
   ThemeLabelMode,
   TrainingStyle,
   UtensilPreset,
+  WorkoutModalityLabel,
   WorkoutStatus,
 } from "@/src/lib/copyLabels";
 
@@ -63,6 +78,7 @@ export type TrainingModality =
   | "cycling"
   | "yoga"
   | "walking"
+  | "mobility"
   | "sports";
 export type ReferenceReviewStatus = "pending_clinical_signoff" | "approved";
 export type ConsentType =
@@ -89,6 +105,7 @@ const MODALITY_LABELS: Readonly<Record<TrainingModality, string>> = {
   cycling: "Cycling",
   yoga: "Yoga",
   walking: "Walking",
+  mobility: "Mobility",
   sports: "Sports",
 };
 
@@ -145,7 +162,13 @@ export const formatMealType = createEnumFormatter(MEAL_TYPE_LABELS);
 export const formatLeaderboardCategory = createEnumFormatter(LEADERBOARD_CATEGORY_LABELS);
 export const formatInboxMessageType = createEnumFormatter(INBOX_MESSAGE_TYPE_LABELS);
 export const formatSubscriptionPlan = createEnumFormatter(SUBSCRIPTION_PLAN_LABELS);
-export const formatTrainingStyle = createEnumFormatter(TRAINING_STYLE_LABELS);
+export const formatTrainingStyle = createEnumFormatter(TRAINING_STYLE_LABELS, WORKOUT_MODALITY_LABELS);
+export const formatWorkoutModality = createEnumFormatter(WORKOUT_MODALITY_LABELS, TRAINING_STYLE_LABELS);
+export const formatBeverageType = createEnumFormatter(BEVERAGE_TYPE_LABELS);
+export const formatReadinessBand = createEnumFormatter(READINESS_BAND_LABELS);
+export const formatPersonalRecordType = createEnumFormatter(PERSONAL_RECORD_TYPE_LABELS);
+export const formatRecoveryCategory = createEnumFormatter(RECOVERY_CATEGORY_LABELS);
+export const formatReminderSkipReason = createEnumFormatter(REMINDER_SKIP_REASON_LABELS);
 export const formatDifficulty = createEnumFormatter(DIFFICULTY_LABELS);
 export const formatExerciseCategory = createEnumFormatter(EXERCISE_CATEGORY_LABELS);
 export const formatActivityType = createEnumFormatter(ACTIVITY_LABELS);
@@ -183,3 +206,6 @@ export const formatDietaryPattern = createEnumFormatter(DIETARY_PATTERN_LABELS);
 export const formatModality = createEnumFormatter(MODALITY_LABELS);
 export const formatReviewStatus = createEnumFormatter(REVIEW_STATUS_LABELS);
 export const formatConsentLabel = createEnumFormatter(CONSENT_LABELS);
+export const formatSkillTreeChain = createEnumFormatter(SKILL_TREE_CHAIN_LABELS);
+export const formatEquipmentLabel = createEnumFormatter(EQUIPMENT_LABELS);
+export const formatMuscleVolumeStatus = createEnumFormatter(MUSCLE_VOLUME_STATUS_LABELS);

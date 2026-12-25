@@ -19,7 +19,8 @@ from app.core.observability import init_sentry
 from app.core.permissions import authenticate_access_token
 from app.core.storage import guess_media_type, storage
 from app.modules.coach.router import coach_router
-from app.modules.fitness.router import planner_router, workouts_router
+from app.modules.fitness.router import fitness_sync_router, planner_router, workouts_router
+from app.modules.fitness.router_recovery import recovery_router
 from app.modules.gamification.router import gamification_router, onboarding_router
 from app.modules.health.router import goals_router, health_router
 from app.modules.identity.router import auth_router, users_router
@@ -96,7 +97,9 @@ def create_app() -> FastAPI:
         goals_router,
         nutrition_router,
         workouts_router,
+        fitness_sync_router,
         planner_router,
+        recovery_router,
         verification_router,
         social_router,
         gamification_router,

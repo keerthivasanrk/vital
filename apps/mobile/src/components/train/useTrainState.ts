@@ -1,26 +1,42 @@
 import { useCallback, useState } from "react";
-import type {
-  ExerciseLibraryItem,
-  PersonalRecordItem,
-} from "@/src/components/train/TrainLibraryAndRecords";
-import type { TodaySessionData } from "@/src/components/train/TrainSections";
 import {
   vitalClient,
+  type FeatureFlagsResponse,
+  type PersonalRecordItem,
+  type RecoveryOverviewResponse,
+  type TodayWorkoutSessionItem,
+  type WearableSyncStatusResponse,
+  type WorkoutAnalyticsResponse,
   type WorkoutGenerateInput,
   type WorkoutPlanProposalResponse,
+  type WorkoutSessionSummaryItem,
 } from "@/src/lib/api";
 import { formatTrainingStyle } from "@/src/lib/copy";
 import { vitalQueryClient } from "@/src/lib/queryClient";
 
-export const TRAIN_STYLES = ["calisthenics", "gym", "home", "cardio", "yoga"] as const;
+export const TRAIN_STYLES = [
+  "calisthenics",
+  "gym",
+  "home",
+  "running",
+  "cycling",
+  "yoga",
+  "walking",
+  "mobility",
+  "sports",
+] as const;
+
 export type SelectableStyle = (typeof TRAIN_STYLES)[number];
 
 export function useTrainState() {
-  const [session, setSession] = useState<TodaySessionData | null>(null);
-  const [exercises, setExercises] = useState<ExerciseLibraryItem[]>([]);
-  const [prs, setPrs] = useState<PersonalRecordItem[]>([]);
+  const [session, setSession] = useState<TodayWorkoutSessionItem | null>(null);
+  const [weeklySessions, setWeeklySessions] = useState<readonly WorkoutSessionSummaryItem[]>([]);
+  const [analytics, setAnalytics] = useState<WorkoutAnalyticsResponse | null>(null);
+  const [recovery, setRecovery] = useState<RecoveryOverviewResponse | null>(null);
+  const [wearableStatus, setWearableStatus] = useState<WearableSyncStatusResponse | null>(null);
+  const [featureFlags, setFeatureFlags] = useState<FeatureFlagsResponse | null>(null);
+  const [prs, setPrs] = useState<readonly PersonalRecordItem[]>([]);
   const [selectedStyle, setSelectedStyle] = useState<SelectableStyle>("calisthenics");
-  const [libraryCat, setLibraryCat] = useState<string>("calisthenics");
 
   const [proposal, setProposal] = useState<WorkoutPlanProposalResponse | null>(null);
   const [pendingStyle, setPendingStyle] = useState<SelectableStyle>("calisthenics");
@@ -38,18 +54,26 @@ export function useTrainState() {
   const loadTrain = useCallback(async () => {
     setErrorMsg(null);
     try {
-      const [wRes, exRes, prRes] = await Promise.all([
+      const [wRes, prRes, weekRes, analyticsRes, recRes, wearRes, flagsRes] = await Promise.all([
         vitalClient.getTodayWorkout(),
-        vitalClient.getExercises(libraryCat),
         vitalClient.getPersonalRecords(),
+        vitalClient.getWeeklySessions().catch(() => null),
+        vitalClient.getWorkoutAnalytics(30).catch(() => null),
+        vitalClient.getRecoveryOverview().catch(() => null),
+        vitalClient.getWearableSyncStatus().catch(() => null),
+        vitalClient.getFeatureFlags().catch(() => null),
       ]);
       setSession(wRes.session);
-      setExercises(exRes);
       setPrs(prRes);
+      setWeeklySessions(weekRes?.sessions ?? []);
+      setAnalytics(analyticsRes);
+      setRecovery(recRes);
+      setWearableStatus(wearRes);
+      setFeatureFlags(flagsRes);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not load training data.");
     }
-  }, [libraryCat]);
+  }, []);
 
   async function requestPlanPreview(style: SelectableStyle): Promise<void> {
     if (previewBusy) return;
@@ -78,6 +102,7 @@ export function useTrainState() {
         training_style: styleToApply ?? pendingStyle,
         weekly_days: proposal.proposal.weekly_days,
         session_minutes: proposal.proposal.session_minutes,
+        week_number: proposal.week_number ?? 1,
       });
       setProposal(null);
       setStatusMsg(
@@ -85,7 +110,7 @@ export function useTrainState() {
       );
       await Promise.all([
         loadTrain(),
-        vitalClient.getDailySchedule(),
+        vitalClient.getDailySchedule().catch(() => null),
         vitalQueryClient.invalidateQueries(),
       ]);
     } catch (err) {
@@ -178,11 +203,13 @@ export function useTrainState() {
 
   return {
     session,
-    exercises,
+    weeklySessions,
+    analytics,
+    recovery,
+    wearableStatus,
+    featureFlags,
     prs,
     selectedStyle,
-    libraryCat,
-    setLibraryCat,
     proposal,
     setProposal,
     previewBusy,

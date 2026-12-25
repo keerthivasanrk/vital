@@ -17,6 +17,7 @@ from app.modules.nutrition.models import (
     SupplementAndFastingLog,
     UserUtensilPreset,
 )
+from app.modules.platform.dpdp_export_fitness import build_fitness_recovery_export_sections
 from app.modules.platform.models import Subscription
 from app.modules.social.models import Follow, Post
 
@@ -230,4 +231,5 @@ def build_secondary_export_sections(db: Session, user_id: str) -> dict[str, Any]
             else None
         ),
         **_build_nutrition_extra_sections(db, user_id),
+        **build_fitness_recovery_export_sections(db, user_id),
     }

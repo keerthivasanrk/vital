@@ -11,6 +11,7 @@ from app.core.config import get_settings
 from app.core.outbox import OutboxEvent
 from app.modules.fitness.models import ActivitySession
 from app.modules.health.models import HealthMeasurement, HealthTarget, SourceRegistry
+from app.modules.health.references import SCIENTIFIC_REFERENCES
 from app.modules.identity.consents import OPTIONAL_DPDP_CONSENT_TYPES
 from app.modules.identity.models import User
 from app.modules.platform.models import NotificationPreference
@@ -92,9 +93,10 @@ def test_sample_day_is_demo_readonly_and_references_backed_by_db(client, test_db
     refs = client.get("/api/v1/health/scientific-references")
     assert refs.status_code == 200
     ref_list = refs.json()["references"]
-    assert len(ref_list) == 16
+    assert len(ref_list) == len(SCIENTIFIC_REFERENCES)
+    assert len(ref_list) >= 19
     assert all(r["review_status"] == "pending_clinical_signoff" for r in ref_list)
-    assert db.query(SourceRegistry).count() == 16
+    assert db.query(SourceRegistry).count() == len(SCIENTIFIC_REFERENCES)
 
 
 @pytest.mark.parametrize(

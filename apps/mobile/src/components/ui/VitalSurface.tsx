@@ -7,6 +7,7 @@ export interface VitalSurfaceProps {
   readonly children: React.ReactNode;
   readonly elevated?: boolean;
   readonly padded?: boolean;
+  readonly testID?: string;
   readonly style?: StyleProp<ViewStyle>;
 }
 
@@ -14,11 +15,13 @@ export function VitalSurface({
   children,
   elevated = false,
   padded = true,
+  testID,
   style,
 }: VitalSurfaceProps) {
   const { palette } = useTheme();
   return (
     <View
+      testID={testID}
       style={[
         styles.surface,
         {

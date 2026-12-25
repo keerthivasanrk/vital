@@ -1,56 +1,65 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { ArrowLeftRight, Camera, CheckCircle2, Plus } from "lucide-react-native";
+import { ArrowLeftRight, Camera, CheckCircle2, Play, Plus } from "lucide-react-native";
+import { Badge } from "@/src/components/ui/Badge";
+import { Banner } from "@/src/components/ui/Banner";
 import { EmptyState } from "@/src/components/ui/EmptyState";
 import { VitalButton } from "@/src/components/ui/VitalButton";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useTheme } from "@/src/context/ThemeContext";
+import type { TodayWorkoutSessionItem } from "@/src/lib/api";
 import { formatTrainingStyle, formatWorkoutStatus } from "@/src/lib/copy";
 import { formatNumber } from "@/src/lib/format";
-import { SPACING, TYPE } from "@/src/theme/tokens";
-
-export interface TodaySessionData {
-  readonly id: string;
-  readonly title: string;
-  readonly training_style: string;
-  readonly status: string;
-  readonly planned_exercises: readonly {
-    readonly name: string;
-    readonly sets: number;
-    readonly reps: string;
-    readonly alternatives?: readonly string[];
-  }[];
-}
+import { i18n } from "@/src/lib/i18n";
+import { SPACING, TABULAR_NUMS, TYPE } from "@/src/theme/tokens";
 
 interface TodaySessionCardProps {
-  readonly session: TodaySessionData | null;
+  readonly session: TodayWorkoutSessionItem | null;
   readonly selectedStyle: string;
+  readonly readinessBand?: string | null;
   readonly busy: boolean;
   readonly onPreviewSelectedStyle: () => void;
+  readonly onOpenPlayer: () => void;
   readonly onVerify: () => void;
   readonly onSwapExercise: (index: number, alternativeName: string) => void;
   readonly onOpenLogSet: (exerciseName: string) => void;
   readonly onSwitchToHome: () => void;
   readonly onMarkCompleted: () => void;
+  readonly onOpenRest?: () => void;
 }
 
 export function TodaySessionCard({
   session,
   selectedStyle,
+  readinessBand,
   busy,
   onPreviewSelectedStyle,
+  onOpenPlayer,
   onVerify,
   onSwapExercise,
   onOpenLogSet,
   onSwitchToHome,
   onMarkCompleted,
+  onOpenRest,
 }: TodaySessionCardProps) {
   const { palette } = useTheme();
+  const isRecoverBand = readinessBand?.toLowerCase() === "recover";
 
   return (
     <VitalSurface style={{ gap: SPACING.md }}>
+      {isRecoverBand ? (
+        <Banner
+          testID="train-readiness-alert"
+          tone="warning"
+          title={i18n.t("train.recoverAlertTitle")}
+          message={i18n.t("train.recoverAlertBody")}
+          actionLabel={onOpenRest ? "Open Rest" : undefined}
+          onAction={onOpenRest}
+        />
+      ) : null}
+
       <View style={styles.rowBetween}>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, minWidth: 160, gap: 4 }}>
           <Text style={[TYPE.caption, { color: palette.accentAI, fontWeight: "700" }]}>
             {session
               ? `${formatTrainingStyle(session.training_style)} · ${formatWorkoutStatus(session.status)}`
@@ -59,14 +68,32 @@ export function TodaySessionCard({
           <Text style={[TYPE.h3, { color: palette.textPrimary }]}>
             {session ? session.title : "Preview a training plan above"}
           </Text>
+          {session && (session.is_deload || session.readiness_adjusted) ? (
+            <View style={styles.badgeRow}>
+              {session.is_deload ? <Badge tone="cyan" label={i18n.t("train.deloadBadge")} /> : null}
+              {session.readiness_adjusted ? (
+                <Badge tone="warning" label={i18n.t("train.readinessAdjusted")} />
+              ) : null}
+            </View>
+          ) : null}
         </View>
         {session ? (
-          <VitalButton
-            label="Verify"
-            compact
-            icon={<Camera size={15} color={palette.accentLimeInk} />}
-            onPress={onVerify}
-          />
+          <View style={styles.headerActions}>
+            <VitalButton
+              testID="open-workout-player-btn"
+              label={i18n.t("train.openPlayer")}
+              compact
+              icon={<Play size={15} color={palette.accentLimeInk} />}
+              onPress={onOpenPlayer}
+            />
+            <VitalButton
+              label="Verify"
+              variant="secondary"
+              compact
+              icon={<Camera size={15} color={palette.textPrimary} />}
+              onPress={onVerify}
+            />
+          </View>
         ) : null}
       </View>
 
@@ -91,9 +118,9 @@ export function TodaySessionCard({
           const firstAlt = ex.alternatives?.[0];
           return (
             <View key={`${ex.name}-${idx}`} style={[styles.exRow, { borderColor: palette.divider }]}>
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, minWidth: 140 }}>
                 <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>{ex.name}</Text>
-                <Text style={[TYPE.caption, styles.tabular, { color: palette.textSecondary }]}>
+                <Text style={[TYPE.caption, TABULAR_NUMS, { color: palette.textSecondary }]}>
                   {formatNumber(ex.sets)} sets × {ex.reps}
                 </Text>
               </View>
@@ -137,9 +164,10 @@ export function TodaySessionCard({
             />
             <VitalButton
               label="Mark Completed"
+              variant="secondary"
               compact
               disabled={busy || session.status === "completed"}
-              icon={<CheckCircle2 size={15} color={palette.accentLimeInk} />}
+              icon={<CheckCircle2 size={15} color={palette.accentLimeText} />}
               style={{ flex: 1, minWidth: 140 }}
               onPress={onMarkCompleted}
             />
@@ -162,21 +190,23 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: SPACING.sm,
   },
+  headerActions: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.xs },
+  badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.xs },
   buttonRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm },
   actionGroup: { flexDirection: "row", gap: 6 },
   exRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     gap: 10,
     paddingVertical: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   smallBtn: {
-    width: 44,
-    height: 44,
+    minWidth: 44,
+    minHeight: 44,
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },
-  tabular: { fontVariant: ["tabular-nums"] },
 });

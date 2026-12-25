@@ -10,6 +10,7 @@ from app.core.database import format_utc_iso, utcnow
 from app.core.errors import VitalAppError
 from app.core.outbox import emit_event
 from app.modules.fitness.models import DailyScheduleItem, WorkoutPlan, WorkoutSession
+from app.modules.fitness.plan_service import rebalance_active_plan_sessions
 from app.modules.fitness.schedule_queries import (
     MissionDisplayStatus,
     get_or_generate_daily_schedule,
@@ -62,8 +63,20 @@ def dynamic_reschedule(db: Session, user: User, payload: RescheduleRequest) -> d
             item.status = MissionDisplayStatus.ADAPTED.value
             item.details = {**(item.details or {}), "recovery_day": True}
         case "update_weekly_plan":
+            rebalance_start = payload.target_date or (item.schedule_date + timedelta(days=1))
+            rebalanced_ids = rebalance_active_plan_sessions(
+                db, user.id, from_date=item.schedule_date, target_start_date=rebalance_start
+            )
+            item.schedule_date = rebalance_start
+            if payload.new_time:
+                item.scheduled_time = payload.new_time
             item.status = MissionDisplayStatus.ADAPTED.value
-            item.details = {**(item.details or {}), "weekly_rebalanced": True}
+            item.details = {
+                **(item.details or {}),
+                "weekly_rebalanced": True,
+                "rebalanced_session_ids": rebalanced_ids,
+                "rebalanced_count": len(rebalanced_ids),
+            }
         case unreachable:
             assert_never(unreachable)
 

@@ -175,3 +175,52 @@ Users arrive at VITAL with fundamentally different expectations:
 - **Zero Coercive Camera Logging:** Never require a photo to log meals or lock manual/voice/barcode entry behind camera workflows.
 - **Zero Silent `0` Nutrient Fabrication:** Never display `0` for unmeasured micronutrients; explicitly distinguish `"Not available in logged foods"`.
 - **Zero Commercial Paywalls or Upsells:** Meal planning, shopping lists, 24-nutrient tracking, barcode scanning, and `My Bowls` calibration are core ethical health capabilities with zero upgrade gates.
+
+---
+
+## 8. Phase 4 Discovery (`@user-psychologist` & Research Analysis) — FLOW v2, TRAIN v2 & REST
+
+**Prepared by:** `@user-psychologist` + `Research Persona`  
+**Phase Scope:** `FLOW v2` (Beverage Hydration Index literacy, `<= 2` tap quick logs, calm EAH safety education, optional "Proof Sip"), `TRAIN v2` (inclusive 5-persona workout logger `<= 2` taps/set, offline procedural SVG pose cues, calisthenics Skill Ladders, 2-for-2 progression, cardio/yoga logging, consent-gated wearable sync, experimental opt-in `form_lens_spike`), and `REST` (Sleep check-in, transparent rule-based Readiness, 100% Momentum Planned Recovery Days, Recovery Passes, quiet hours & smart reminder suppression).  
+**Ethical Constraint:** Strictly excludes leaderboard intimidation, streak-reset shame, late-night notification spam, bedroom camera surveillance, and paywall upsells.
+
+### 8.1 FLOW v2 Hydration Dignity & Cultural Fluid Literacy
+1. **Calm EAH Safety Education (`<= 800 mL/hr` Clearance Ceiling):**
+   - Over-hydration education (Exercise-Associated Hyponatremia, `EAH_HOURLY_CLEARANCE_WARN_ML = 800 mL/hr`) must inform calmly without alarmist red sirens or water-fear messaging. When hourly intake approaches `> 800 mL/hr`, VITAL shows an informative steady-sipping cue (*"Your body absorbs fluid best steadily; pacing below ~800 mL/hr supports safe electrolyte balance"*), never a punitive warning modal or blocked log.
+2. **Beverage Autonomy & Cultural Fluid Literacy (`BHI`, Maughan et al. 2016):**
+   - Real-world hydration in Indian and global households includes far more than plain still water. Requiring users to log tea, coffee, buttermilk (`chaas`), ORS, or coconut water as "0% hydrating" or forcing them to drink only bottled water creates disengagement and mistrust.
+   - Grounded in the Beverage Hydration Index (`maughan-bhi-2016`, PMID `26702122`), FLOW v2 respects everyday beverage choices (`water`, `buttermilk`, `milk`, `ors`, `coconut_water`, `nimbu_pani`, `tea`, `coffee`, `electrolyte_drink`, `sparkling_water`), displays transparent `effective_hydration_ml` alongside raw volume, and debunks the myth that moderate tea/coffee fails to hydrate.
+3. **`<= 2` Tap Quick Logging & Vessel Familiarity:**
+   - Users log hydration mid-workday or between sets; `Today` and `FLOW` expose 1-tap quick chips (`+150 mL`, `+250 mL`, `+500 mL`) and saved vessel/beverage defaults so routine logs complete in **`<= 2` taps**.
+4. **Optional `"Proof Sip"` Framing Without Coercion:**
+   - Camera-backed hydration (`drinking_water`) remains strictly **optional** (`Self Reported` vs `Photo Captured`), clearly discloses its physical measurement limit (*"records container presence and user-confirmed volume; does not prove swallowing"*), and never penalizes manual hydration logs on `Today` or `Rhythm`.
+
+### 8.2 TRAIN v2 Inclusive Competence Across All 5 Movement Personas
+1. **Equal Dignity Across Modalities:**
+   - **Beginners, Strength Lifters, Calisthenics Athletes, Runners/Cyclists, and Yogis** arrive with distinct mental models: lifters track progressive load and RPE, calisthenics athletes track lever/skill mastery, runners/cyclists track distance/time/effort, yogis value restorative flow and breathwork, and beginners need low-friction reassurance without gym jargon.
+2. **Fast `<= 2` Tap Set Entry:**
+   - Fumbling with keyboard inputs between sets breaks workout focus. Prefilling target or prior-session reps/weight allows single-tap set confirmation (**`<= 2` taps** including quick `+1/-1` steppers and optional RPE), paired with a non-blocking rest countdown timer.
+3. **Visual Skill Ladders Without Leaderboard Intimidation:**
+   - Calisthenics progression chains (`pushups`, `pullups`, `core_hold`, `handstand`, `squat_unilateral`) visualize sequential personal milestones paired with **offline procedural SVG exercise diagrams** (`react-native-svg`) and regressions. Skill Ladders remain private personal mastery maps by default—never weaponized into public beginner-shaming skill rankings.
+4. **Non-Shaming Readiness-Guided Deloads & Express Home Adaptations:**
+   - When Readiness drops (`recover` band) or schedules tighten, TRAIN v2 offers single-tap adaptations (**`20-min Express Home Session`**, **`Readiness Deload`**, **`Planned Recovery Day`**, **`Reschedule`**) framed as intelligent load management (*"Smart recovery preserves long-term consistency"*), grounded in ACSM progression & periodized deload principles (`acsm-progression-2009`, PMID `19204579`).
+5. **Strict Ethics for Experimental `form_lens_spike`:**
+   - Any optional camera posture check (`form_lens_spike = False` default, Google MoveNet Apache 2.0) runs ephemerally on-device with zero cloud video uploads, zero facial embeddings, explicit opt-in consent, and non-diagnostic technique wording (*"Posture cue"` rather than injury/medical judgment).
+
+### 8.3 REST Parity, Recovery Passes & Transparent Readiness
+1. **Planned Recovery Days Count at 100% Momentum:**
+   - Rest is an active physiological pillar (`AASM 7–9h` sleep consensus & neuromuscular supercompensation). Marking or adapting today into a **Planned Recovery Day** counts **100% toward Today's Momentum**, eliminating guilt for taking deliberate rest.
+2. **Recovery Passes Absorb Real-Life Breaks Cleanly:**
+   - Illness, travel, exams, or overtime should not erase weeks of effort. `Recovery Passes` (`recovery_grace_days_remaining`) cushion missed days seamlessly without punitive `"0-day streak"` resets or guilt copy.
+3. **Transparent Rule-Based Readiness Weights:**
+   - Users distrust opaque proprietary `"recovery scores"` that fluctuate unexpectedly. REST displays exact deterministic component weights (`sleep: 0.45`, `soreness: 0.25`, `stress: 0.30` — or `0.20` stress + `0.10` `resting_hr_delta` when wearable HR baseline exists) via *"Why this readiness?"*, keeping users in control of how they pace training.
+4. **Sleep & Bedroom Privacy Boundary:**
+   - Sleep check-ins (`sleep_hours`, quality rating, wind-down cue) stay strictly self-reported or consented OS health sync (`wearable_health_sync`, DPDP `sensor_health_sync` unticked by default)—never gated on bedroom cameras.
+
+### 8.4 Quiet Hours, Daily Reminder Caps & Anti-Dark-Pattern Guardrails
+1. **Smart Suppression After Logs:**
+   - When `smart_hydration_reminders=True`, logging hydration or completing today's workout suppresses upcoming redundant nudges for that domain immediately, respecting user attention.
+2. **Hard Quiet Hours & Daily Caps:**
+   - All notification scheduling honors `quiet_hours_start` / `quiet_hours_end` (`22:30–07:00` default) and `daily_reminder_cap` (`4` default) strictly—zero midnight pings, zero red-badge anxiety, and zero FOMO urgency copy (*"Don't break your streak now!"* banned).
+3. **Zero Paywalls or Dark Patterns:**
+   - Beverage presets, `<= 2` tap workout logging, Skill Ladders, offline SVG exercise guides, Readiness deloads, Planned Recovery Days, Recovery Passes, and wearable sync toggles carry zero upsells, tier locks, or manipulative opt-outs.

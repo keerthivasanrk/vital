@@ -55,6 +55,26 @@ def require_health_consent(db: Session, user_id: str) -> None:
         )
 
 
+def require_consent(db: Session, user_id: str, consent_type: str) -> None:
+    """Require an explicit granted DPDP consent record for an optional/gated capability."""
+    consent = db.scalar(
+        select(UserConsent).where(
+            UserConsent.user_id == user_id,
+            UserConsent.consent_type == consent_type,
+        )
+    )
+    if consent is None or not consent.granted:
+        raise VitalAppError(
+            status_code=403,
+            error_code="consent_required",
+            title="Consent Required",
+            detail=(
+                f"Explicit '{consent_type}' DPDP consent is required before using this feature. "
+                "Enable it in Account Centre / Privacy Consents."
+            ),
+        )
+
+
 def list_user_consents(db: Session, user_id: str) -> list[dict[str, Any]]:
     """List DPDP consent records with unticked (False) defaults for unconfigured optional types."""
     rows = db.scalars(select(UserConsent).where(UserConsent.user_id == user_id)).all()

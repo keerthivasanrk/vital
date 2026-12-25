@@ -19,6 +19,14 @@ from app.modules.fitness.models import (
     PersonalRecord,
     WorkoutPlan,
     WorkoutSession,
+    WorkoutSet,
+)
+from app.modules.fitness.models_recovery import (
+    HydrationPreset,
+    ReadinessCheckin,
+    RecoverySession,
+    SleepLog,
+    WearableSyncEvent,
 )
 from app.modules.gamification.models import (
     ChallengeMember,
@@ -108,8 +116,10 @@ def delete_user_account_dpdp(
         db.delete(meal)
     for recipe in db.scalars(select(Recipe).where(Recipe.user_id == user.id)).all():
         db.delete(recipe)
-    for ws in db.scalars(select(WorkoutSession).where(WorkoutSession.user_id == user.id)).all():
-        db.delete(ws)
+    ws_ids = db.scalars(select(WorkoutSession.id).where(WorkoutSession.user_id == user.id)).all()
+    if ws_ids:
+        db.execute(delete(WorkoutSet).where(WorkoutSet.session_id.in_(ws_ids)))
+    db.execute(delete(WorkoutSession).where(WorkoutSession.user_id == user.id))
     for post in db.scalars(select(Post).where(Post.user_id == user.id)).all():
         db.delete(post)
     db.flush()
@@ -156,6 +166,11 @@ def delete_user_account_dpdp(
         ActivitySession,
         PersonalRecord,
         DailyScheduleItem,
+        HydrationPreset,
+        SleepLog,
+        ReadinessCheckin,
+        RecoverySession,
+        WearableSyncEvent,
         HealthMeasurement,
         HealthMetric,
         HealthTarget,

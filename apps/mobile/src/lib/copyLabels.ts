@@ -1,3 +1,8 @@
+import {
+  WORKOUT_MODALITY_LABELS,
+  type WorkoutModalityLabel,
+} from "@/src/lib/copyLabelsPhase4";
+
 export type EvidenceStatus = "evidence_accepted" | "review_required" | "rejected";
 export type MissionStatus = "upcoming" | "due" | "overdue" | "skipped" | "adapted" | "done";
 export type WorkoutStatus =
@@ -29,6 +34,7 @@ export type TrainingStyle =
 export type ExerciseDifficulty = "beginner" | "intermediate" | "advanced";
 export type ExerciseCategory =
   | TrainingStyle
+  | WorkoutModalityLabel
   | "training"
   | "mobility"
   | "strength"
@@ -151,6 +157,7 @@ export const DIFFICULTY_LABELS: Readonly<Record<ExerciseDifficulty, string>> = {
 
 export const EXERCISE_CATEGORY_LABELS: Readonly<Record<ExerciseCategory, string>> = {
   ...TRAINING_STYLE_LABELS,
+  ...WORKOUT_MODALITY_LABELS,
   training: "Training",
   mobility: "Mobility",
   strength: "Strength",
@@ -214,6 +221,7 @@ export const THEME_MODE_LABELS: Readonly<Record<ThemeLabelMode, string>> = {
 };
 
 export * from "@/src/lib/copyLabelsPhase3";
+export * from "@/src/lib/copyLabelsPhase4";
 
 export const CONFIDENCE_LABELS: Readonly<Record<NutrientConfidence, string>> = {
   direct_match: "Direct Match",

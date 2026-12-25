@@ -2,13 +2,14 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Camera, Droplets, Dumbbell, Utensils } from "lucide-react-native";
+import { TodayRestSummaryCard } from "@/src/components/today/TodayRestSummaryCard";
 import { TodaySummaryCardShell } from "@/src/components/today/TodaySummaryCardShell";
 import type { TodayWorkoutSummary } from "@/src/components/today/todayTypes";
 import { PrimaryButton, SecondaryButton } from "@/src/components/ui/Button";
 import { Chip } from "@/src/components/ui/Chip";
 import { MacroTriple } from "@/src/components/ui/MacroTriple";
 import { useTheme } from "@/src/context/ThemeContext";
-import type { HydrationToday, NutritionSummary } from "@/src/lib/api";
+import type { HydrationToday, NutritionSummary, RecoveryOverviewResponse } from "@/src/lib/api";
 import { formatTrainingStyle, formatWorkoutStatus } from "@/src/lib/copy";
 import {
   formatCalories,
@@ -25,6 +26,7 @@ export interface TodaySummaryCardsProps {
   readonly nutrition: NutritionSummary | null;
   readonly hydration: HydrationToday | null;
   readonly workout: TodayWorkoutSummary | null;
+  readonly recovery?: RecoveryOverviewResponse | null;
   readonly loggingWaterMl: number | null;
   readonly onQuickWater?: (ml: number) => void;
   readonly onQuickLogWater?: (ml: number) => void;
@@ -39,6 +41,7 @@ export function TodaySummaryCards({
   nutrition,
   hydration,
   workout,
+  recovery,
   loggingWaterMl,
   onQuickWater,
   onQuickLogWater,
@@ -200,6 +203,8 @@ export function TodaySummaryCards({
           />
         </View>
       </TodaySummaryCardShell>
+
+      <TodayRestSummaryCard recovery={recovery} />
     </View>
   );
 }

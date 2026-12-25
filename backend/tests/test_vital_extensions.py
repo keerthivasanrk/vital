@@ -204,3 +204,22 @@ def test_workout_split_variety_and_timezone_day_bounds(client):
     today_wo = client.get("/api/v1/workouts/today", headers=h)
     assert today_wo.status_code == 200
     assert today_wo.json()["session"] is not None
+
+
+def test_phase4_feature_flags_and_references_defaults(client, test_db_session):
+    from app.core.feature_flags import is_enabled, list_flags
+
+    db, _ = test_db_session
+    flags = {f.key: f for f in list_flags(db)}
+    assert {"smart_hydration_reminders", "wearable_health_sync", "form_lens_spike"} <= set(flags)
+    assert is_enabled(db, "smart_hydration_reminders") is True
+    assert is_enabled(db, "wearable_health_sync") is True
+    assert is_enabled(db, "form_lens_spike") is False
+
+    refs = client.get("/api/v1/health/scientific-references")
+    assert refs.status_code == 200
+    by_id = {r["id"]: r for r in refs.json()["references"]}
+    assert {"maughan-bhi-2016", "acsm-progression-2009", "movenet-apache-2021"} <= set(by_id)
+    assert "26702122" in by_id["maughan-bhi-2016"]["url"]
+    assert "19204579" in by_id["acsm-progression-2009"]["url"]
+    assert by_id["movenet-apache-2021"]["licence"] == "Apache-2.0"

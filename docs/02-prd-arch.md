@@ -356,4 +356,123 @@ As a user spotting an inaccurate food macro, serving weight, or missing Jain/all
 | `OPEN_FOOD_FACTS` | `ODBL_DBCL` | `True` | Displays `"Contains data from Open Food Facts, available under the Open Database License (ODbL)."`; uses `GET /api/v2/product/{code}.json` ONLY (never `/search` for autocomplete) with mandatory `User-Agent: VITAL/1.0` and local DB barcode caching. |
 | `VITAL_CURATED_IN` | `PROPRIETARY_INTERNAL` | `True` | Household utensils, regional splits, and curated demo items (`is_demo=True` items strictly badged & rejected in `production`). |
 | `IFCT_2017` | `COMMERCIAL_PERMISSION_REQUIRED` | **`False`** (gated) | Excluded from search, offline catalog, planner, and CLI ingestion unless `VITAL_IFCT_COMMERCIAL_LICENSE_VERIFIED=True` and explicit CLI confirmation are set. |
+
+---
+
+## 5. Phase 4 Product Requirements & Architecture (`FLOW v2`, `TRAIN v2`, `REST`)
+
+**Source:** [01-psych-research.md](file:///c:/Users/keert/Documents/vital/docs/01-psych-research.md) (§8)  
+**Target Branch & Schema Revision:** `feat/phase-4-flow-train-rest` / Alembic `d5e8a3b9c210` (from `c4d1e8a2f709`)  
+**Feature Flags:** `smart_hydration_reminders` (`True` default), `wearable_health_sync` (`True` default), `form_lens_spike` (`False` default — experimental opt-in only)  
+**Policy:** Deterministic engine calculations (`<= 240` pure LOC per `.py` module), `<= 2` tap core logging, `Expo Go` safe capability guards, offline procedural SVG pose cues, unticked `sensor_health_sync` DPDP consent, and zero paywalls or dark patterns.
+
+### 5.1 User Stories & Concrete Acceptance Criteria (`US-4.1` – `US-4.8`)
+
+#### `US-4.1` — FLOW v2 Beverage Autonomy, BHI Math & `<= 2` Tap Quick Log
+As a user hydrating with plain water, buttermilk (`chaas`), milk, ORS, coconut water, tea, or coffee, FLOW must track beverage types transparently using Beverage Hydration Index (`BHI`) factors, surface calm `<= 800 mL/hr` clearance guidance, and let me log in `<= 2` taps.
+- **AC:**
+  - `POST /api/v1/nutrition/hydration/log` accepts `amount_ml`, `beverage_type` (`water`, `tea`, `coffee`, `buttermilk`, `milk`, `ors`, `coconut_water`, `nimbu_pani`, `electrolyte_drink`, `sparkling_water`), optional `vessel_label`, and optional `evidence_id` with `Idempotency-Key` enforcement, deterministically computing `bhi_factor` and `effective_hydration_ml` (`maughan-bhi-2016`, PMID `26702122`).
+  - `GET /api/v1/nutrition/hydration/today` returns `effective_hydration_ml`, `beverage_breakdown`, `hourly_intake_ml`, calm `eah_caution_note` (`EAH_HOURLY_CLEARANCE_WARN_ML = 800 mL/hr`), and `measurement_disclaimer`.
+  - Mobile `Today` and `FLOW` execute routine hydration additions in `<= 2` taps without forced camera prompts.
+
+#### `US-4.2` — FLOW v2 Optional "Proof Sip" & Smart Reminder Suppression
+As a user who prefers minimal notifications, logging water or meals suppresses redundant upcoming hydration reminders immediately, strictly obeys quiet hours and daily caps, and keeps camera "Proof Sip" capture completely optional.
+- **AC:**
+  - When `smart_hydration_reminders` is enabled, `GET /api/v1/notifications/hydration-window` evaluates recent local-day `ActivitySession` hydration logs (applying post-log cooldown suppression), `quiet_hours_start..quiet_hours_end`, and `daily_reminder_cap` before scheduling any reminder.
+  - Camera-backed `drinking_water` ("Proof Sip") awards verified tier only when accepted, while manual logs stay valid on `Today` and `FLOW` with honest `Self Reported` vs `Photo Captured` labels.
+
+#### `US-4.3` — TRAIN v2 Multi-Modality Programs & `<= 2` Tap Workout Logger
+As a beginner, lifter, calisthenics athlete, runner/cyclist, or yogi, I can run my scheduled session with prefilled sets/reps/load, complete sets in `<= 2` taps with optional RPE and rest timer, and see deterministic ACSM `2-for-2` progression nudges.
+- **AC:**
+  - `POST /api/v1/workouts/sessions/{session_id}/sets/quick-log` records one or more `WorkoutSet` entries (`reps`, `weight_kg`, `duration_seconds`, `rpe`, `set_type`, `notes`) idempotently and automatically updates `PersonalRecord` when surpassed.
+  - `GET /api/v1/workouts/progression-suggestions` inspects completed `WorkoutSet` history deterministically via ACSM 2009 `2-for-2` double-progression rules (`acsm-progression-2009`, PMID `19204579`) and Readiness state to suggest gentle load increments (`2–10%`), next skill step, or deloading.
+
+#### `US-4.4` — Calisthenics Skill Ladders & Offline Procedural SVG Exercise Poses
+As a bodyweight/home/gym trainee, I can inspect visual exercise form cues offline without network latency and track personal mastery ladders without public leaderboard pressure.
+- **AC:**
+  - `GET /api/v1/workouts/skill-ladders` and `POST /api/v1/workouts/skill-ladders/{chain}/advance` persist per-user `user_skill_progressions` (`pushups`, `pullups`, `core_hold`, `handstand`, `squat_unilateral`) with regression/prerequisite guidance.
+  - Exercise catalog records carry `svg_pose_key` and `form_cues` rendered completely offline on mobile via `react-native-svg` procedural stick/joint vector diagrams (`ExercisePoseSvg.tsx`).
+
+#### `US-4.5` — Cardio / Yoga Logging & Consent-Gated Wearable / OS Health Sync
+As an outdoor runner, cyclist, or yogi, I can log cardio/yoga sessions cleanly and optionally sync steps, workouts, or resting HR from Apple HealthKit or Android Health Connect only after explicit DPDP consent and runtime build verification.
+- **AC:**
+  - `POST /api/v1/workouts/wearable-sync` imports `wearable_sync_records` idempotently (`external_record_id` dedupe, `T1_SENSOR` provenance) **only** when `wearable_health_sync` flag is `True` and `UserConsent(consent_type="sensor_health_sync").granted` is `True` (returning `403` RFC 7807 `VitalAppError` otherwise).
+  - Mobile checks Expo Go vs EAS Dev Build capability guards before touching native health modules, rendering a calm manual-entry fallback inside Expo Go.
+
+#### `US-4.6` — REST Hub: Sleep Check-In, Transparent Readiness & Readiness-Guided Deload
+As a user balancing training and recovery, I can log nightly sleep and subjective soreness/stress, inspect exact Readiness component weights, and accept a non-shaming `Readiness Deload` or `20-min Express Home` adaptation in 1 tap.
+- **AC:**
+  - `POST /api/v1/rest/sleep` and `POST /api/v1/rest/readiness` persist `rest_daily_logs` for the user's `ZoneInfo` local date and return deterministic `calculate_readiness_score` outputs (`score`, `band`, `weights`, `inputs`, `recommendation`) without bedroom camera verification.
+  - When `band == "recover"`, `GET /api/v1/rest/today` and `TRAIN v2` surface 1-tap adaptation options (`deload`, `express_home`, `recovery_day`, `reschedule`) updating `WorkoutSession.adaptation_mode` and `DailyScheduleItem` cleanly.
+
+#### `US-4.7` — Planned Recovery Days (100% Momentum) & Recovery Passes
+As a user taking planned rest or recovering from life interruptions, Planned Recovery Days count 100% toward Today's Momentum and Recovery Passes protect my Rhythm without shame resets.
+- **AC:**
+  - `POST /api/v1/rest/recovery-day` sets `rest_daily_logs.planned_recovery_day = True`, updates/creates today's `DailyScheduleItem(activity_type="recovery", status="done")`, and reflects **100% recovery parity** in daily Momentum calculations.
+  - `POST /api/v1/gamification/rhythm/recovery-pass` applies a `Streak.recovery_grace_days_remaining` pass idempotently for a missed day, preserving `current_count` without resetting to `0`.
+
+#### `US-4.8` — Experimental Opt-In Form Lens Spike (`form_lens_spike = False` Default)
+As an engineering/beta participant using an EAS Development Build, I may explicitly opt into an experimental on-device MoveNet pose-cue spike that never uploads video or computes biometric faceprints, and remains cleanly hidden in production/Expo Go by default.
+- **AC:**
+  - `form_lens_spike` defaults to `False` in `feature_flags.py`.
+  - Mobile enables the Form Lens toggle **only** when `flags.form_lens_spike === true`, explicit user opt-in is granted, and `supportsOnDevicePoseRuntime()` confirms a compatible EAS Dev Build (`movenet-apache-2021`). Zero raw frames or face vectors leave the device.
+
+---
+
+### 5.2 Phase 4 API Contract Specification (`FLOW v2`, `TRAIN v2`, `REST`)
+
+| Endpoint | Method | Auth | Domain | Purpose & Contract Notes |
+|---|---|---|---|---|
+| `/api/v1/nutrition/hydration/today` | `GET` | JWT | `nutrition` | Extends daily hydration view with `effective_hydration_ml`, `beverage_breakdown`, `hourly_intake_ml`, `eah_hourly_status`, and `smart_reminder_state`. |
+| `/api/v1/nutrition/hydration/log` | `POST` | JWT | `nutrition` | Logs `amount_ml`, `beverage_type`, optional `vessel_label`, optional `evidence_id` (`Idempotency-Key`), applying deterministic BHI factor and post-log reminder suppression. |
+| `/api/v1/nutrition/hydration/presets` | `GET`, `PUT` | JWT | `nutrition` | Reads/updates favorite quick-log hydration vessels & hot-climate toggle for `<= 2` tap logging. |
+| `/api/v1/notifications/hydration-window` | `GET` | JWT | `platform` | Computes next allowed hydration nudge respecting `smart_hydration_reminders`, post-log suppression cooldown, `quiet_hours_start..end`, and `daily_reminder_cap`. |
+| `/api/v1/workouts/exercises` | `GET` | Public/JWT | `fitness` | Returns exercises enriched with `svg_pose_key`, `form_cues`, `progression_chain`, and `progression_order`. |
+| `/api/v1/workouts/skill-ladders` | `GET` | JWT | `fitness` | Lists calisthenics progression chains, user's current unlocked step, best reps/hold, and prerequisite readiness notes. |
+| `/api/v1/workouts/skill-ladders/{chain}/advance` | `POST` | JWT | `fitness` | Advances or regresses a user's active step on a calisthenics chain deterministically after logged performance. |
+| `/api/v1/workouts/progression-suggestions` | `GET` | JWT | `fitness` | Computes ACSM `2-for-2` double-progression load/rep suggestions and Readiness-aware deload recommendations. |
+| `/api/v1/workouts/sessions/{session_id}/sets/quick-log` | `POST` | JWT | `fitness` | Idempotent `<= 2` tap set logging (`reps`, `weight_kg`, `duration_seconds`, `rpe`, `set_type`, `notes`) with PR detection. |
+| `/api/v1/workouts/wearable-sync` | `POST` | JWT | `fitness` | Consented (`sensor_health_sync` + `wearable_health_sync` flag) `T1_SENSOR` batch import of steps/workouts/sleep/RHR into `wearable_sync_records`. |
+| `/api/v1/rest/today` | `GET` | JWT | `fitness`/`health` | Returns today's `rest_daily_logs`, deterministic Readiness (`score`, `band`, `weights`, `inputs`), Recovery Pass count, and non-shaming session adaptation options. |
+| `/api/v1/rest/sleep` | `POST` | JWT | `fitness` | Logs sleep hours, quality (`1–5`), and optional wind-down completion for local date (`T0_SELF_REPORT` or consented sensor source; zero bedroom camera). |
+| `/api/v1/rest/readiness` | `POST` | JWT | `fitness`/`health` | Computes & persists `calculate_readiness_score` (`sleep`, `soreness`, `stress`, optional `resting_hr_delta`) with full weight transparency. |
+| `/api/v1/rest/recovery-day` | `POST` | JWT | `fitness` | Activates a Planned Recovery Day (`100%` Momentum parity) and adapts today's schedule cleanly without shame. |
+| `/api/v1/gamification/rhythm/recovery-pass` | `POST` | JWT | `gamification` | Applies a `Recovery Pass` (`recovery_grace_days_remaining`) idempotently for a missed day without resetting Rhythm streaks. |
+
+---
+
+### 5.3 Alembic Migration `d5e8a3b9c210` Table Specifications
+
+**Revision:** `d5e8a3b9c210_phase4_flow_train_rest.py` (`down_revision = "c4d1e8a2f709"`) — uses SQLite-safe `batch_alter_table`, `sa.true()` / `sa.false()` boolean defaults, and verified `upgrade -> downgrade -> upgrade` reversibility.
+
+| Table | Change Type | Columns & Semantics |
+|---|---|---|
+| `activity_sessions` | **ALTER (`batch`)** | Add `beverage_type` (`String(32)`, `'water'`), `bhi_factor` (`Float`, `1.0`), `effective_hydration_ml` (`Integer`, `0`), `source_provider` (`String(32)` nullable), `external_sync_id` (`String(128)` nullable). |
+| `exercises` | **ALTER (`batch`)** | Add `svg_pose_key` (`String(64)` nullable), `form_cues` (`JSON`, `'[]'`). |
+| `workout_sessions` | **ALTER (`batch`)** | Add `readiness_score` (`Integer` nullable), `adaptation_mode` (`String(32)` nullable), `session_rpe` (`Float` nullable), `notes` (`String(500)` nullable). |
+| `workout_sets` | **ALTER (`batch`)** | Add `rpe` (`Float` nullable), `set_type` (`String(24)`, `'working'`), `notes` (`String(255)` nullable). |
+| `rest_daily_logs` | **CREATE** | `id` PK, `user_id` FK (`users.id`, `CASCADE`), `log_date` (`Date`, indexed), `sleep_hours` (`Float` nullable), `sleep_quality_1_to_5` (`Integer` nullable), `soreness_1_to_5` (`Integer` nullable), `stress_1_to_5` (`Integer` nullable), `resting_hr_bpm` (`Integer` nullable), `resting_hr_delta` (`Integer` nullable), `readiness_score` (`Integer` nullable), `readiness_band` (`String(24)` nullable), `readiness_weights` (`JSON`, `'{}'`), `planned_recovery_day` (`Boolean`, `sa.false()`), `wind_down_completed` (`Boolean`, `sa.false()`), `source_provider` (`String(32)`, `'manual'`), `created_at`, `updated_at`, unique `(user_id, log_date)`. |
+| `user_skill_progressions` | **CREATE** | `id` PK, `user_id` FK (`users.id`, `CASCADE`), `chain_key` (`String(48)`), `current_step_order` (`Integer`, `1`), `best_reps` (`Integer`, `0`), `best_hold_seconds` (`Integer`, `0`), `consecutive_target_hits` (`Integer`, `0`), `updated_at`, unique `(user_id, chain_key)`. |
+| `wearable_sync_records` | **CREATE** | `id` PK, `user_id` FK (`users.id`, `CASCADE`), `provider` (`String(32)`), `external_record_id` (`String(128)`), `metric_kind` (`String(32)`), `recorded_date` (`Date`), `payload` (`JSON`, `'{}'`), `synced_at`, unique `(user_id, provider, external_record_id)`. |
+
+---
+
+### 5.4 Expo Go vs EAS Development Build Capability-Guard Rules
+
+| Capability | Expo Go Behavior | EAS Dev Build / Standalone Behavior | Runtime Guard Rule (`apps/mobile/src/lib/deviceCapabilities.ts`) |
+|---|---|---|---|
+| **FLOW v2 Quick Log, BHI Presets, Skill Ladders, Offline SVG Poses, REST Check-In** | **Full Support** | **Full Support** | Pure TypeScript + `react-native-svg` + REST API; zero native custom bridge required. |
+| **Live Camera Capture (`Proof Sip` / Workout Verification)** | **Full Support** | **Full Support** | Uses `expo-camera` (`~58.0.14`) already bundled in Expo Go; gracefully prompts Settings if denied. |
+| **Wearable / OS Health Sync (Apple HealthKit / Android Health Connect)** | **Guarded Fallback** — displays calm notice + manual entry | **Enabled** when `wearable_health_sync` flag + DPDP `sensor_health_sync` consent are `True` | Detect `Constants.executionEnvironment !== ExecutionEnvironment.StoreClient` AND probe `NativeModules` dynamically inside `try/catch` (never static top-level native import that crashes Expo Go). |
+| **Experimental Form Lens Spike (`movenet-apache-2021`)** | **Hidden / Disabled** | **Opt-In Beta Only** (`form_lens_spike === true` + user toggle + TFLite/Skia pose binding present) | Requires triple gate: server flag `form_lens_spike`, explicit user opt-in, and `supportsOnDevicePoseRuntime()`; static offline SVG form cues remain fallback everywhere. |
+
+---
+
+### 5.5 Offline Procedural SVG Exercise Pose Strategy
+
+1. **Zero Network & Bundle-Budget Safe (`<= 15.00 MiB`):** Exercise pose visuals never depend on external image CDNs, remote videos, or heavy GIF/Lottie packs. Every exercise maps via `svg_pose_key` to a lightweight vector pose definition (`apps/mobile/src/components/train/poseLibrary.ts`).
+2. **Deterministic Joint-Coordinate Vector Renderer (`ExercisePoseSvg.tsx`):**
+   - Uses `react-native-svg` (`15.16.0` already installed) to render crisp two-frame anatomical joint skeletons (`start` -> `end` movement phase) with Aura high-contrast strokes (`palette.textPrimary` / `palette.textSecondary`) and highlighted prime-mover arcs (`palette.accentLime` / `palette.accentCyan`).
+   - **Accessibility & Reduced Motion:** Honors `reducedMotion` from `ThemeContext` by rendering static side-by-side `Start` & `Peak` frames instead of animated frame toggling, while exposing descriptive `accessibilityLabel` posture instructions for screen readers.
+3. **Coverage Across All 5 Modalities:** Includes canonical keyframe coordinates for Calisthenics ladders (wall/incline/standard/diamond/archer push-ups, inverted row, pull-up, plank/hollow hold, wall handstand), Gym/Home lifts (squat, lunge, hinge/RDL, bench press, lat pulldown), Cardio cadence cues (brisk walk, Zone-2 run, cycle pedal posture), and Yoga mobility flows (Sun Salutation, hip opener, child's pose).
 ```

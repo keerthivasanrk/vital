@@ -8,7 +8,13 @@ import type {
   TodayWorkoutSummary,
 } from "@/src/components/today/todayTypes";
 import { useOptionalToast } from "@/src/components/ui/Toast";
-import { type FeedPost, type HydrationToday, type ScheduleItem, vitalClient } from "@/src/lib/api";
+import {
+  type FeedPost,
+  type HydrationToday,
+  type RecoveryOverviewResponse,
+  type ScheduleItem,
+  vitalClient,
+} from "@/src/lib/api";
 import { triggerHaptic } from "@/src/lib/haptics";
 import {
   listQueuedEvidence,
@@ -16,6 +22,15 @@ import {
   removeQueuedEvidence,
 } from "@/src/lib/offlineQueue";
 import { isMissionDone, resolveActivityXpCode } from "@/src/lib/schedule";
+
+function fetchRecoverySafely(): Promise<RecoveryOverviewResponse | null> {
+  try {
+    const maybe = vitalClient.getRecoveryOverview?.();
+    return maybe && typeof maybe.catch === "function" ? maybe.catch(() => null) : Promise.resolve(null);
+  } catch {
+    return Promise.resolve(null);
+  }
+}
 
 export type {
   TodayChallengeSummary,
@@ -35,6 +50,7 @@ export function useTodayState() {
   const [hydration, setHydration] = useState<HydrationToday | null>(null);
   const [gamif, setGamif] = useState<TodayGamificationProfile | null>(null);
   const [workout, setWorkout] = useState<TodayWorkoutSummary | null>(null);
+  const [recovery, setRecovery] = useState<RecoveryOverviewResponse | null>(null);
   const [challenges, setChallenges] = useState<TodayChallengeSummary[]>([]);
   const [feedMoves, setFeedMoves] = useState<FeedPost[]>([]);
   const [notifications, setNotifications] = useState<TodayNotificationItem[]>([]);
@@ -56,13 +72,14 @@ export function useTodayState() {
   const loadToday = useCallback(async () => {
     setError(null);
     try {
-      const [schedRes, nutrRes, hydRes, gamifRes, wRes, chRes, feedRes, notifRes, queued] =
+      const [schedRes, nutrRes, hydRes, gamifRes, wRes, recRes, chRes, feedRes, notifRes, queued] =
         await Promise.all([
           vitalClient.getDailySchedule(),
           vitalClient.getNutritionSummary(),
           vitalClient.getHydrationToday(),
           vitalClient.getGamificationProfile(),
           vitalClient.getTodayWorkout(),
+          fetchRecoverySafely(),
           vitalClient.getChallenges(),
           vitalClient.getFeed("for_you"),
           vitalClient.getNotifications(),
@@ -73,6 +90,7 @@ export function useTodayState() {
       setHydration(hydRes);
       setGamif(gamifRes);
       setWorkout(wRes.session);
+      setRecovery(recRes);
       setChallenges(chRes);
       setFeedMoves(feedRes.items.slice(0, 6));
       setNotifications(notifRes);
@@ -181,9 +199,9 @@ export function useTodayState() {
 
   const completedCount = schedule.filter((s) => isMissionDone(s.status)).length;
   const totalCount = schedule.length || 1;
-  const isRestDay = schedule.some(
-    (s) => s.activity_type === "recovery" && s.title.includes("Recovery Day")
-  );
+  const isRestDay =
+    Boolean(recovery?.is_planned_recovery_day) ||
+    schedule.some((s) => s.activity_type === "recovery" && s.title.includes("Recovery Day"));
   const momentumPct = isRestDay ? 1 : completedCount / totalCount;
   const primaryStreak = gamif?.streaks?.[0]?.current_count ?? 0;
   const graceDaysRemaining = gamif?.streaks?.[0]?.recovery_grace_days_remaining ?? 0;
@@ -202,43 +220,14 @@ export function useTodayState() {
     nutrition,
     hydration,
     gamif,
-    workout,
-    challenges,
-    feedMoves,
-    notifications,
-    showAllMissions,
-    setShowAllMissions,
-    showDoneMissions,
-    setShowDoneMissions,
-    completingItemId,
-    loggingWaterMl,
-    showMomentumInfo,
-    setShowMomentumInfo,
-    showNotifications,
-    setShowNotifications,
-    rescheduleTarget,
-    setRescheduleTarget,
-    queuedEvidence,
-    syncingQueue,
-    completedCount,
-    isRestDay,
-    momentumPct,
-    primaryStreak,
-    graceDaysRemaining,
-    todayXpEarned,
-    vitaDismissed,
-    dismissVitaTip: () => setVitaDismissed(true),
-    selectedReflection,
-    setSelectedReflection,
-    dayWrapPreviewOpen,
+    workout, recovery, challenges, feedMoves, notifications, showAllMissions, setShowAllMissions,
+    showDoneMissions, setShowDoneMissions, completingItemId, loggingWaterMl, showMomentumInfo,
+    setShowMomentumInfo, showNotifications, setShowNotifications, rescheduleTarget, setRescheduleTarget,
+    queuedEvidence, syncingQueue, completedCount, isRestDay, momentumPct, primaryStreak,
+    graceDaysRemaining, todayXpEarned, vitaDismissed, dismissVitaTip: () => setVitaDismissed(true),
+    selectedReflection, setSelectedReflection, dayWrapPreviewOpen,
     toggleDayWrapPreview: () => setDayWrapPreviewOpen((prev) => !prev),
-    loadToday,
-    refreshToday,
-    handleAdapt,
-    handleMarkDone,
-    handleQuickHydration: handleQuickWater,
-    handleQuickWater,
-    syncOfflineQueue,
-    handleCheerPost,
+    loadToday, refreshToday, handleAdapt, handleMarkDone,
+    handleQuickHydration: handleQuickWater, handleQuickWater, syncOfflineQueue, handleCheerPost,
   };
 }

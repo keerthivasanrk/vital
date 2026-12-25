@@ -72,6 +72,55 @@
         "title": "ActivityLogRequest",
         "type": "object"
       },
+      "AlternativeExerciseItem": {
+        "description": "Resolved cross-reference for an exercise alternative.",
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "difficulty": {
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "equipment": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Equipment",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pose_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pose Key"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "difficulty",
+          "equipment",
+          "pose_key"
+        ],
+        "title": "AlternativeExerciseItem",
+        "type": "object"
+      },
       "AuraPlanResponse": {
         "properties": {
           "active_target": {
@@ -1048,6 +1097,293 @@
         "title": "EvidenceSubmitRequest",
         "type": "object"
       },
+      "ExerciseDetailResponse": {
+        "description": "Full exercise detail payload returned by GET /workouts/exercises/{exercise_id}.",
+        "properties": {
+          "alternative_exercises": {
+            "items": {
+              "$ref": "#/components/schemas/AlternativeExerciseItem"
+            },
+            "title": "Alternative Exercises",
+            "type": "array"
+          },
+          "alternatives": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "common_mistakes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Common Mistakes",
+            "type": "array"
+          },
+          "contraindications": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Contraindications",
+            "type": "array"
+          },
+          "demonstration_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demonstration Url"
+          },
+          "difficulty": {
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "equipment": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Equipment",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "instructions": {
+            "title": "Instructions",
+            "type": "string"
+          },
+          "muscle_groups": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Muscle Groups",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pose_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pose Key"
+          },
+          "progression_chain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progression Chain"
+          },
+          "progression_order": {
+            "title": "Progression Order",
+            "type": "integer"
+          },
+          "progression_siblings": {
+            "items": {
+              "$ref": "#/components/schemas/ProgressionSiblingItem"
+            },
+            "title": "Progression Siblings",
+            "type": "array"
+          },
+          "rest_seconds": {
+            "title": "Rest Seconds",
+            "type": "integer"
+          },
+          "restrictions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restrictions"
+          },
+          "setup_cues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Setup Cues",
+            "type": "array"
+          },
+          "suggested_reps": {
+            "title": "Suggested Reps",
+            "type": "string"
+          },
+          "suggested_sets": {
+            "title": "Suggested Sets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "muscle_groups",
+          "difficulty",
+          "equipment",
+          "suggested_sets",
+          "suggested_reps",
+          "rest_seconds",
+          "alternatives",
+          "progression_chain",
+          "progression_order",
+          "setup_cues",
+          "common_mistakes",
+          "contraindications",
+          "pose_key",
+          "instructions",
+          "demonstration_url",
+          "restrictions",
+          "progression_siblings",
+          "alternative_exercises"
+        ],
+        "title": "ExerciseDetailResponse",
+        "type": "object"
+      },
+      "ExerciseListItem": {
+        "description": "Serialized summary record returned by GET /workouts/exercises.",
+        "properties": {
+          "alternatives": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "common_mistakes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Common Mistakes",
+            "type": "array"
+          },
+          "contraindications": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Contraindications",
+            "type": "array"
+          },
+          "difficulty": {
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "equipment": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Equipment",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "muscle_groups": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Muscle Groups",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pose_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pose Key"
+          },
+          "progression_chain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progression Chain"
+          },
+          "progression_order": {
+            "title": "Progression Order",
+            "type": "integer"
+          },
+          "rest_seconds": {
+            "title": "Rest Seconds",
+            "type": "integer"
+          },
+          "setup_cues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Setup Cues",
+            "type": "array"
+          },
+          "suggested_reps": {
+            "title": "Suggested Reps",
+            "type": "string"
+          },
+          "suggested_sets": {
+            "title": "Suggested Sets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "muscle_groups",
+          "difficulty",
+          "equipment",
+          "suggested_sets",
+          "suggested_reps",
+          "rest_seconds",
+          "alternatives",
+          "progression_chain",
+          "progression_order",
+          "setup_cues",
+          "common_mistakes",
+          "contraindications",
+          "pose_key"
+        ],
+        "title": "ExerciseListItem",
+        "type": "object"
+      },
       "FeatureFlagUpdateRequest": {
         "properties": {
           "description": {
@@ -1597,6 +1933,35 @@
             "title": "Amount Ml",
             "type": "integer"
           },
+          "beverage_type": {
+            "default": "water",
+            "enum": [
+              "water",
+              "ors_electrolyte",
+              "coconut_water",
+              "milk",
+              "buttermilk",
+              "tea",
+              "coffee",
+              "custom"
+            ],
+            "title": "Beverage Type",
+            "type": "string"
+          },
+          "electrolytes": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electrolytes"
+          },
           "evidence_id": {
             "anyOf": [
               {
@@ -1607,12 +1972,90 @@
               }
             ],
             "title": "Evidence Id"
+          },
+          "hydration_factor": {
+            "anyOf": [
+              {
+                "maximum": 1.5,
+                "minimum": 0.5,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hydration Factor"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 280,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
           }
         },
         "required": [
           "amount_ml"
         ],
         "title": "HydrationLogRequest",
+        "type": "object"
+      },
+      "HydrationPresetUpsertRequest": {
+        "properties": {
+          "beverage_type": {
+            "default": "water",
+            "enum": [
+              "water",
+              "ors_electrolyte",
+              "coconut_water",
+              "milk",
+              "buttermilk",
+              "tea",
+              "coffee",
+              "custom"
+            ],
+            "title": "Beverage Type",
+            "type": "string"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "is_default": {
+            "default": false,
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "label": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "volume_ml": {
+            "maximum": 3000.0,
+            "minimum": 25.0,
+            "title": "Volume Ml",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "volume_ml"
+        ],
+        "title": "HydrationPresetUpsertRequest",
         "type": "object"
       },
       "InboxMessageCreateRequest": {
@@ -2367,6 +2810,24 @@
         "title": "OnboardingStageRequest",
         "type": "object"
       },
+      "PlannedRecoveryDayRequest": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 280,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "PlannedRecoveryDayRequest",
+        "type": "object"
+      },
       "PostCreateRequest": {
         "properties": {
           "achievement_card": {
@@ -2441,6 +2902,35 @@
         "title": "PostCreateRequest",
         "type": "object"
       },
+      "ProgressionSiblingItem": {
+        "description": "Ordered step inside an exercise's progression ladder.",
+        "properties": {
+          "difficulty": {
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "progression_order": {
+            "title": "Progression Order",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "difficulty",
+          "progression_order"
+        ],
+        "title": "ProgressionSiblingItem",
+        "type": "object"
+      },
       "ReactionRequest": {
         "properties": {
           "reaction_type": {
@@ -2450,6 +2940,60 @@
           }
         },
         "title": "ReactionRequest",
+        "type": "object"
+      },
+      "ReadinessCheckinRequest": {
+        "properties": {
+          "checkin_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkin Date"
+          },
+          "resting_hr_delta": {
+            "anyOf": [
+              {
+                "maximum": 80.0,
+                "minimum": -40.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resting Hr Delta"
+          },
+          "sleep_hours": {
+            "maximum": 24.0,
+            "minimum": 0.0,
+            "title": "Sleep Hours",
+            "type": "number"
+          },
+          "soreness_1_to_5": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Soreness 1 To 5",
+            "type": "integer"
+          },
+          "stress_1_to_5": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Stress 1 To 5",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sleep_hours",
+          "soreness_1_to_5",
+          "stress_1_to_5"
+        ],
+        "title": "ReadinessCheckinRequest",
         "type": "object"
       },
       "RecipeCreateRequest": {
@@ -2638,6 +3182,46 @@
           }
         },
         "title": "RecipeUpdateRequest",
+        "type": "object"
+      },
+      "RecoverySessionCreateRequest": {
+        "properties": {
+          "duration_minutes": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Minutes"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 280,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "protocol_key": {
+            "maxLength": 64,
+            "minLength": 2,
+            "title": "Protocol Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "protocol_key"
+        ],
+        "title": "RecoverySessionCreateRequest",
         "type": "object"
       },
       "RefreshRequest": {
@@ -3002,6 +3586,32 @@
             "title": "Reps",
             "type": "integer"
           },
+          "rir": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rir"
+          },
+          "rpe": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rpe"
+          },
           "set_number": {
             "maximum": 50.0,
             "minimum": 1.0,
@@ -3021,6 +3631,79 @@
           "set_number"
         ],
         "title": "SetLogInput",
+        "type": "object"
+      },
+      "SleepLogCreateRequest": {
+        "properties": {
+          "bedtime_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bedtime Utc"
+          },
+          "duration_hours": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 24.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Hours"
+          },
+          "log_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log Date"
+          },
+          "quality_1_to_5": {
+            "default": 3,
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Quality 1 To 5",
+            "type": "integer"
+          },
+          "source": {
+            "default": "manual",
+            "enum": [
+              "manual",
+              "healthkit",
+              "health_connect",
+              "wearable"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "wake_time_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wake Time Utc"
+          }
+        },
+        "title": "SleepLogCreateRequest",
         "type": "object"
       },
       "StoryCreateRequest": {
@@ -4192,6 +4875,174 @@
         "title": "VoiceMealParseRequest",
         "type": "object"
       },
+      "WearableSyncItem": {
+        "properties": {
+          "bedtime_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bedtime Utc"
+          },
+          "data_kind": {
+            "enum": [
+              "workout",
+              "running",
+              "cycling",
+              "walking",
+              "hydration",
+              "sleep",
+              "steps"
+            ],
+            "title": "Data Kind",
+            "type": "string"
+          },
+          "distance_km": {
+            "default": 0.0,
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Distance Km",
+            "type": "number"
+          },
+          "duration_minutes": {
+            "default": 0,
+            "maximum": 1440.0,
+            "minimum": 0.0,
+            "title": "Duration Minutes",
+            "type": "integer"
+          },
+          "external_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "External Id",
+            "type": "string"
+          },
+          "gps_summary": {
+            "additionalProperties": true,
+            "title": "Gps Summary",
+            "type": "object"
+          },
+          "hydration_ml": {
+            "default": 0,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Hydration Ml",
+            "type": "integer"
+          },
+          "log_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log Date"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 280,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "quality_1_to_5": {
+            "default": 3,
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Quality 1 To 5",
+            "type": "integer"
+          },
+          "recorded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded At"
+          },
+          "sleep_hours": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 24.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleep Hours"
+          },
+          "steps": {
+            "default": 0,
+            "maximum": 200000.0,
+            "minimum": 0.0,
+            "title": "Steps",
+            "type": "integer"
+          },
+          "wake_time_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wake Time Utc"
+          }
+        },
+        "required": [
+          "external_id",
+          "data_kind"
+        ],
+        "title": "WearableSyncItem",
+        "type": "object"
+      },
+      "WearableSyncRequest": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WearableSyncItem"
+            },
+            "maxItems": 100,
+            "title": "Items",
+            "type": "array"
+          },
+          "provider": {
+            "enum": [
+              "apple_health",
+              "health_connect",
+              "manual_bridge"
+            ],
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider"
+        ],
+        "title": "WearableSyncRequest",
+        "type": "object"
+      },
       "WorkoutGenerateRequest": {
         "properties": {
           "calisthenics_baseline": {
@@ -4218,6 +5069,17 @@
               }
             ],
             "title": "Confirm"
+          },
+          "is_deload": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Deload"
           },
           "preview_only": {
             "default": false,
@@ -4246,7 +5108,12 @@
                   "home",
                   "cardio",
                   "yoga",
-                  "general_fitness"
+                  "general_fitness",
+                  "running",
+                  "cycling",
+                  "walking",
+                  "mobility",
+                  "sports"
                 ],
                 "type": "string"
               },
@@ -4255,6 +5122,13 @@
               }
             ],
             "title": "Training Style"
+          },
+          "week_number": {
+            "default": 1,
+            "maximum": 52.0,
+            "minimum": 1.0,
+            "title": "Week Number",
+            "type": "integer"
           },
           "weekly_days": {
             "default": 4,
@@ -4280,6 +5154,19 @@
             ],
             "title": "Evidence Id"
           },
+          "perceived_rpe": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perceived Rpe"
+          },
           "planned_exercises": {
             "anyOf": [
               {
@@ -4294,6 +5181,18 @@
               }
             ],
             "title": "Planned Exercises"
+          },
+          "session_notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Notes"
           },
           "sets": {
             "anyOf": [
@@ -5232,6 +6131,80 @@
         "summary": "Get Recommendations",
         "tags": [
           "ai-coach"
+        ]
+      }
+    },
+    "/api/v1/fitness/wearable-sync": {
+      "get": {
+        "operationId": "get_wearable_sync_api_v1_fitness_wearable_sync_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Wearable Sync Api V1 Fitness Wearable Sync Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Wearable Sync",
+        "tags": [
+          "fitness-sync"
+        ]
+      },
+      "post": {
+        "operationId": "post_wearable_sync_api_v1_fitness_wearable_sync_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WearableSyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Wearable Sync Api V1 Fitness Wearable Sync Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Wearable Sync",
+        "tags": [
+          "fitness-sync"
         ]
       }
     },
@@ -6836,6 +7809,59 @@
         ]
       }
     },
+    "/api/v1/nutrition/hydration/history": {
+      "get": {
+        "operationId": "hydration_history_api_v1_nutrition_hydration_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Hydration History Api V1 Nutrition Hydration History Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hydration History",
+        "tags": [
+          "nutrition",
+          "nutrition-hydration"
+        ]
+      }
+    },
     "/api/v1/nutrition/hydration/log": {
       "post": {
         "operationId": "hydration_log_api_v1_nutrition_hydration_log_post",
@@ -6898,7 +7924,235 @@
         ],
         "summary": "Hydration Log",
         "tags": [
-          "nutrition"
+          "nutrition",
+          "nutrition-hydration"
+        ]
+      }
+    },
+    "/api/v1/nutrition/hydration/log/{entry_id}": {
+      "delete": {
+        "operationId": "hydration_delete_api_v1_nutrition_hydration_log__entry_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Hydration Delete Api V1 Nutrition Hydration Log  Entry Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hydration Delete",
+        "tags": [
+          "nutrition",
+          "nutrition-hydration"
+        ]
+      }
+    },
+    "/api/v1/nutrition/hydration/presets": {
+      "get": {
+        "operationId": "hydration_presets_list_api_v1_nutrition_hydration_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Hydration Presets List Api V1 Nutrition Hydration Presets Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hydration Presets List",
+        "tags": [
+          "nutrition",
+          "nutrition-hydration"
+        ]
+      },
+      "post": {
+        "operationId": "hydration_presets_upsert_api_v1_nutrition_hydration_presets_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HydrationPresetUpsertRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Hydration Presets Upsert Api V1 Nutrition Hydration Presets Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hydration Presets Upsert",
+        "tags": [
+          "nutrition",
+          "nutrition-hydration"
+        ]
+      }
+    },
+    "/api/v1/nutrition/hydration/presets/{preset_id}": {
+      "delete": {
+        "operationId": "hydration_presets_delete_api_v1_nutrition_hydration_presets__preset_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "preset_id",
+            "required": true,
+            "schema": {
+              "title": "Preset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Hydration Presets Delete Api V1 Nutrition Hydration Presets  Preset Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hydration Presets Delete",
+        "tags": [
+          "nutrition",
+          "nutrition-hydration"
+        ]
+      }
+    },
+    "/api/v1/nutrition/hydration/reminders": {
+      "get": {
+        "operationId": "hydration_reminders_api_v1_nutrition_hydration_reminders_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "hot_climate",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Hot Climate",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Hydration Reminders Api V1 Nutrition Hydration Reminders Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hydration Reminders",
+        "tags": [
+          "nutrition",
+          "nutrition-hydration"
         ]
       }
     },
@@ -6926,6 +8180,24 @@
               "minimum": 0,
               "title": "Exercise Minutes",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "clinician_limit_ml",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 6000,
+                  "minimum": 500,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Clinician Limit Ml"
             }
           }
         ],
@@ -6960,7 +8232,8 @@
         ],
         "summary": "Hydration Today",
         "tags": [
-          "nutrition"
+          "nutrition",
+          "nutrition-hydration"
         ]
       }
     },
@@ -8481,6 +9754,333 @@
         "summary": "Request Export",
         "tags": [
           "privacy-dpdp"
+        ]
+      }
+    },
+    "/api/v1/recovery/overview": {
+      "get": {
+        "operationId": "recovery_overview_api_v1_recovery_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Recovery Overview Api V1 Recovery Overview Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Recovery Overview",
+        "tags": [
+          "recovery"
+        ]
+      }
+    },
+    "/api/v1/recovery/planned-day": {
+      "post": {
+        "operationId": "recovery_planned_day_api_v1_recovery_planned_day_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlannedRecoveryDayRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Recovery Planned Day Api V1 Recovery Planned Day Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Recovery Planned Day",
+        "tags": [
+          "recovery"
+        ]
+      }
+    },
+    "/api/v1/recovery/readiness": {
+      "get": {
+        "operationId": "readiness_list_api_v1_recovery_readiness_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 14,
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Readiness List Api V1 Recovery Readiness Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Readiness List",
+        "tags": [
+          "recovery"
+        ]
+      },
+      "post": {
+        "operationId": "readiness_submit_api_v1_recovery_readiness_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadinessCheckinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Readiness Submit Api V1 Recovery Readiness Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Readiness Submit",
+        "tags": [
+          "recovery"
+        ]
+      }
+    },
+    "/api/v1/recovery/sessions": {
+      "post": {
+        "operationId": "recovery_session_create_api_v1_recovery_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecoverySessionCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Recovery Session Create Api V1 Recovery Sessions Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Recovery Session Create",
+        "tags": [
+          "recovery"
+        ]
+      }
+    },
+    "/api/v1/recovery/sleep": {
+      "get": {
+        "operationId": "sleep_list_api_v1_recovery_sleep_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 14,
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Sleep List Api V1 Recovery Sleep Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sleep List",
+        "tags": [
+          "recovery"
+        ]
+      },
+      "post": {
+        "operationId": "sleep_create_api_v1_recovery_sleep_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SleepLogCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Sleep Create Api V1 Recovery Sleep Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sleep Create",
+        "tags": [
+          "recovery"
         ]
       }
     },
@@ -10457,8 +12057,129 @@
         ]
       }
     },
+    "/api/v1/workouts/activities/history": {
+      "get": {
+        "operationId": "list_activity_history_api_v1_workouts_activities_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 14,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "activity_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Activity Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Activity History Api V1 Workouts Activities History Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Activity History",
+        "tags": [
+          "workouts"
+        ]
+      }
+    },
+    "/api/v1/workouts/analytics": {
+      "get": {
+        "operationId": "get_analytics_api_v1_workouts_analytics_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Analytics Api V1 Workouts Analytics Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Analytics",
+        "tags": [
+          "workouts"
+        ]
+      }
+    },
     "/api/v1/workouts/exercises": {
       "get": {
+        "description": "List and filter exercises across modalities with biomechanical setup cues and pose keys.",
         "operationId": "list_exercises_api_v1_workouts_exercises_get",
         "parameters": [
           {
@@ -10492,6 +12213,66 @@
               ],
               "title": "Progression Chain"
             }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "equipment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Equipment"
+            }
+          },
+          {
+            "in": "query",
+            "name": "difficulty",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Difficulty"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -10500,8 +12281,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "additionalProperties": true,
-                    "type": "object"
+                    "$ref": "#/components/schemas/ExerciseListItem"
                   },
                   "title": "Response List Exercises Api V1 Workouts Exercises Get",
                   "type": "array"
@@ -10522,6 +12302,49 @@
           }
         },
         "summary": "List Exercises",
+        "tags": [
+          "workouts"
+        ]
+      }
+    },
+    "/api/v1/workouts/exercises/{exercise_id}": {
+      "get": {
+        "description": "Return full detail, ordered progression siblings, and matched alternatives for one exercise.",
+        "operationId": "get_exercise_detail_endpoint_api_v1_workouts_exercises__exercise_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exercise_id",
+            "required": true,
+            "schema": {
+              "title": "Exercise Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Exercise Detail Endpoint",
         "tags": [
           "workouts"
         ]
@@ -10733,7 +12556,82 @@
         ]
       }
     },
+    "/api/v1/workouts/sessions/week": {
+      "get": {
+        "operationId": "get_weekly_sessions_api_v1_workouts_sessions_week_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Weekly Sessions Api V1 Workouts Sessions Week Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Weekly Sessions",
+        "tags": [
+          "workouts"
+        ]
+      }
+    },
     "/api/v1/workouts/sessions/{session_id}": {
+      "get": {
+        "operationId": "get_session_detail_api_v1_workouts_sessions__session_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Session Detail Api V1 Workouts Sessions  Session Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Session Detail",
+        "tags": [
+          "workouts"
+        ]
+      },
       "put": {
         "operationId": "update_session_api_v1_workouts_sessions__session_id__put",
         "parameters": [

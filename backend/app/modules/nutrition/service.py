@@ -15,7 +15,18 @@ from app.modules.nutrition.challenges import (
     log_clean_plate_day,
     log_supplement_fasting,
 )
-from app.modules.nutrition.hydration import get_hydration_today, log_hydration_entry
+from app.modules.nutrition.hydration import (
+    delete_hydration_entry,
+    get_hydration_history,
+    get_hydration_today,
+    log_hydration_entry,
+)
+from app.modules.nutrition.hydration_presets import (
+    delete_hydration_preset,
+    list_hydration_presets,
+    upsert_hydration_preset,
+)
+from app.modules.nutrition.hydration_reminders import get_hydration_reminders
 from app.modules.nutrition.meal_history import (
     copy_yesterday_meals,
     get_meal_detail,
@@ -59,17 +70,22 @@ __all__ = [
     "compute_recipe_totals",
     "copy_yesterday_meals",
     "create_recipe",
+    "delete_hydration_entry",
+    "delete_hydration_preset",
     "delete_meal",
     "estimate_bowl_for_food",
     "get_clean_plate_status",
     "get_daily_nutrition_summary",
     "get_food_detail",
+    "get_hydration_history",
+    "get_hydration_reminders",
     "get_hydration_today",
     "get_meal_detail",
     "get_next_meal_suggestions",
     "get_nutrition_history",
     "get_or_generate_meal_plan",
     "get_user_utensils",
+    "list_hydration_presets",
     "list_recipes",
     "list_supplement_fasting_logs",
     "list_user_recipes",
@@ -92,6 +108,7 @@ __all__ = [
     "swap_meal_plan_item",
     "update_meal",
     "update_recipe",
+    "upsert_hydration_preset",
     "upsert_user_utensils",
 ]
 

@@ -19,6 +19,13 @@ from app.modules.fitness.models import (
     WorkoutSession,
     WorkoutSet,
 )
+from app.modules.fitness.models_recovery import (
+    HydrationPreset,
+    ReadinessCheckin,
+    RecoverySession,
+    SleepLog,
+    WearableSyncEvent,
+)
 from app.modules.gamification.models import (
     Achievement,
     Challenge,

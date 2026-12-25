@@ -143,6 +143,7 @@ export default function TodayScreen() {
               nutrition={state.nutrition}
               hydration={state.hydration}
               workout={state.workout}
+              recovery={state.recovery}
               loggingWaterMl={state.loggingWaterMl}
               onQuickWater={(ml) => void state.handleQuickWater(ml)}
             />

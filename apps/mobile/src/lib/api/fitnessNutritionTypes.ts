@@ -74,12 +74,22 @@ export interface WorkoutPlanDay {
 export interface WorkoutPlanProposalResponse {
   readonly status: "proposal";
   readonly applied: false;
+  readonly week_number?: number;
+  readonly is_deload?: boolean;
+  readonly readiness_adjustment?: {
+    readonly band: string;
+    readonly score: number;
+    readonly recommendation: string;
+    readonly suggested_action: string;
+    readonly hint: string;
+  } | null;
   readonly proposal: {
     readonly title: string;
     readonly primary_objective: string;
     readonly training_style: string;
     readonly weekly_days: number;
     readonly session_minutes: number;
+    readonly is_deload?: boolean;
     readonly plan_structure: WorkoutPlanDay[];
   };
   readonly diff: {
@@ -90,6 +100,7 @@ export interface WorkoutPlanProposalResponse {
     readonly previous_weekly_days: number | null;
     readonly new_weekly_days: number;
     readonly cancels_today_session_ids: string[];
+    readonly cancels_future_session_ids?: string[];
   };
 }
 
@@ -190,7 +201,7 @@ export interface HydrationToday {
   readonly remaining_ml: number;
   readonly basis: string;
   readonly measurement_disclaimer: string;
-  readonly timeline: {
+  readonly timeline: readonly {
     readonly id: string;
     readonly amount_ml: number;
     readonly evidence_id: string | null;

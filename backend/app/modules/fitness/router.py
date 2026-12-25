@@ -1,4 +1,4 @@
-"""API routes for Workouts, Exercises, Calisthenics Progressions, Activities, PRs, and Daily Planner."""
+"""API routes for Workouts, Exercises, Analytics, Sessions, Activities, PRs, and Daily Planner."""
 
 from typing import Any
 
@@ -10,51 +10,22 @@ from app.core.database import format_utc_iso, get_db
 from app.core.outbox import execute_idempotent
 from app.core.permissions import get_current_user
 from app.modules.fitness import service
-from app.modules.fitness.models import Exercise, PersonalRecord, WorkoutPlan
+from app.modules.fitness.models import PersonalRecord, WorkoutPlan
+from app.modules.fitness.router_catalog import exercise_catalog_router
 from app.modules.fitness.schemas import (
     ActivityLogRequest,
     RescheduleRequest,
+    WearableSyncRequest,
     WorkoutGenerateRequest,
     WorkoutSessionUpdateRequest,
 )
+from app.modules.fitness.wearable_sync import list_wearable_sync_status, sync_wearable_events
 from app.modules.identity.models import User
 
 workouts_router = APIRouter(prefix="/workouts", tags=["workouts"])
+workouts_router.include_router(exercise_catalog_router)
+fitness_sync_router = APIRouter(prefix="/fitness", tags=["fitness-sync"])
 planner_router = APIRouter(prefix="/planner", tags=["daily-planner"])
-
-
-@workouts_router.get("/exercises")
-def list_exercises(
-    category: str | None = Query(default=None),
-    progression_chain: str | None = Query(default=None),
-    db: Session = Depends(get_db),
-) -> list[dict[str, Any]]:
-    service.seed_exercise_library(db)
-    stmt = select(Exercise)
-    if category:
-        stmt = stmt.where(Exercise.category == category)
-    if progression_chain:
-        stmt = stmt.where(Exercise.progression_chain == progression_chain).order_by(
-            Exercise.progression_order.asc()
-        )
-    rows = db.scalars(stmt).all()
-    return [
-        {
-            "id": e.id,
-            "name": e.name,
-            "category": e.category,
-            "muscle_groups": e.muscle_groups,
-            "difficulty": e.difficulty,
-            "equipment": e.equipment,
-            "suggested_sets": e.suggested_sets,
-            "suggested_reps": e.suggested_reps,
-            "rest_seconds": e.rest_seconds,
-            "alternatives": e.alternatives,
-            "progression_chain": e.progression_chain,
-            "progression_order": e.progression_order,
-        }
-        for e in rows
-    ]
 
 
 @workouts_router.get("/plans")
@@ -123,11 +94,38 @@ def get_today_workout(
             "title": session.title,
             "training_style": session.training_style,
             "status": session.status,
+            "is_deload": session.is_deload,
+            "readiness_adjusted": session.readiness_adjusted,
             "planned_exercises": session.planned_exercises,
             "started_at": format_utc_iso(session.started_at),
             "completed_at": format_utc_iso(session.completed_at),
         }
     }
+
+
+@workouts_router.get("/analytics")
+def get_analytics(
+    days: int = Query(default=30, ge=1, le=365),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return service.compute_training_analytics(db, user.id, days=days)
+
+
+@workouts_router.get("/sessions/week")
+def get_weekly_sessions(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> dict[str, Any]:
+    return service.list_weekly_sessions(db, user)
+
+
+@workouts_router.get("/sessions/{session_id}")
+def get_session_detail(
+    session_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return service.get_workout_session_detail(db, user, session_id)
 
 
 @workouts_router.put("/sessions/{session_id}")
@@ -140,6 +138,16 @@ def update_session(
     return service.update_workout_session(db, user, session_id, payload)
 
 
+@workouts_router.get("/activities/history")
+def list_activity_history(
+    days: int = Query(default=14, ge=1, le=365),
+    activity_type: str | None = Query(default=None),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return service.get_activity_history(db, user, days=days, activity_type=activity_type)
+
+
 @workouts_router.post("/activities", status_code=status.HTTP_201_CREATED)
 def log_activity(
     payload: ActivityLogRequest,
@@ -147,17 +155,7 @@ def log_activity(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     act = service.log_activity(db, user, payload)
-    return {
-        "id": act.id,
-        "activity_type": act.activity_type,
-        "duration_minutes": act.duration_minutes,
-        "distance_km": act.distance_km,
-        "steps": act.steps,
-        "hydration_ml": act.hydration_ml,
-        "sensor_supported": act.sensor_supported,
-        "evidence_id": act.evidence_id,
-        "recorded_at": format_utc_iso(act.recorded_at),
-    }
+    return service.serialize_activity(act)
 
 
 @workouts_router.get("/personal-records")
@@ -222,3 +220,19 @@ def skip_mission(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return service.skip_schedule_item(db, user, item_id)
+
+
+@fitness_sync_router.get("/wearable-sync")
+def get_wearable_sync(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> dict[str, Any]:
+    return list_wearable_sync_status(db, user)
+
+
+@fitness_sync_router.post("/wearable-sync", status_code=status.HTTP_201_CREATED)
+def post_wearable_sync(
+    payload: WearableSyncRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return sync_wearable_events(db, user, payload)

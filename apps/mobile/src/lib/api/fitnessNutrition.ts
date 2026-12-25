@@ -1,36 +1,54 @@
 import { createFitnessNutritionPhase3Methods } from "@/src/lib/api/fitnessNutritionPhase3";
+import { createFitnessNutritionPhase4Methods } from "@/src/lib/api/fitnessNutritionPhase4";
 import { VitalHttpTransport } from "@/src/lib/api/httpClient";
 import type {
   FoodRecognitionInput,
   FoodRecognitionResponse,
-  HydrationToday,
   MealCreateInput,
   NutritionSummary,
+  PersonalRecordItem,
   PlannerCompleteResponse,
   PlannerSkipResponse,
   ScheduleItem,
+  TodayWorkoutSessionItem,
   WorkoutGenerateInput,
   WorkoutPlanConfirmResponse,
   WorkoutPlanProposalResponse,
+  WorkoutSessionPatchInput,
   WorkoutSessionUpdateInput,
+  WorkoutSessionUpdateResponse,
+  WorkoutSetPatch,
 } from "@/src/lib/api/types";
 
-export interface WorkoutSetPatch {
-  readonly exercise_id?: string | null;
-  readonly exercise_name: string;
-  readonly set_number: number;
-  readonly reps?: number;
-  readonly weight_kg?: number;
-  readonly duration_seconds?: number;
-  readonly completed?: boolean;
-}
+export type { WorkoutSessionPatchInput, WorkoutSetPatch };
 
-export interface WorkoutSessionPatchInput {
-  readonly evidence_id?: string | null;
-  readonly planned_exercises?: readonly Record<string, unknown>[] | null;
-  readonly sets?: readonly WorkoutSetPatch[] | null;
-  readonly status?: WorkoutSessionUpdateInput["status"];
-  readonly switch_to_home?: boolean;
+function buildSessionPatchBody(payload: WorkoutSessionPatchInput): WorkoutSessionUpdateInput {
+  return {
+    ...(payload.evidence_id !== undefined ? { evidence_id: payload.evidence_id } : {}),
+    ...(payload.planned_exercises !== undefined
+      ? { planned_exercises: payload.planned_exercises?.map((item) => ({ ...item })) ?? null }
+      : {}),
+    ...(payload.sets !== undefined
+      ? {
+          sets:
+            payload.sets?.map((s) => ({
+              exercise_id: s.exercise_id,
+              exercise_name: s.exercise_name,
+              set_number: s.set_number,
+              reps: s.reps ?? 0,
+              weight_kg: s.weight_kg ?? 0,
+              duration_seconds: s.duration_seconds ?? 0,
+              completed: s.completed ?? true,
+              ...(s.rpe !== undefined ? { rpe: s.rpe } : {}),
+              ...(s.rir !== undefined ? { rir: s.rir } : {}),
+            })) ?? null,
+        }
+      : {}),
+    ...(payload.status !== undefined ? { status: payload.status } : {}),
+    ...(payload.session_notes !== undefined ? { session_notes: payload.session_notes } : {}),
+    ...(payload.perceived_rpe !== undefined ? { perceived_rpe: payload.perceived_rpe } : {}),
+    switch_to_home: payload.switch_to_home ?? false,
+  };
 }
 
 export function createFitnessNutritionMethods(transport: VitalHttpTransport) {
@@ -84,18 +102,26 @@ export function createFitnessNutritionMethods(transport: VitalHttpTransport) {
       >(`/workouts/exercises${qs}`);
     },
 
-    previewWorkoutPlan(payload: Omit<WorkoutGenerateInput, "preview_only" | "confirm">) {
+    previewWorkoutPlan(
+      payload: Omit<WorkoutGenerateInput, "preview_only" | "confirm" | "week_number"> & {
+        week_number?: number;
+      }
+    ) {
       return transport.requestOpenApi<WorkoutPlanProposalResponse>(
         transport.getOpenApiClient().POST("/api/v1/workouts/plan/generate", {
-          body: { ...payload, preview_only: true },
+          body: { week_number: 1, ...payload, preview_only: true },
         }) as Promise<{ data?: WorkoutPlanProposalResponse; error?: unknown; response: Response }>
       );
     },
 
-    confirmWorkoutPlan(payload: Omit<WorkoutGenerateInput, "preview_only" | "confirm">) {
+    confirmWorkoutPlan(
+      payload: Omit<WorkoutGenerateInput, "preview_only" | "confirm" | "week_number"> & {
+        week_number?: number;
+      }
+    ) {
       return transport.requestOpenApi<WorkoutPlanConfirmResponse>(
         transport.getOpenApiClient().POST("/api/v1/workouts/plan/confirm", {
-          body: { ...payload, preview_only: false, confirm: true },
+          body: { week_number: 1, ...payload, preview_only: false, confirm: true },
         }) as Promise<{ data?: WorkoutPlanConfirmResponse; error?: unknown; response: Response }>
       );
     },
@@ -111,61 +137,25 @@ export function createFitnessNutritionMethods(transport: VitalHttpTransport) {
 
     getTodayWorkout() {
       return transport.request<{
-        session: {
-          id: string;
-          title: string;
-          training_style: string;
-          status: string;
-          planned_exercises: { name: string; sets: number; reps: string; rest_seconds?: number; alternatives?: string[] }[];
-        } | null;
+        session: TodayWorkoutSessionItem | null;
       }>("/workouts/today");
     },
 
     updateWorkoutSession(sessionId: string, payload: WorkoutSessionPatchInput) {
-      const normalizedBody: WorkoutSessionUpdateInput = {
-        ...(payload.evidence_id !== undefined ? { evidence_id: payload.evidence_id } : {}),
-        ...(payload.planned_exercises !== undefined
-          ? {
-              planned_exercises: payload.planned_exercises
-                ? payload.planned_exercises.map((item) => ({ ...item }))
-                : null,
-            }
-          : {}),
-        ...(payload.sets !== undefined
-          ? {
-              sets: payload.sets
-                ? payload.sets.map((s) => ({
-                    exercise_id: s.exercise_id,
-                    exercise_name: s.exercise_name,
-                    set_number: s.set_number,
-                    reps: s.reps ?? 0,
-                    weight_kg: s.weight_kg ?? 0,
-                    duration_seconds: s.duration_seconds ?? 0,
-                    completed: s.completed ?? true,
-                  }))
-                : null,
-            }
-          : {}),
-        ...(payload.status !== undefined ? { status: payload.status } : {}),
-        switch_to_home: payload.switch_to_home ?? false,
-      };
-      return transport.request<{
-        id: string;
-        status: string;
-        xp_award?: { xp_amount?: number; verification_tier?: string; battle_eligible?: boolean } | null;
-      }>(`/workouts/sessions/${sessionId}`, {
+      return transport.request<WorkoutSessionUpdateResponse>(`/workouts/sessions/${sessionId}`, {
         method: "PUT",
-        body: JSON.stringify(normalizedBody),
+        body: JSON.stringify(buildSessionPatchBody(payload)),
       });
     },
 
     getPersonalRecords() {
-      return transport.request<{ id: string; exercise_name: string; value: number; record_type: string }[]>(
+      return transport.request<PersonalRecordItem[]>(
         "/workouts/personal-records"
       );
     },
 
     ...createFitnessNutritionPhase3Methods(transport),
+    ...createFitnessNutritionPhase4Methods(transport),
 
     recognizeFood(payload: Partial<FoodRecognitionInput>) {
       return transport.requestOpenApi<FoodRecognitionResponse>(
@@ -218,17 +208,6 @@ export function createFitnessNutritionMethods(transport: VitalHttpTransport) {
         remaining_calories: number;
         suggestions: { title: string; protein_g: number; calories: number; prep_minutes: number }[];
       }>("/nutrition/recommendations");
-    },
-
-    getHydrationToday(hotClimate = false) {
-      return transport.request<HydrationToday>(`/nutrition/hydration/today?hot_climate=${hotClimate}`);
-    },
-
-    logHydration(amount_ml: number, evidence_id?: string) {
-      return transport.request("/nutrition/hydration/log", {
-        method: "POST",
-        body: JSON.stringify({ amount_ml, evidence_id }),
-      });
     },
 
     startCaptureSession(activityType: string) {

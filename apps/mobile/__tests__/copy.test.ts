@@ -163,7 +163,7 @@ describe("copy enum formatters", () => {
     [
       "TrainingModality",
       formatModality,
-      ["gym", "home", "calisthenics", "running", "cycling", "yoga", "walking", "sports"],
+      ["gym", "home", "calisthenics", "running", "cycling", "yoga", "walking", "mobility", "sports"],
     ],
     [
       "ReferenceReviewStatus",

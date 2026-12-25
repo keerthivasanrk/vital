@@ -92,7 +92,11 @@ function RootNavigator({ fontsReady }: { readonly fontsReady: boolean }) {
         <Stack.Screen name="fuel/plan" options={{ title: "FUEL · Meal Plan" }} />
         <Stack.Screen name="fuel/meal/[id]" options={{ title: "FUEL · Meal Detail" }} />
         <Stack.Screen name="flow" options={{ title: "FLOW · Hydration" }} />
-        <Stack.Screen name="train" options={{ title: "TRAIN · Fitness Engine" }} />
+        <Stack.Screen name="rest" options={{ title: "REST · Sleep & Recovery" }} />
+        <Stack.Screen name="train/index" options={{ title: "TRAIN · Fitness Engine" }} />
+        <Stack.Screen name="train/library" options={{ title: "TRAIN · Exercise Library" }} />
+        <Stack.Screen name="train/exercise/[id]" options={{ title: "TRAIN · Exercise Guide" }} />
+        <Stack.Screen name="train/workout/[id]" options={{ title: "TRAIN · Workout Player" }} />
         <Stack.Screen name="battles" options={{ title: "Battles & Trophies" }} />
         <Stack.Screen name="account-centre" options={{ title: "Account Centre" }} />
         <Stack.Screen name="social-profile" options={{ title: "Athlete Profile" }} />
