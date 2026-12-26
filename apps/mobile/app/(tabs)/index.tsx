@@ -134,9 +134,11 @@ export default function TodayScreen() {
               workoutCompleted={state.workout?.status === "completed"}
               isRestDay={state.isRestDay}
               remainingMissionsCount={remainingMissionsCount}
+              proactiveInsight={state.proactiveInsight}
               dismissed={state.vitaDismissed}
               onDismiss={state.dismissVitaTip}
               onAskVita={() => router.push("/vita")}
+              onMuteCategory={(category) => void state.muteVitaCategory(category)}
             />
 
             <TodaySummaryCards

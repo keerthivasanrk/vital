@@ -12,6 +12,7 @@ from app.core.feature_flags import is_enabled, list_flags, set_flag
 from app.core.permissions import require_admin, require_moderator
 from app.modules.identity.models import User
 from app.modules.platform import service
+from app.modules.platform.admin_ai_routes import build_vita_ai_metrics
 from app.modules.social.models import Report
 from app.modules.verification.models import ActivityEvidence
 
@@ -173,5 +174,6 @@ def ai_monitoring_metrics(
             "accepted": accepted,
             "review_required": review_req,
             "avg_ai_confidence": round(float(avg_conf), 3),
-        }
+        },
+        "vita": build_vita_ai_metrics(db),
     }

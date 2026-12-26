@@ -169,3 +169,6 @@ export type { CollapsingHeaderProps } from "./CollapsingHeader";
 
 export { VitaQuickActionsSheet } from "./VitaQuickActionsSheet";
 export type { VitaQuickActionsSheetProps } from "./VitaQuickActionsSheet";
+
+export { VitaOrb } from "./VitaOrb";
+export type { VitaOrbProps, VitaOrbState } from "./VitaOrb";

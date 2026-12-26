@@ -6,13 +6,6 @@ from sqlalchemy.orm import Session
 from app.core.database import utcnow
 from app.core.outbox import IdempotencyKey, record_audit
 from app.core.storage import storage
-from app.modules.coach.models import (
-    CoachMemory,
-    CoachMessage,
-    CoachSession,
-    Recommendation,
-    RecommendationOutcome,
-)
 from app.modules.fitness.models import (
     ActivitySession,
     DailyScheduleItem,
@@ -67,6 +60,7 @@ from app.modules.nutrition.models import (
     UserFoodCorrection,
     UserUtensilPreset,
 )
+from app.modules.platform.dpdp_erasure_coach import erase_coach_and_vita_data
 from app.modules.platform.models import (
     AccountDeletionJob,
     DataExportJob,
@@ -178,11 +172,6 @@ def delete_user_account_dpdp(
         UserGoal,
         UserGoalHistory,
         ProgressRecord,
-        RecommendationOutcome,
-        Recommendation,
-        CoachMessage,
-        CoachSession,
-        CoachMemory,
         XpLedger,
         UserXpBalance,
         UserAchievement,
@@ -209,6 +198,7 @@ def delete_user_account_dpdp(
         RefreshToken,
     ):
         db.execute(delete(model).where(model.user_id == user.id))
+    erase_coach_and_vita_data(db, user.id)
 
     db.expire(user, ["profile", "preferences", "settings"])
     user.is_active = False

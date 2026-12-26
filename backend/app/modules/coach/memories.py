@@ -62,6 +62,29 @@ def save_memory(
     }
 
 
+def update_memory(db: Session, user: User, memory_id: str, memory_value: str) -> dict[str, Any]:
+    """Update the value of an existing VITA Coach memory owned by the user."""
+    require_health_consent(db, user.id)
+    row = db.get(CoachMemory, memory_id)
+    if not row or row.user_id != user.id:
+        raise VitalAppError(
+            status_code=404,
+            error_code="memory_not_found",
+            title="Memory Not Found",
+            detail="Memory item not found.",
+        )
+    row.memory_value = memory_value.strip()
+    db.commit()
+    db.refresh(row)
+    return {
+        "id": row.id,
+        "memory_key": row.memory_key,
+        "memory_value": row.memory_value,
+        "source": row.source,
+        "created_at": format_utc_iso(row.created_at),
+    }
+
+
 def delete_memory(db: Session, user: User, memory_id: str) -> None:
     """Delete a stored VITA Coach memory owned by the authenticated user."""
     row = db.get(CoachMemory, memory_id)

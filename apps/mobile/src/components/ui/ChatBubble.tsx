@@ -29,6 +29,7 @@ export interface ChatBubbleProps {
   readonly onPress?: () => void;
   readonly disabled?: boolean;
   readonly focused?: boolean;
+  readonly richFooter?: React.ReactNode;
   readonly testID?: string;
 }
 
@@ -100,6 +101,7 @@ export function ChatBubble({
   onPress,
   disabled = false,
   focused = false,
+  richFooter,
   testID,
 }: ChatBubbleProps) {
   const { palette, reducedMotion } = useTheme();
@@ -147,6 +149,7 @@ export function ChatBubble({
           <Text style={[TYPE.caption, styles.citationText, { color: palette.textSecondary }]}>{citationLabel}</Text>
         </View>
       ) : null}
+      {richFooter ? <View style={styles.richFooter}>{richFooter}</View> : null}
       {errorText ? (
         <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.errorBlock}>
           <View style={styles.errorRow}>
@@ -232,6 +235,7 @@ const styles = StyleSheet.create({
   dot: { width: 7, height: 7, borderRadius: 4 },
   citationChip: { flexDirection: "row", alignItems: "center", gap: SPACING.xs, alignSelf: "flex-start", borderRadius: RADII.pill, borderWidth: 1, paddingHorizontal: SPACING.sm + 2, paddingVertical: SPACING.xs },
   citationText: { flexShrink: 1 },
+  richFooter: { gap: SPACING.xs + 2, paddingTop: SPACING.xs },
   errorBlock: { gap: SPACING.xs, paddingTop: SPACING.xs },
   errorRow: { flexDirection: "row", alignItems: "flex-start", gap: SPACING.xs + 2 },
   errorText: { flex: 1, fontWeight: "600" },

@@ -86,6 +86,10 @@ export class VitalHttpTransport {
     this.token = token;
   }
 
+  getToken(): string | null {
+    return this.token;
+  }
+
   setRefreshToken(refreshToken: string | null): void {
     this.refreshTokenValue = refreshToken;
   }

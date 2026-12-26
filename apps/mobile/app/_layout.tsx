@@ -101,8 +101,12 @@ function RootNavigator({ fontsReady }: { readonly fontsReady: boolean }) {
         <Stack.Screen name="account-centre" options={{ title: "Account Centre" }} />
         <Stack.Screen name="social-profile" options={{ title: "Athlete Profile" }} />
         <Stack.Screen
-          name="vita"
+          name="vita/index"
           options={{ presentation: "modal", title: "VITA · Health Intelligence" }}
+        />
+        <Stack.Screen
+          name="vita/memory"
+          options={{ title: "VITA · Memory Manager" }}
         />
         <Stack.Screen
           name="camera-verify"

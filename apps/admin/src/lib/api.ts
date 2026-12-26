@@ -28,6 +28,13 @@ export type {
   LoginTokenPair,
   ModerationReport,
 } from "./api-parsers";
+export type {
+  VitaAiTelemetry,
+  VitaEscalationSummary,
+  VitaEvalPolicy,
+  VitaProviderUsage,
+  VitaProvidersSummary,
+} from "./apiParsersVita";
 export { VitalAdminApiError } from "./problem";
 
 export async function loginWithPassword(email: string, password: string): Promise<LoginTokenPair> {

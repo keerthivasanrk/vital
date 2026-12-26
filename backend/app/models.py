@@ -9,6 +9,10 @@ from app.modules.coach.models import (
     CoachSession,
     Recommendation,
     RecommendationOutcome,
+    VitaActionPreview,
+    VitaAiInvocationLog,
+    VitaRagChunk,
+    VitaSafetyEscalation,
 )
 from app.modules.fitness.models import (
     ActivitySession,

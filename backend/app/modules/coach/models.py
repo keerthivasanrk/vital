@@ -7,6 +7,24 @@ from sqlalchemy import DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, JSONVariant, new_uuid, utcnow
+from app.modules.coach.models_v2 import (
+    VitaActionPreview,
+    VitaAiInvocationLog,
+    VitaRagChunk,
+    VitaSafetyEscalation,
+)
+
+__all__ = [
+    "CoachMemory",
+    "CoachMessage",
+    "CoachSession",
+    "Recommendation",
+    "RecommendationOutcome",
+    "VitaActionPreview",
+    "VitaAiInvocationLog",
+    "VitaRagChunk",
+    "VitaSafetyEscalation",
+]
 
 
 class CoachSession(Base):
@@ -16,7 +34,13 @@ class CoachSession(Base):
     user_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
+    title: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    locale: Mapped[str] = mapped_column(String(8), nullable=False, default="en")
+    tone: Mapped[str] = mapped_column(String(24), nullable=False, default="gentle")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, default=utcnow, onupdate=utcnow
+    )
 
 
 class CoachMessage(Base):
@@ -30,6 +54,10 @@ class CoachMessage(Base):
     role: Mapped[str] = mapped_column(String(24), nullable=False)  # user | assistant
     content: Mapped[str] = mapped_column(Text, nullable=False)
     grounded_context: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
+    rich_cards: Mapped[list[dict[str, Any]]] = mapped_column(JSONVariant, nullable=False, default=list)
+    citations: Mapped[list[dict[str, Any]]] = mapped_column(JSONVariant, nullable=False, default=list)
+    tool_traces: Mapped[list[dict[str, Any]]] = mapped_column(JSONVariant, nullable=False, default=list)
+    safety_flags: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
 

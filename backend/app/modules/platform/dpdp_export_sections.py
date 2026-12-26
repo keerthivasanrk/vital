@@ -6,7 +6,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.database import format_utc_iso
-from app.modules.coach.models import CoachMemory, CoachMessage
 from app.modules.health.models import UserHealthScreening
 from app.modules.identity.models import UserConsent
 from app.modules.nutrition.models import (
@@ -17,6 +16,7 @@ from app.modules.nutrition.models import (
     SupplementAndFastingLog,
     UserUtensilPreset,
 )
+from app.modules.platform.dpdp_export_coach import build_coach_and_preferences_export_sections
 from app.modules.platform.dpdp_export_fitness import build_fitness_recovery_export_sections
 from app.modules.platform.models import Subscription
 from app.modules.social.models import Follow, Post
@@ -147,12 +147,6 @@ def build_secondary_export_sections(db: Session, user_id: str) -> dict[str, Any]
     screening = db.scalar(
         select(UserHealthScreening).where(UserHealthScreening.user_id == user_id)
     )
-    coach_memories = db.scalars(
-        select(CoachMemory).where(CoachMemory.user_id == user_id)
-    ).all()
-    coach_messages = db.scalars(
-        select(CoachMessage).where(CoachMessage.user_id == user_id)
-    ).all()
     posts = db.scalars(select(Post).where(Post.user_id == user_id)).all()
     following = db.scalars(select(Follow).where(Follow.follower_id == user_id)).all()
     followers = db.scalars(select(Follow).where(Follow.followee_id == user_id)).all()
@@ -176,25 +170,6 @@ def build_secondary_export_sections(db: Session, user_id: str) -> dict[str, Any]
             if screening
             else None
         ),
-        "coach_memories": [
-            {
-                "id": cm.id,
-                "memory_key": cm.memory_key,
-                "memory_value": cm.memory_value,
-                "source": cm.source,
-                "created_at": format_utc_iso(cm.created_at),
-            }
-            for cm in coach_memories
-        ],
-        "coach_messages": [
-            {
-                "id": msg.id,
-                "role": msg.role,
-                "content": msg.content,
-                "created_at": format_utc_iso(msg.created_at),
-            }
-            for msg in coach_messages
-        ],
         "social_posts": [
             {
                 "id": p.id,
@@ -231,5 +206,6 @@ def build_secondary_export_sections(db: Session, user_id: str) -> dict[str, Any]
             else None
         ),
         **_build_nutrition_extra_sections(db, user_id),
+        **build_coach_and_preferences_export_sections(db, user_id),
         **build_fitness_recovery_export_sections(db, user_id),
     }

@@ -224,3 +224,55 @@ Users arrive at VITAL with fundamentally different expectations:
    - All notification scheduling honors `quiet_hours_start` / `quiet_hours_end` (`22:30–07:00` default) and `daily_reminder_cap` (`4` default) strictly—zero midnight pings, zero red-badge anxiety, and zero FOMO urgency copy (*"Don't break your streak now!"* banned).
 3. **Zero Paywalls or Dark Patterns:**
    - Beverage presets, `<= 2` tap workout logging, Skill Ladders, offline SVG exercise guides, Readiness deloads, Planned Recovery Days, Recovery Passes, and wearable sync toggles carry zero upsells, tier locks, or manipulative opt-outs.
+
+---
+
+## 9. Phase 5 Discovery (`@user-psychologist` & Research Persona) — VITA v2 (Grounded AI Health Companion)
+
+**Prepared by:** `@user-psychologist` + `Research Persona`  
+**Phase Scope:** `VITA v2` (DPDP-gated grounded AI companion, high-distress & clinical escalation with **Tele-MANAS `14416` / `1-800-891-4416`**, **ActionPreview + 1-tap Undo**, explicit confirmed memory, curated license-safe RAG, calm proactive daily-cap briefings, and non-blocking voice ergonomics).  
+**Ethical Constraint:** Strictly excludes autonomous silent state edits, unconsented LLM profiling, diagnostic/medical claims, meal/body shaming, and paywall upsells.
+
+### 9.1 Supportive Companion vs Non-Diagnostic Guardrails
+1. **Companion Role, Never Clinician:**
+   - Users naturally ask an empathetic health chat diagnostic questions (*"Do I have PCOS/anemia?"*, *"Should I stop metformin?"*, *"Why does my chest hurt during push-ups?"*). Acting like a pseudo-doctor creates clinical harm; replying like a cold legal disclaimer breaks emotional trust.
+   - **Resolution:** VITA adopts a warm, plain-language **supportive companion** posture—explaining deterministic VITAL targets, sharing cited public guideline summaries (`WHO`, `ACSM`, `ICMR-NIN 2024`, `ISSN`, `AASM`), and offering practical next steps while holding firm non-diagnostic boundaries and recommending qualified clinical evaluation when medical questions arise.
+2. **Dignified Alignment with `No-Numbers Mode` & `Conservative Mode`:**
+   - If a user enables `No-Numbers Mode` or triggers `Conservative Mode` (`0 kcal` deficit lock), VITA must automatically carry those protections into every chat response, meal card, and goal proposal—suppressing calorie deltas, deficit math, and weight-loss nudges seamlessly.
+3. **Tone & Language Autonomy (`vita_tone` & `vita_language`):**
+   - Users choose `vita_tone` (`gentle` default, `direct`, `quiet`) and `vita_language` (`en` default, Indian language-ready) on `UserPreference` so VITA matches their emotional preference without nagging, sarcasm, or toxic positivity.
+
+### 9.2 High-Distress & Clinical Safety Escalation Empathy (`Tele-MANAS`)
+1. **Immediate Compassionate Pivot (Zero Lecture, Zero Macro Chatter):**
+   - When a message signals self-harm/suicidal crisis, eating-disorder crisis (purging, laxative misuse, extreme `< 500 kcal` starvation goals), or acute cardiac/medical red flags (chest pain, fainting, syncope, severe breathlessness), normal nutrition/workout suggestions must stop immediately.
+   - **Resolution:** A deterministic pre-LLM safety classifier triggers calm, warm, non-shaming support—acknowledging distress gently, activating protective **Conservative Mode** when eating-disorder or medical risk applies, and surfacing free, 24/7 confidential Indian crisis care via **Tele-MANAS `14416` / `1-800-891-4416`** alongside urgent clinician care guidance for acute physical symptoms.
+2. **Privacy-Preserving Safety Auditing:**
+   - Safety escalations record only a short, redacted classification record (`VitaSafetyEscalation`: `category`, `severity`, `trigger_code`, `redacted_excerpt` <= 200 chars, `conservative_activated`, `helpline_shown`) rather than exposing sensitive distress diaries in telemetry.
+
+### 9.3 `ActionPreview` + 1-Tap Undo Cognitive Trust
+1. **Fear of Silent AI Mutations:**
+   - Users hesitate to speak naturally (*"I skipped the gym today and I'm trying vegetarian for a month"*) if they worry the AI will silently overwrite their plan, goal, or profile behind their back.
+   - **Resolution:** Every state-changing VITA capability emits an explicit **`ActionPreview`** card (`VitaActionPreview`, status `pending`) displaying the exact title, plain-English impact summary, and Confirm / Dismiss choices—never mutating `UserGoal`, `UserPreference`, `WorkoutSession`, `ActivitySession`, or `CoachMemory` silently.
+2. **Reversible Confidence via 1-Tap Undo:**
+   - Upon idempotent confirmation (`committed`), VITA pairs the confirmation badge with an immediate **1-tap Undo** control backed by `rollback_payload_json` (`undone`), lowering hesitation and giving users tactile, zero-penalty reversibility.
+
+### 9.4 Explicit Memory Approval (`"VITA remembers nothing until confirmed"`)
+1. **Zero Creepy Invisible Profiling:**
+   - Silently extracting personal facts from chat into hidden long-term memory violates user agency and DPDP transparency.
+   - **Resolution:** VITA upholds the visible contract **`"VITA remembers nothing until confirmed"`**. Any preference or fact (`"Avoids eggs"`, `"Prefers 25-min home sessions"`) is proposed explicitly as an approval preview before writing to `CoachMemory`, and users can inspect or delete any stored memory in one tap.
+
+### 9.5 Voice Input Ergonomics & Low-Friction Layout
+1. **Non-Blocking Mic Placement:**
+   - Placing a floating voice orb over the chat thread obscures rich cards, citations, and `ActionPreview` buttons—especially at 200% dynamic font scaling.
+   - **Resolution:** Place the voice microphone control cleanly **beside the text composer input** (`>= 44x44` dp touch target, gated by `vita_voice`), keeping rich cards unobstructed and allowing quick text inspection/editing before sending.
+
+### 9.6 Calm Proactive Daily-Cap Bounds & `ai_personalization` DPDP Clarity
+1. **Respecting Attention & Sleep (`muted_insight_categories` & `daily_reminder_cap`):**
+   - Proactive VITA check-ins strictly respect `quiet_hours_start..quiet_hours_end`, `daily_reminder_cap`, and user-controlled **`muted_insight_categories`** (e.g., muting hydration or workout nudges while keeping sleep check-ins), never fabricating fake urgency (*"You're falling behind!"*) to force engagement.
+2. **Explicit Opt-In `ai_personalization` Consent:**
+   - `ai_personalization` defaults strictly to **`False` (unticked)**. When ungranted, VITA operates cleanly via deterministic local context (`llm_provider = "deterministic"`) with zero external LLM transmission; users can toggle or revoke `ai_personalization` anytime in Account Centre and export/erase all VITA history under DPDP Act 2023.
+
+### 9.7 Explicitly Banned Patterns in Phase 5
+- **Zero Silent Mutations or Unconfirmed Memories:** Never alter plans, goals, restrictions, or `CoachMemory` without explicit user confirmation.
+- **Zero Diagnostic Claims or Crisis Neglect:** Never diagnose conditions, prescribe treatment, or respond to self-harm/ED/cardiac distress with workout/calorie chatter.
+- **Zero Paywall Upsells or FOMO Nudges:** Never gate VITA safety, Undo, memory transparency, or deterministic wellness guidance behind Plus/Pro prompts.

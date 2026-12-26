@@ -286,5 +286,38 @@
     "emptyTitle": "कोई मिलता संदर्भ नहीं",
     "emptyBody": "दूसरा शब्द खोजें या श्रेणी फ़िल्टर हटाएँ।",
     "clearFilters": "फ़िल्टर रीसेट करें"
+  },
+  "vita": {
+    "title": "VITA · व्यक्तिगत स्वास्थ्य मार्गदर्शन",
+    "memoryTitle": "स्वीकृत VITA मेमोरी",
+    "memoryEmpty": "पुष्टि के बिना VITA कुछ भी याद नहीं रखता।",
+    "aiPersonalizationNotice": "क्लाउड AI वैयक्तिकरण वैकल्पिक है और डिफ़ॉल्ट रूप से बंद रहता है। स्थानीय सत्यापित मोड हमेशा सक्रिय रहता है।",
+    "enableAiPersonalization": "क्लाउड AI वैयक्तिकरण सक्षम करें",
+    "send": "भेजें",
+    "micLabel": "वॉइस इनपुट",
+    "voiceDisabled": "वॉइस इनपुट अभी उपलब्ध नहीं है।",
+    "confirmApply": "पुष्टि करें और लागू करें",
+    "editAction": "संपादित करें",
+    "cancelAction": "रद्द करें",
+    "undoToast": "लागू किया गया। वापस लेने के लिए अनडू दबाएँ।",
+    "undoneToast": "बदलाव वापस ले लिया गया और पिछली स्थिति बहाल हुई।",
+    "sources": "स्रोत",
+    "viewReferences": "संदर्भ देखें",
+    "helplineTitle": "24/7 सहायता · Tele-MANAS",
+    "tones": {
+      "gentle": "सौम्य",
+      "coach": "कोच",
+      "hype": "उत्साही",
+      "minimalist": "संक्षिप्त"
+    },
+    "quickPrompts": {
+      "eatNext": "अगले भोजन में क्या खाऊँ?",
+      "calisthenicsWorkout": "कैलिस्थेनिक्स वर्कआउट बनाएँ",
+      "noGymToday": "आज मेरे पास जिम नहीं है",
+      "proteinRemaining": "आज कितना प्रोटीन शेष है?",
+      "sevenDayChallenge": "7-दिवसीय चैलेंज बनाएँ",
+      "reviewProgress": "मेरी प्रगति देखें",
+      "noEggs": "मुझे अंडे नहीं चाहिए"
+    }
   }
 }

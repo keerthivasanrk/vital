@@ -1,3 +1,4 @@
+import { parseVitaAiTelemetry, type VitaAiTelemetry } from "./apiParsersVita";
 import { isRecord } from "./problem";
 
 export type AdminRole = "admin" | "moderator" | "user" | string;
@@ -41,6 +42,7 @@ export interface AIMetrics {
     readonly review_required: number;
     readonly avg_ai_confidence: number;
   };
+  readonly vita?: VitaAiTelemetry;
 }
 
 export interface EvidenceQualityMetrics {
@@ -169,6 +171,7 @@ export function parseAIMetrics(raw: Record<string, unknown>): AIMetrics {
       review_required: readNumber(verification, "review_required"),
       avg_ai_confidence: readNumber(verification, "avg_ai_confidence"),
     },
+    ...(isRecord(raw.vita) ? { vita: parseVitaAiTelemetry(raw.vita) } : {}),
   };
 }
 

@@ -1,6 +1,6 @@
 import { VitalHttpTransport } from "@/src/lib/api/httpClient";
+import { createSocialPlatformPhase5Methods } from "@/src/lib/api/socialPlatformPhase5";
 import type {
-  CoachPendingAction,
   FeatureFlagsResponse,
   FeedPost,
   InboxConversation,
@@ -199,34 +199,7 @@ export function createSocialPlatformMethods(transport: VitalHttpTransport) {
       });
     },
 
-    askCoach(message: string) {
-      return transport.request<{
-        session_id: string;
-        reply: string;
-        grounded_context: Record<string, unknown>;
-        pending_action: CoachPendingAction | null;
-      }>("/coach/message", {
-        method: "POST",
-        body: JSON.stringify({ message }),
-      });
-    },
-
-    executeCoachAction(action_type: string, payload: Record<string, unknown>) {
-      return transport.request<{ executed: boolean; action_type: string; result: Record<string, unknown> }>(
-        "/coach/actions/execute",
-        { method: "POST", body: JSON.stringify({ action_type, payload }) }
-      );
-    },
-
-    getCoachMemories() {
-      return transport.request<{ items: { id: string; memory_key: string; memory_value: string }[] }>(
-        "/coach/memories"
-      );
-    },
-
-    deleteCoachMemory(id: string) {
-      return transport.request<void>(`/coach/memories/${id}`, { method: "DELETE" });
-    },
+    ...createSocialPlatformPhase5Methods(transport),
 
     getNotifications() {
       return transport.request<{ id: string; category: string; title: string; body: string; is_read: boolean; delivered_at: string }[]>(

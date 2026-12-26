@@ -222,6 +222,7 @@ export const THEME_MODE_LABELS: Readonly<Record<ThemeLabelMode, string>> = {
 
 export * from "@/src/lib/copyLabelsPhase3";
 export * from "@/src/lib/copyLabelsPhase4";
+export * from "@/src/lib/copyLabelsPhase5";
 
 export const CONFIDENCE_LABELS: Readonly<Record<NutrientConfidence, string>> = {
   direct_match: "Direct Match",

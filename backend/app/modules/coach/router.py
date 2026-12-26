@@ -9,13 +9,16 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.permissions import get_current_user
 from app.modules.coach import service
+from app.modules.coach.router_v2 import coach_v2_router
 from app.modules.identity.models import User
 
 coach_router = APIRouter(prefix="/coach", tags=["ai-coach"])
+coach_router.include_router(coach_v2_router)
 
 
 class CoachMessageRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
+    session_id: str | None = None
 
 
 class CoachFeedbackRequest(BaseModel):
@@ -40,7 +43,7 @@ def post_message(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    return service.handle_coach_message(db, user, payload.message)
+    return service.handle_coach_message(db, user, payload.message, session_id=payload.session_id)
 
 
 @coach_router.post("/actions/execute")

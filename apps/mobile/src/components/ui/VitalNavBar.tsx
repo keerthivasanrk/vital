@@ -1,15 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
-  cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming,
+  useAnimatedStyle, useSharedValue, withSpring,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { BlurView } from "expo-blur";
 import { useRouter } from "expo-router";
-import LottieView from "lottie-react-native";
 import { Flame, Home, MessageCircle, Sparkles, User } from "lucide-react-native";
-import vitaOrbAnimation from "@/src/assets/lottie/vita-orb.json";
+import { VitaOrb } from "@/src/components/ui/VitaOrb";
 import { VitaQuickActionsSheet } from "@/src/components/ui/VitaQuickActionsSheet";
 import { useTheme } from "@/src/context/ThemeContext";
 import { triggerHaptic } from "@/src/lib/haptics";
@@ -19,8 +18,6 @@ import { getAuraElevation } from "@/src/theme/aura";
 import { RADII, SPACING, TYPE } from "@/src/theme/tokens";
 
 export { TAB_BAR_BASE_HEIGHT, useTabContentPadding };
-
-const VITA_ORB_BG = "#A99AFF";
 
 const NAV_SLOTS = [
   { routeName: "index", label: "Today", Icon: Home },
@@ -82,55 +79,29 @@ function NavTabItem({ label, isActive, reducedMotion, Icon, onPress }: NavTabIte
   );
 }
 
-function VitaOrbButton({ reducedMotion, onPress, onLongPress }: {
-  readonly reducedMotion: boolean;
+function VitaOrbButton({ onPress, onLongPress }: {
   readonly onPress: () => void;
   readonly onLongPress: () => void;
 }) {
   const { palette } = useTheme();
-  const breathe = useSharedValue(1);
-
-  useEffect(() => {
-    if (reducedMotion) {
-      cancelAnimation(breathe);
-      breathe.set(1);
-      return;
-    }
-    const ease = { duration: 1800, easing: Easing.inOut(Easing.ease) };
-    breathe.set(withRepeat(withSequence(withTiming(1.05, ease), withTiming(1, ease)), -1, false));
-    return () => cancelAnimation(breathe);
-  }, [breathe, reducedMotion]);
-
-  const breathStyle = useAnimatedStyle(() => ({ transform: [{ scale: breathe.get() }] }));
+  const orbSurface = palette.mode === "dark" ? "#A99AFF" : palette.accentAI;
 
   return (
-    <Animated.View style={breathStyle}>
-      <Pressable
-        onPress={onPress}
-        onLongPress={onLongPress}
-        delayLongPress={320}
-        accessibilityRole="button"
-        accessibilityLabel="Open VITA AI Coach"
-        accessibilityHint="Double tap to open VITA. Long press for quick actions."
-        style={({ pressed }) => [
-          styles.aiButton,
-          getAuraElevation(palette.mode, "floating"),
-          { backgroundColor: VITA_ORB_BG, transform: [{ scale: pressed ? 0.94 : 1 }] },
-        ]}
-      >
-        <View style={styles.orbLottieClip} pointerEvents="none">
-          <LottieView
-            source={vitaOrbAnimation}
-            autoPlay={!reducedMotion}
-            loop={!reducedMotion}
-            progress={reducedMotion ? 0.5 : undefined}
-            speed={0.85}
-            style={styles.orbLottie}
-          />
-        </View>
-        <Sparkles size={22} color="#0A1017" />
-      </Pressable>
-    </Animated.View>
+    <Pressable
+      onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={320}
+      accessibilityRole="button"
+      accessibilityLabel="Open VITA AI Coach"
+      accessibilityHint="Double tap to open VITA. Long press for quick actions."
+      style={({ pressed }) => [
+        styles.aiButton,
+        getAuraElevation(palette.mode, "floating"),
+        { backgroundColor: orbSurface, transform: [{ scale: pressed ? 0.94 : 1 }] },
+      ]}
+    >
+      <VitaOrb state="idle" size={56} showLottie testID="nav-vita-orb" />
+    </Pressable>
   );
 }
 
@@ -174,7 +145,6 @@ export function VitalNavBar({ state, navigateToTab, navigation }: VitalNavBarPro
                 return (
                   <VitaOrbButton
                     key="vita-center"
-                    reducedMotion={reducedMotion}
                     onPress={() => {
                       triggerHaptic("medium");
                       router.push("/vita");
@@ -231,6 +201,4 @@ const styles = StyleSheet.create({
   iconPillSlot: { paddingHorizontal: 12, paddingVertical: 4, alignItems: "center", justifyContent: "center", position: "relative" },
   iconPillBg: { ...ABS_FILL, borderRadius: RADII.pill },
   aiButton: { width: 56, height: 56, borderRadius: 28, marginTop: -22, alignItems: "center", justifyContent: "center" },
-  orbLottieClip: { ...ABS_FILL, borderRadius: 28, overflow: "hidden", alignItems: "center", justifyContent: "center" },
-  orbLottie: { width: 64, height: 64, opacity: 0.45 },
 });

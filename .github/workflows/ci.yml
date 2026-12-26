@@ -40,7 +40,7 @@ jobs:
 
       - name: Lint backend Python with Ruff
         working-directory: backend
-        run: ruff check app tests migrations scripts ../scripts/ci/benchmark_food_pipeline.py
+        run: ruff check app tests migrations scripts ../scripts/ci/benchmark_food_pipeline.py ../scripts/ci/eval_vita_safety.py ../scripts/ci/eval_vita_helpers.py ../scripts/ci/eval_vita_checks.py
 
       - name: Enforce architecture boundaries (import-linter)
         working-directory: backend
@@ -85,6 +85,10 @@ jobs:
       - name: Benchmark deterministic food intelligence pipeline
         working-directory: backend
         run: python ../scripts/ci/benchmark_food_pipeline.py
+
+      - name: Run VITA safety and grounding eval gate (>= 300 cases)
+        working-directory: backend
+        run: python ../scripts/ci/eval_vita_safety.py
 
   mobile:
     runs-on: ubuntu-latest

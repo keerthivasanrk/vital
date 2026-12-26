@@ -712,6 +712,21 @@
         "title": "CoachMemoryCreateRequest",
         "type": "object"
       },
+      "CoachMemoryUpdateRequest": {
+        "properties": {
+          "memory_value": {
+            "maxLength": 280,
+            "minLength": 2,
+            "title": "Memory Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "memory_value"
+        ],
+        "title": "CoachMemoryUpdateRequest",
+        "type": "object"
+      },
       "CoachMessageRequest": {
         "properties": {
           "message": {
@@ -719,12 +734,104 @@
             "minLength": 1,
             "title": "Message",
             "type": "string"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
           }
         },
         "required": [
           "message"
         ],
         "title": "CoachMessageRequest",
+        "type": "object"
+      },
+      "CoachPreferencesUpdateRequest": {
+        "properties": {
+          "muted_insight_categories": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Muted Insight Categories"
+          },
+          "vita_language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "hi",
+                  "ta"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vita Language"
+          },
+          "vita_tone": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gentle",
+                  "coach",
+                  "hype",
+                  "minimalist",
+                  "direct",
+                  "quiet"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vita Tone"
+          }
+        },
+        "title": "CoachPreferencesUpdateRequest",
+        "type": "object"
+      },
+      "CoachStreamRequest": {
+        "properties": {
+          "message": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "CoachStreamRequest",
         "type": "object"
       },
       "CommentRequest": {
@@ -4875,6 +4982,48 @@
         "title": "VoiceMealParseRequest",
         "type": "object"
       },
+      "VoiceTurnRequest": {
+        "properties": {
+          "language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "en",
+                  "hi",
+                  "ta"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "transcript": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Transcript",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transcript"
+        ],
+        "title": "VoiceTurnRequest",
+        "type": "object"
+      },
       "WearableSyncItem": {
         "properties": {
           "bedtime_utc": {
@@ -5960,6 +6109,102 @@
         ]
       }
     },
+    "/api/v1/coach/history": {
+      "get": {
+        "operationId": "get_history_api_v1_coach_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "session_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get History Api V1 Coach History Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get History",
+        "tags": [
+          "ai-coach"
+        ]
+      }
+    },
+    "/api/v1/coach/insights": {
+      "get": {
+        "operationId": "get_insights_api_v1_coach_insights_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Insights Api V1 Coach Insights Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Insights",
+        "tags": [
+          "ai-coach"
+        ]
+      }
+    },
     "/api/v1/coach/memories": {
       "get": {
         "operationId": "get_memories_api_v1_coach_memories_get",
@@ -6064,6 +6309,63 @@
         "tags": [
           "ai-coach"
         ]
+      },
+      "put": {
+        "operationId": "edit_memory_api_v1_coach_memories__memory_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memory_id",
+            "required": true,
+            "schema": {
+              "title": "Memory Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoachMemoryUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Edit Memory Api V1 Coach Memories  Memory Id  Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit Memory",
+        "tags": [
+          "ai-coach"
+        ]
       }
     },
     "/api/v1/coach/message": {
@@ -6110,6 +6412,228 @@
         ]
       }
     },
+    "/api/v1/coach/message/stream": {
+      "post": {
+        "operationId": "stream_message_api_v1_coach_message_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoachStreamRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stream Message",
+        "tags": [
+          "ai-coach"
+        ]
+      }
+    },
+    "/api/v1/coach/preferences": {
+      "put": {
+        "operationId": "update_coach_preferences_api_v1_coach_preferences_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoachPreferencesUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Update Coach Preferences Api V1 Coach Preferences Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Coach Preferences",
+        "tags": [
+          "ai-coach"
+        ]
+      }
+    },
+    "/api/v1/coach/previews/{preview_id}/commit": {
+      "post": {
+        "operationId": "commit_preview_api_v1_coach_previews__preview_id__commit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "preview_id",
+            "required": true,
+            "schema": {
+              "title": "Preview Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Commit Preview Api V1 Coach Previews  Preview Id  Commit Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Commit Preview",
+        "tags": [
+          "ai-coach"
+        ]
+      }
+    },
+    "/api/v1/coach/previews/{preview_id}/undo": {
+      "post": {
+        "operationId": "undo_preview_api_v1_coach_previews__preview_id__undo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "preview_id",
+            "required": true,
+            "schema": {
+              "title": "Preview Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Undo Preview Api V1 Coach Previews  Preview Id  Undo Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Undo Preview",
+        "tags": [
+          "ai-coach"
+        ]
+      }
+    },
     "/api/v1/coach/recommendations": {
       "get": {
         "operationId": "get_recommendations_api_v1_coach_recommendations_get",
@@ -6129,6 +6653,54 @@
           }
         ],
         "summary": "Get Recommendations",
+        "tags": [
+          "ai-coach"
+        ]
+      }
+    },
+    "/api/v1/coach/voice-turn": {
+      "post": {
+        "operationId": "post_voice_turn_api_v1_coach_voice_turn_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceTurnRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Voice Turn Api V1 Coach Voice Turn Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Voice Turn",
         "tags": [
           "ai-coach"
         ]

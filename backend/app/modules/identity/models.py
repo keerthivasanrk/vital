@@ -111,6 +111,9 @@ class UserPreference(Base):
     )
     approximate_food_budget_inr: Mapped[int | None] = mapped_column(Integer, nullable=True)
     training_preferences: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
+    vita_tone: Mapped[str] = mapped_column(String(24), nullable=False, default="gentle")
+    vita_language: Mapped[str] = mapped_column(String(8), nullable=False, default="en")
+    muted_insight_categories: Mapped[list[str]] = mapped_column(JSONVariant, nullable=False, default=list)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow
     )

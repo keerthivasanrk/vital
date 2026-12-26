@@ -29,11 +29,19 @@ def process_pending_outbox(db: Session, batch_size: int = 50) -> int:
         try:
             if ev.event_type in {"MEAL_CAPTURED", "MEAL_RECOGNISED", "MEAL_CONFIRMED"}:
                 handle_food_event(db, ev)
-            elif ev.event_type == "EVIDENCE_VERIFIED":
+            if ev.event_type == "EVIDENCE_VERIFIED":
                 handle_verification_event(db, ev)
-            elif ev.event_type in {"XP_AWARDED", "WORKOUT_COMPLETED"}:
+            if ev.event_type in {"XP_AWARDED", "WORKOUT_COMPLETED"}:
                 handle_notification_event(db, ev)
-            elif ev.event_type in {"HEALTH_TARGET_UPDATED", "GOAL_CREATED"}:
+            if ev.event_type in {
+                "HEALTH_TARGET_UPDATED",
+                "GOAL_CREATED",
+                "MEAL_LOGGED",
+                "MEAL_CONFIRMED",
+                "ACTIVITY_CAPTURED",
+                "SLEEP_LOGGED",
+                "READINESS_CHECKED_IN",
+            }:
                 handle_recommendation_event(db, ev)
 
             ev.status = "processed"

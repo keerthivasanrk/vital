@@ -19,9 +19,12 @@ import {
   NUTRIENT_STATUS_LABELS,
   PERSONAL_RECORD_TYPE_LABELS,
   POST_TYPE_LABELS,
+  PREVIEW_STATUS_LABELS,
+  PROVIDER_MODE_LABELS,
   READINESS_BAND_LABELS,
   RECOVERY_CATEGORY_LABELS,
   REMINDER_SKIP_REASON_LABELS,
+  SAFETY_CATEGORY_LABELS,
   SKILL_TREE_CHAIN_LABELS,
   SUBSCRIPTION_PLAN_LABELS,
   SUPPLEMENT_ENTRY_KIND_LABELS,
@@ -30,6 +33,8 @@ import {
   TRAINING_STYLE_LABELS,
   UTENSIL_PRESET_LABELS,
   VISIBILITY_LABELS,
+  VITA_LANGUAGE_LABELS,
+  VITA_TONE_LABELS,
   WORKOUT_MODALITY_LABELS,
   WORKOUT_STATUS_LABELS,
   EQUIPMENT_LABELS,
@@ -56,15 +61,20 @@ export type {
   PersonalRecordTypeLabel,
   PostType,
   PostVisibility,
+  PreviewStatusLabel,
+  ProviderModeLabel,
   ReadinessBandLabel,
   RecoveryCategoryLabel,
   ReminderSkipReasonLabel,
+  SafetyCategoryLabel,
   SubscriptionPlan,
   SupplementEntryKind,
   TargetModeLabel,
   ThemeLabelMode,
   TrainingStyle,
   UtensilPreset,
+  VitaLanguageLabel,
+  VitaToneLabel,
   WorkoutModalityLabel,
   WorkoutStatus,
 } from "@/src/lib/copyLabels";
@@ -209,3 +219,11 @@ export const formatConsentLabel = createEnumFormatter(CONSENT_LABELS);
 export const formatSkillTreeChain = createEnumFormatter(SKILL_TREE_CHAIN_LABELS);
 export const formatEquipmentLabel = createEnumFormatter(EQUIPMENT_LABELS);
 export const formatMuscleVolumeStatus = createEnumFormatter(MUSCLE_VOLUME_STATUS_LABELS);
+export const formatVitaTone = createEnumFormatter(VITA_TONE_LABELS, {
+  direct: "Coach",
+  quiet: "Minimalist",
+});
+export const formatVitaLanguage = createEnumFormatter(VITA_LANGUAGE_LABELS);
+export const formatSafetyCategory = createEnumFormatter(SAFETY_CATEGORY_LABELS);
+export const formatPreviewStatus = createEnumFormatter(PREVIEW_STATUS_LABELS);
+export const formatProviderMode = createEnumFormatter(PROVIDER_MODE_LABELS);

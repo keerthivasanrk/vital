@@ -41,6 +41,13 @@ class Settings(BaseSettings):
     vision_api_key: str | None = None
     vision_api_base: str | None = None
     vision_model: str = "gpt-4o-mini"
+    llm_provider: str = "deterministic"
+    llm_api_key: str | None = None
+    llm_api_base: str | None = None
+    llm_model: str = "gpt-4o-mini"
+    llm_fallback_model: str = "gemini-2.5-flash-lite"
+    llm_timeout_seconds: float = 15.0
+    llm_daily_cost_cap_usd: float = 5.0
     sentry_dsn: str | None = None
     posthog_api_key: str | None = None
     run_create_all_on_startup: bool = False
@@ -54,6 +61,15 @@ class Settings(BaseSettings):
     minimum_adult_age: int = 18
     razorpay_webhook_secret: str = _DEFAULT_RAZORPAY_SECRET
     revenuecat_webhook_auth: str = _DEFAULT_REVENUECAT_AUTH
+
+    @field_validator("llm_provider", mode="before")
+    @classmethod
+    def validate_llm_provider(cls, value: str) -> str:
+        """Restrict llm_provider to supported deterministic/OpenAI/Gemini modes."""
+        normalized = str(value).strip().lower()
+        if normalized not in {"deterministic", "openai", "gemini"}:
+            raise ValueError("llm_provider must be one of: deterministic, openai, gemini")
+        return normalized
 
     @field_validator("cors_origins", mode="before")
     @classmethod

@@ -9,6 +9,7 @@ import type {
 } from "@/src/components/today/todayTypes";
 import { useOptionalToast } from "@/src/components/ui/Toast";
 import {
+  type CoachProactiveInsightItem,
   type FeedPost,
   type HydrationToday,
   type RecoveryOverviewResponse,
@@ -23,9 +24,9 @@ import {
 } from "@/src/lib/offlineQueue";
 import { isMissionDone, resolveActivityXpCode } from "@/src/lib/schedule";
 
-function fetchRecoverySafely(): Promise<RecoveryOverviewResponse | null> {
+function fetchSafely<T>(call?: () => Promise<T> | undefined): Promise<T | null> {
   try {
-    const maybe = vitalClient.getRecoveryOverview?.();
+    const maybe = call?.();
     return maybe && typeof maybe.catch === "function" ? maybe.catch(() => null) : Promise.resolve(null);
   } catch {
     return Promise.resolve(null);
@@ -66,24 +67,27 @@ export function useTodayState() {
   const [syncingQueue, setSyncingQueue] = useState(false);
   const [sessionXpEarned, setSessionXpEarned] = useState(0);
   const [vitaDismissed, setVitaDismissed] = useState(false);
+  const [proactiveInsight, setProactiveInsight] = useState<CoachProactiveInsightItem | null>(null);
+  const [mutedCategories, setMutedCategories] = useState<readonly string[]>([]);
   const [selectedReflection, setSelectedReflection] = useState<DayWrapReflectionId | null>(null);
   const [dayWrapPreviewOpen, setDayWrapPreviewOpen] = useState(false);
 
   const loadToday = useCallback(async () => {
     setError(null);
     try {
-      const [schedRes, nutrRes, hydRes, gamifRes, wRes, recRes, chRes, feedRes, notifRes, queued] =
+      const [schedRes, nutrRes, hydRes, gamifRes, wRes, recRes, chRes, feedRes, notifRes, queued, insRes] =
         await Promise.all([
           vitalClient.getDailySchedule(),
           vitalClient.getNutritionSummary(),
           vitalClient.getHydrationToday(),
           vitalClient.getGamificationProfile(),
           vitalClient.getTodayWorkout(),
-          fetchRecoverySafely(),
+          fetchSafely(() => vitalClient.getRecoveryOverview?.()),
           vitalClient.getChallenges(),
           vitalClient.getFeed("for_you"),
           vitalClient.getNotifications(),
           listQueuedEvidence(),
+          fetchSafely(() => vitalClient.getProactiveInsights?.()),
         ]);
       setSchedule(schedRes.items);
       setNutrition(nutrRes);
@@ -95,6 +99,8 @@ export function useTodayState() {
       setFeedMoves(feedRes.items.slice(0, 6));
       setNotifications(notifRes);
       setQueuedEvidence(queued);
+      setProactiveInsight(insRes?.items?.[0] ?? null);
+      if (insRes?.muted_categories) setMutedCategories(insRes.muted_categories);
       setHasLoadedOnce(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load today's dashboard.");
@@ -197,6 +203,20 @@ export function useTodayState() {
     }
   }
 
+  async function muteVitaCategory(category: string): Promise<void> {
+    const clean = category.trim().toLowerCase();
+    if (!clean) return;
+    const next = Array.from(new Set([...mutedCategories, clean]));
+    setMutedCategories(next);
+    setProactiveInsight((prev) => (prev?.category.toLowerCase() === clean ? null : prev));
+    try {
+      await vitalClient.updateCoachPreferences?.({ muted_insight_categories: next });
+      toast?.showToast({ tone: "success", message: "Muted similar VITA insights" });
+    } catch {
+      // Keep calm UI fallback when offline or unstubbed
+    }
+  }
+
   const completedCount = schedule.filter((s) => isMissionDone(s.status)).length;
   const totalCount = schedule.length || 1;
   const isRestDay =
@@ -210,23 +230,15 @@ export function useTodayState() {
   const isDemoMode = Boolean(gamif?.is_demo || nutrition?.is_demo || workout?.is_demo);
 
   return {
-    loading,
-    refreshing,
-    hasLoadedOnce,
-    isOfflineCached,
-    isDemoMode,
-    error,
-    schedule,
-    nutrition,
-    hydration,
-    gamif,
-    workout, recovery, challenges, feedMoves, notifications, showAllMissions, setShowAllMissions,
-    showDoneMissions, setShowDoneMissions, completingItemId, loggingWaterMl, showMomentumInfo,
-    setShowMomentumInfo, showNotifications, setShowNotifications, rescheduleTarget, setRescheduleTarget,
+    loading, refreshing, hasLoadedOnce, isOfflineCached, isDemoMode, error, schedule,
+    nutrition, hydration, gamif, workout, recovery, challenges, feedMoves, notifications,
+    showAllMissions, setShowAllMissions, showDoneMissions, setShowDoneMissions,
+    completingItemId, loggingWaterMl, showMomentumInfo, setShowMomentumInfo,
+    showNotifications, setShowNotifications, rescheduleTarget, setRescheduleTarget,
     queuedEvidence, syncingQueue, completedCount, isRestDay, momentumPct, primaryStreak,
     graceDaysRemaining, todayXpEarned, vitaDismissed, dismissVitaTip: () => setVitaDismissed(true),
-    selectedReflection, setSelectedReflection, dayWrapPreviewOpen,
-    toggleDayWrapPreview: () => setDayWrapPreviewOpen((prev) => !prev),
+    proactiveInsight, muteVitaCategory, selectedReflection, setSelectedReflection,
+    dayWrapPreviewOpen, toggleDayWrapPreview: () => setDayWrapPreviewOpen((prev) => !prev),
     loadToday, refreshToday, handleAdapt, handleMarkDone,
     handleQuickHydration: handleQuickWater, handleQuickWater, syncOfflineQueue, handleCheerPost,
   };

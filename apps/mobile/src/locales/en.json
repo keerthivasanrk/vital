@@ -286,5 +286,38 @@
     "emptyTitle": "No matching references",
     "emptyBody": "Try another keyword or clear your category filter.",
     "clearFilters": "Reset filters"
+  },
+  "vita": {
+    "title": "VITA · Personal Health Intelligence",
+    "memoryTitle": "Approved VITA Memory",
+    "memoryEmpty": "VITA remembers nothing until confirmed.",
+    "aiPersonalizationNotice": "Cloud AI personalization is optional and unticked by default. Local grounded mode stays active either way.",
+    "enableAiPersonalization": "Enable Cloud AI Personalization",
+    "send": "Send",
+    "micLabel": "Voice input",
+    "voiceDisabled": "Voice input is currently unavailable.",
+    "confirmApply": "Confirm & Apply",
+    "editAction": "Edit",
+    "cancelAction": "Cancel",
+    "undoToast": "Applied. Tap Undo to revert.",
+    "undoneToast": "Change undone and previous state restored.",
+    "sources": "Sources",
+    "viewReferences": "View References",
+    "helplineTitle": "24/7 Support · Tele-MANAS",
+    "tones": {
+      "gentle": "Gentle",
+      "coach": "Coach",
+      "hype": "Hype",
+      "minimalist": "Minimalist"
+    },
+    "quickPrompts": {
+      "eatNext": "What should I eat next?",
+      "calisthenicsWorkout": "Generate a calisthenics workout",
+      "noGymToday": "I have no gym today",
+      "proteinRemaining": "How much protein remains?",
+      "sevenDayChallenge": "Create a 7-day challenge",
+      "reviewProgress": "Review my progress",
+      "noEggs": "I don't want eggs"
+    }
   }
 }
