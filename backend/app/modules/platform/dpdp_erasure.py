@@ -61,6 +61,9 @@ from app.modules.nutrition.models import (
     UserUtensilPreset,
 )
 from app.modules.platform.dpdp_erasure_coach import erase_coach_and_vita_data
+from app.modules.platform.dpdp_erasure_gamification import (
+    erase_gamification_and_notifications_v2_data,
+)
 from app.modules.platform.dpdp_erasure_social import erase_social_and_gamification_v2_data
 from app.modules.platform.models import (
     AccountDeletionJob,
@@ -163,6 +166,7 @@ def delete_user_account_dpdp(
         db.execute(delete(model).where(model.user_id == user.id))
     erase_coach_and_vita_data(db, user.id)
     erase_social_and_gamification_v2_data(db, user.id)
+    erase_gamification_and_notifications_v2_data(db, user.id)
 
     db.expire(user, ["profile", "preferences", "settings"])
     user.is_active = False

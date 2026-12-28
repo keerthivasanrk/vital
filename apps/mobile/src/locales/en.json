@@ -398,5 +398,68 @@
     "defaultPostVisibility": "Default Post Visibility",
     "allowMessagesFrom": "Allow Messages From",
     "trustAppealsLink": "Trust, Appeals & Grievance Officer"
+  },
+  "trophies": {
+    "title": "Trophy Case & Perks",
+    "subtitle": "69 milestones across 7 pillars plus purely cosmetic perks",
+    "unlockedCount": "{{unlocked}} of {{total}} unlocked",
+    "secretName": "Secret Trophy",
+    "secretHint": "Keep nurturing calm daily habits to reveal this surprise.",
+    "cosmeticsTitle": "Cosmetic Perks",
+    "cosmeticsNote": "Purely visual perks earned by steady progress — zero paywalls or competitive boosts.",
+    "equip": "Equip",
+    "equipped": "Equipped",
+    "lockedLevel": "Level {{level}}"
+  },
+  "flexCard": {
+    "title": "Flex Card Studio",
+    "subtitle": "Share privacy-safe milestones without revealing private numbers",
+    "templateLabel": "Milestone Card",
+    "styleLabel": "Visual Style",
+    "hideWeightLabel": "Hide Body Weight",
+    "hideWeightSub": "Keeps scale metrics private on every exported card",
+    "saveCard": "Save Card",
+    "shareCard": "Share Card",
+    "savedToast": "Flex card saved to your milestone history.",
+    "noNumbersActive": "No-Numbers Mode is active — figures stay gently hidden."
+  },
+  "rhythm": {
+    "pausedTitle": "Rhythm paused",
+    "comebackCopy": "Rhythm paused — ready for one small step today?",
+    "recoveryPassesLeft": "Recovery Passes: {{count}} left",
+    "useRecoveryPass": "Use Recovery Pass",
+    "passApplied": "Recovery Pass applied — Rhythm protected.",
+    "weeklyGoal": "Weekly goal: {{done}} of {{goal}} healthy days"
+  },
+  "dailyDrop": {
+    "title": "Daily Drop",
+    "readyPrompt": "Complete any mission today",
+    "claimAction": "+{{xp}} XP Spark",
+    "claimedToday": "Earned today",
+    "calmNote": "One bounded check-in reward per day — no countdown pressure."
+  },
+  "leagues": {
+    "title": "Seasons & Weekly Leagues",
+    "privateNotice": "Weekly Leagues are private by default. Opt in under Account Centre whenever you want.",
+    "optInBtn": "Manage Opt-In",
+    "zeroRelegation": "Move at your own pace with zero relegation pressure."
+  },
+  "notifications": {
+    "title": "Notifications & Quiet Hours",
+    "markAllRead": "Mark all read",
+    "preferencesTitle": "Adaptive Preferences",
+    "toneLabel": "Notification Tone",
+    "quietHoursLabel": "Quiet Hours",
+    "dailyCapLabel": "Daily Limit",
+    "smartSuppressionLabel": "Smart Suppression",
+    "schedulePreviewTitle": "Today's Schedule Preview",
+    "emptyTitle": "All caught up",
+    "emptyBody": "Gentle nudges and milestone updates appear here."
+  },
+  "widgets": {
+    "title": "Widgets & Live Snapshot",
+    "subtitle": "Compact glanceable summary honoring No-Numbers Mode",
+    "noNumbersNotice": "No-Numbers Mode active — numbers are masked on lock-screen previews.",
+    "refresh": "Refresh Snapshot"
   }
 }

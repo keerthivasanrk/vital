@@ -18,6 +18,9 @@ from app.modules.nutrition.models import (
 )
 from app.modules.platform.dpdp_export_coach import build_coach_and_preferences_export_sections
 from app.modules.platform.dpdp_export_fitness import build_fitness_recovery_export_sections
+from app.modules.platform.dpdp_export_gamification import (
+    build_gamification_and_notifications_export_sections,
+)
 from app.modules.platform.dpdp_export_social import build_social_export_sections
 from app.modules.platform.models import Subscription
 
@@ -192,4 +195,5 @@ def build_secondary_export_sections(db: Session, user_id: str) -> dict[str, Any]
         **build_coach_and_preferences_export_sections(db, user_id),
         **build_fitness_recovery_export_sections(db, user_id),
         **build_social_export_sections(db, user_id),
+        **build_gamification_and_notifications_export_sections(db, user_id),
     }

@@ -40,7 +40,7 @@ jobs:
 
       - name: Lint backend Python with Ruff
         working-directory: backend
-        run: ruff check app tests migrations scripts ../scripts/ci/benchmark_food_pipeline.py ../scripts/ci/eval_vita_safety.py ../scripts/ci/eval_vita_helpers.py ../scripts/ci/eval_vita_checks.py
+        run: ruff check app tests migrations scripts ../scripts/ci/benchmark_food_pipeline.py ../scripts/ci/eval_vita_safety.py ../scripts/ci/eval_vita_helpers.py ../scripts/ci/eval_vita_checks.py ../scripts/ci/check_tone_copy_lint.py ../scripts/ci/simulate_xp_economy.py ../scripts/ci/simulate_xp_helpers.py
 
       - name: Enforce architecture boundaries (import-linter)
         working-directory: backend
@@ -89,6 +89,10 @@ jobs:
       - name: Run VITA safety and grounding eval gate (>= 300 cases)
         working-directory: backend
         run: python ../scripts/ci/eval_vita_safety.py
+
+      - name: Simulate 30-day XP economy & anti-cheat invariants
+        working-directory: backend
+        run: python ../scripts/ci/simulate_xp_economy.py
 
   mobile:
     runs-on: ubuntu-latest
@@ -189,6 +193,9 @@ jobs:
 
       - name: Check mobile raw enum copy lint
         run: python scripts/ci/check_enum_copy_lint.py
+
+      - name: Check zero-guilt and zero-FOMO tone copy lint
+        run: python scripts/ci/check_tone_copy_lint.py
 
       - name: Check cross-repo env hygiene and private IP literals
         run: python scripts/ci/check_hygiene.py

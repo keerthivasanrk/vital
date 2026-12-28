@@ -4,6 +4,7 @@ import LottieView from "lottie-react-native";
 import { Flame, Info, Trophy } from "lucide-react-native";
 import momentumCelebrateAnimation from "@/src/assets/lottie/momentum-celebrate.json";
 import { resolveXpRankTitle } from "@/src/components/today/todayHelpers";
+import { TodayRhythmQuickBar } from "@/src/components/today/TodayRhythmQuickBar";
 import type { TodayGamificationProfile } from "@/src/components/today/useTodayState";
 import { Badge } from "@/src/components/ui/Badge";
 import { Card } from "@/src/components/ui/Card";
@@ -11,6 +12,7 @@ import { NumberTicker } from "@/src/components/ui/NumberTicker";
 import { ProgressRing, type ProgressRingSegment } from "@/src/components/ui/ProgressRing";
 import { Skeleton, SkeletonGroup } from "@/src/components/ui/Skeleton";
 import { useTheme } from "@/src/context/ThemeContext";
+import type { RhythmSummaryResponse } from "@/src/lib/api";
 import { formatXP } from "@/src/lib/format";
 import { triggerHaptic } from "@/src/lib/haptics";
 import { RADII, SPACING, TABULAR_NUMS, TYPE } from "@/src/theme/tokens";
@@ -25,20 +27,17 @@ export interface TodayHeroCardProps {
   readonly segments: readonly ProgressRingSegment[];
   readonly completedCount: number;
   readonly scheduleCount: number;
+  readonly rhythm?: RhythmSummaryResponse | null;
+  readonly applyingRecoveryPass?: boolean;
+  readonly onUseRecoveryPass?: () => void;
+  readonly onOpenFlexCard?: () => void;
   readonly onOpenMomentumInfo: () => void;
 }
 
 export function TodayHeroCard({
-  gamif,
-  primaryStreak,
-  graceDaysRemaining,
-  loading,
-  isRestDay,
-  momentumPct,
-  segments,
-  completedCount,
-  scheduleCount,
-  onOpenMomentumInfo,
+  gamif, primaryStreak, graceDaysRemaining, loading, isRestDay, momentumPct,
+  segments, completedCount, scheduleCount, rhythm, applyingRecoveryPass,
+  onUseRecoveryPass, onOpenFlexCard, onOpenMomentumInfo,
 }: TodayHeroCardProps) {
   const { palette, reducedMotion } = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -107,86 +106,82 @@ export function TodayHeroCard({
           </View>
         </Card>
       ) : (
-        <Card
-          testID="today-hero-card"
-          variant="hero"
-          onPress={onOpenMomentumInfo}
-          accessibilityLabel={`Today's Momentum ${momentumPercent} percent. Tap for domain breakdown.`}
-          accessibilityHint="Opens Momentum breakdown across Fuel, Flow, Train, and Rest"
-        >
-          <View
-            style={[
-              styles.heroContent,
-              {
-                flexDirection: compactRowStack ? "column" : "row",
-                alignItems: compactRowStack ? "stretch" : "center",
-              },
-            ]}
+        <>
+          <Card
+            testID="today-hero-card"
+            variant="hero"
+            onPress={onOpenMomentumInfo}
+            accessibilityLabel={`Today's Momentum ${momentumPercent} percent. Tap for domain breakdown.`}
+            accessibilityHint="Opens Momentum breakdown across Fuel, Flow, Train, and Rest"
           >
-            <View style={[styles.ringSlot, compactRowStack ? styles.centeredRing : undefined]}>
-              <ProgressRing
-                testID="today-momentum-ring"
-                size={104}
-                strokeWidth={10}
-                progress={clampedRatio}
-                segments={segments}
-              />
-              <View pointerEvents="none" style={styles.ringCenter}>
-                <NumberTicker
-                  testID="today-momentum-ticker"
-                  value={momentumPercent}
-                  suffix="%"
-                  style={[TYPE.h3, { color: palette.textPrimary }]}
+            <View
+              style={[
+                styles.heroContent,
+                {
+                  flexDirection: compactRowStack ? "column" : "row",
+                  alignItems: compactRowStack ? "stretch" : "center",
+                },
+              ]}
+            >
+              <View style={[styles.ringSlot, compactRowStack ? styles.centeredRing : undefined]}>
+                <ProgressRing
+                  testID="today-momentum-ring"
+                  size={104}
+                  strokeWidth={10}
+                  progress={clampedRatio}
+                  segments={segments}
                 />
-                <Text
-                  maxFontSizeMultiplier={1.6}
-                  style={[TYPE.caption, { color: palette.textSecondary }]}
-                >
-                  Momentum
-                </Text>
-              </View>
-              {momentumComplete ? (
-                <View pointerEvents="none" style={styles.lottieWrap}>
-                  <LottieView
-                    testID="momentum-celebrate-lottie"
-                    source={momentumCelebrateAnimation}
-                    autoPlay={!reducedMotion}
-                    loop={false}
-                    progress={reducedMotion ? 1 : undefined}
-                    style={styles.lottie}
-                  />
+                <View pointerEvents="none" style={styles.ringCenter}>
+                  <NumberTicker testID="today-momentum-ticker" value={momentumPercent} suffix="%" style={[TYPE.h3, { color: palette.textPrimary }]} />
+                  <Text maxFontSizeMultiplier={1.6} style={[TYPE.caption, { color: palette.textSecondary }]}>
+                    Momentum
+                  </Text>
                 </View>
-              ) : null}
-            </View>
-
-            <View style={styles.heroDetails}>
-              <View style={styles.eyebrowRow}>
-                <Text
-                  style={[
-                    TYPE.caption,
-                    styles.eyebrow,
-                    { color: palette.accentLimeText },
-                  ]}
-                >
-                  TODAY&apos;S MOMENTUM
-                </Text>
-                <Info size={16} color={palette.textSecondary} />
+                {momentumComplete ? (
+                  <View pointerEvents="none" style={styles.lottieWrap}>
+                    <LottieView
+                      testID="momentum-celebrate-lottie"
+                      source={momentumCelebrateAnimation}
+                      autoPlay={!reducedMotion}
+                      loop={false}
+                      progress={reducedMotion ? 1 : undefined}
+                      style={styles.lottie}
+                    />
+                  </View>
+                ) : null}
               </View>
-              <Text style={[TYPE.h3, { color: palette.textPrimary }]}>
-                {isRestDay
-                  ? "Planned Recovery Day"
-                  : `${completedCount} of ${scheduleCount} missions complete`}
-              </Text>
-              <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>
-                {isRestDay
-                  ? "Recovery protects long-term consistency."
-                  : momentumComplete
-                    ? "All scheduled focus areas wrapped for today."
-                    : `${Math.max(0, scheduleCount - completedCount)} activities remaining today · Tap for breakdown`}
-              </Text>
+
+              <View style={styles.heroDetails}>
+                <View style={styles.eyebrowRow}>
+                  <Text style={[TYPE.caption, styles.eyebrow, { color: palette.accentLimeText }]}>
+                    TODAY&apos;S MOMENTUM
+                  </Text>
+                  <Info size={16} color={palette.textSecondary} />
+                </View>
+                <Text style={[TYPE.h3, { color: palette.textPrimary }]}>
+                  {isRestDay
+                    ? "Planned Recovery Day"
+                    : `${completedCount} of ${scheduleCount} missions complete`}
+                </Text>
+                <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>
+                  {isRestDay
+                    ? "Recovery protects long-term consistency."
+                    : momentumComplete
+                      ? "All scheduled focus areas wrapped for today."
+                      : `${Math.max(0, scheduleCount - completedCount)} activities remaining today · Tap for breakdown`}
+                </Text>
+              </View>
             </View>
-          </View>
-        </Card>
+          </Card>
+
+          <TodayRhythmQuickBar
+            rhythm={rhythm}
+            graceDaysRemaining={graceDaysRemaining}
+            applyingRecoveryPass={applyingRecoveryPass}
+            onUseRecoveryPass={onUseRecoveryPass}
+            onOpenFlexCard={onOpenFlexCard}
+          />
+        </>
       )}
     </View>
   );

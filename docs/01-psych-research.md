@@ -324,3 +324,50 @@ Users arrive at VITAL with fundamentally different expectations:
 - **Zero Fake Peers or Manufactured Popularity:** Never generate synthetic users, bot followers, or disguised sample posts.
 - **Zero Weight-Loss / Calorie Competitions or Shame Tiers:** Never rank users by weight loss or shame lower-tier Crews.
 - **Zero Paywalled Safety or Privacy Controls:** Private accounts, Message Requests, mutes, blocks, reporting, appeals, and Crew participation remain free for all users.
+
+---
+
+## 11. Phase 7 Discovery (@user-psychologist & Research Persona) — Gamification & Adaptive Notifications
+
+**Prepared by:** `@user-psychologist` + `Research Persona`  
+**Phase Scope:** `Gamification v2 & Adaptive Notifications` (Rhythm forgiveness & Recovery Passes, 6 intrinsic progression levels & cosmetic perks, 60+ trophy catalog, bounded 1/day Daily Drop, non-shaming Weekly Leagues, privacy-safe Skia Flex Cards, anti-cheat verification signals, adaptive calm notification engine with global kill switch, and Widgets / Live Activities snapshot).  
+**Ethical Constraint:** Strictly excludes streak-loss shame copy, variable-ratio loot-box/gambling hooks, paywalled health tracking, cold-launch OS permission ambushes, and diet-culture nudges.
+
+### 11.1 Autonomy & Rhythm Forgiveness
+1. **"Rhythm Paused" Instead of Punitive Streak Loss:**
+   - Conventional streak counters frame missed days as moral failure (*"You lost your 18-day streak!"*), triggering the "what-the-hell" abandonment spiral after a single sick day, travel leg, or exam week.
+   - **Resolution:** VITAL replaces punitive resets with a calm **`"Rhythm paused"`** state (`Streak.paused_at` + gentle `comeback_message` such as *"Welcome back — ready for a gentle reset when you are."*), automatically refills **`2` Recovery Passes/month** (`recovery_grace_days_remaining`, tracked via `grace_refill_month`), and counts **Planned Recovery Days** (`planned_recovery_days`) at **100% Today's Momentum**. Zero `"you lost your streak"` copy is permitted anywhere in UI or notifications.
+2. **Flexible Weekly Cadence (`weekly_goal_days`):**
+   - Users set realistic weekly consistency targets (`weekly_goal_days = 5` default) instead of fragile 7/7 perfection demands, preserving SDT **Autonomy** and **Competence** across busy workweeks.
+
+### 11.2 Intrinsic Progression & Zero Health Paywalls
+1. **Six Grounded Mastery Tiers (`Beginner -> Mover -> Builder -> Athlete -> Elite -> Legend`):**
+   - Clear progression milestones reward sustained authentic habits across workouts, movement, fueling, hydration, and planned rest.
+   - Unlocks grant **purely cosmetic perks** via `Reward` / `UserReward` (Aura surface themes, VITA orb skins, Flex Card templates, profile frames) — with **zero paid or level lock on core health tracking, safety guardrails, deterministic targets, DPDP privacy controls, or adaptive plans**.
+2. **Meaningful Trophy Milestones & Opt-In Secret Surprises:**
+   - A 60+ trophy catalog (`Achievement` with `tier`, `rarity`, `icon_key`, `unlock_rule`, `target_value`, and `is_secret`) celebrates diverse non-scale habits (hydration, sleep, mobility, first workouts, kindness cheers, recovery consistency) with calm progress feedback (`UserAchievement.progress_value`).
+
+### 11.3 Bounded Daily Drop, Non-Shaming Weekly Leagues & Privacy-Safe Flex Cards
+1. **Bounded Daily Drop (`1/day` Cap, Zero Slot-Machine Mechanics):**
+   - Random-interval slot reels and countdown timers manufacture compulsion. VITAL's Daily Drop is strictly **bounded to 1 claim per local calendar date** (`DailyDropClaim`, unique `(user_id, local_date)` + `idempotency_key`), requires no consecutive-day penalty, and offers calm daily appreciation (XP sparks or cosmetic progression) without gambling visuals or urgency timers.
+2. **Non-Shaming Opt-In Weekly Leagues (`Season` & `LeagueStanding`):**
+   - Seasons and weekly divisions (`Open` default) aggregate `healthy_days` and verified `weekly_xp` only for users who opt in (`show_on_leaderboards`), celebrating personal consistency and upward milestones without relegation humiliation, red demotion warnings, or weight-loss rankings.
+3. **Privacy-Safe Skia Flex Cards (`FlexCardExport`):**
+   - Shareable cards default strictly to **`hide_body_weight = True`**, display transparent `verification_tier` provenance (`T0_self_report`, `T1_sensor`, `T2_camera_*`), and suppress calorie/weight numbers automatically whenever `No-Numbers Mode` is active.
+
+### 11.4 Calm Attention-Respecting Notifications & CI Copy Governance
+1. **Bounded Cadence & Hard Quiet Hours:**
+   - `NotificationPreference` defaults to **`daily_cap = 4`** (bounded globally by `notifications_daily_cap_hard_limit = 8`), **`preferred_tone = "gentle"`**, and **`weekly_weighin_reminders = False`** (off by default to protect body-image safety).
+   - Hard quiet-hour blocks (`quiet_hours_start..quiet_hours_end`) never deliver push alerts during sleep windows, and every suppression/delivery decision is recorded transparently in `NotificationDeliveryLog`.
+2. **Post-Completion Smart Suppression & Ignored-Category Fade:**
+   - When `smart_suppression_enabled = True`, logging a meal, hydration target, workout, or planned recovery day immediately cancels redundant reminders for that domain.
+   - If a user repeatedly ignores or dismisses a category (`ignored_categories`), VITAL automatically fades cadence for that category instead of escalating urgency.
+3. **Context-Primed OS Permission Prompts & Global Kill Switch:**
+   - OS push permission is never requested on cold launch; `prime_prompt_shown` tracks a calm, user-triggered priming explanation shown only after the user experiences tangible value (e.g., setting a reminder window or starting a schedule).
+   - Operations retain an instant **`notifications_global_kill_switch`** alongside `notifications_push_enabled` (`push_provider = "local_log" | "expo_push" | "onesignal"`), and CI runs `check_tone_copy_lint.py` to guarantee **zero shame, guilt, or diet-culture copy** ships to users.
+
+### 11.5 Explicitly Banned Patterns in Phase 7
+- **Zero Streak-Loss Guilt:** Never show `"you lost your streak"`, `"don't break your streak"`, or punitive zeroing animations.
+- **Zero Variable-Ratio Gambling / FOMO:** Never ship loot-box countdowns, streak-saver upsells, or infinite daily spin traps.
+- **Zero Cold-Launch Permission Ambush or Ignored-Alert Spam:** Never demand OS push permission before value delivery, and never exceed `daily_cap` or breach quiet hours.
+- **Zero Diet-Culture / Body-Shaming Copy:** CI-linted ban on weight/calorie guilt strings across mobile, backend copy, and notification templates.

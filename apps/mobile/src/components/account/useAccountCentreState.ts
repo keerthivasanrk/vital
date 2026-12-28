@@ -49,17 +49,22 @@ export function useAccountCentreState() {
   const [newPwd, setNewPwd] = useState("");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [quietHoursLabel, setQuietHoursLabel] = useState("22:30 – 07:00");
   const [exportSummary, setExportSummary] = useState<ExportSummaryState | null>(null);
 
   const loadAccount = useCallback(async () => {
     setErrorMsg(null);
     try {
-      const [ac, sub, refRes, consents] = await Promise.all([
+      const [ac, sub, refRes, consents, notifPrefs] = await Promise.all([
         vitalClient.getAccountCentre(),
         vitalClient.getSubscription(),
         vitalClient.getScientificReferences(),
         vitalClient.getConsents(),
+        vitalClient.getNotificationPreferences?.().catch(() => null) ?? Promise.resolve(null),
       ]);
+      if (notifPrefs?.quiet_hours_start && notifPrefs?.quiet_hours_end) {
+        setQuietHoursLabel(`${notifPrefs.quiet_hours_start} – ${notifPrefs.quiet_hours_end}`);
+      }
       hydrateFromAccountSettings({
         themePreference: ac.settings.theme_preference,
         reducedMotion: ac.settings.reduced_motion,
@@ -215,7 +220,7 @@ export function useAccountCentreState() {
     healthConsent, twoFA, setTwoFA, activeSessions, subPlan, refs, showRefs, setShowRefs,
     showPwdSheet, setShowPwdSheet, updatingPwd, pwdError, setPwdError, showDeleteConfirm,
     setShowDeleteConfirm, deleting, deleteError, setDeleteError, curPwd, setCurPwd, newPwd,
-    setNewPwd, statusMsg, setStatusMsg, errorMsg, exportSummary, loadAccount, updateSetting,
+    setNewPwd, statusMsg, setStatusMsg, errorMsg, quietHoursLabel, exportSummary, loadAccount, updateSetting,
     toggleHealthConsent, handleExportData, handleUpdatePassword, confirmDeleteAccount,
     handleLogoutAllSessions,
   };

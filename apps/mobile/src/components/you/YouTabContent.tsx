@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Award } from "lucide-react-native";
+import { Award, LayoutGrid, Sparkles, Trophy } from "lucide-react-native";
 import { AchievementCard } from "@/src/components/ui/AchievementCard";
 import { EmptyState } from "@/src/components/ui/EmptyState";
 import { VitalButton } from "@/src/components/ui/VitalButton";
@@ -21,6 +21,9 @@ interface YouTabContentProps {
   readonly onOpenPulse: () => void;
   readonly onOpenTrain: () => void;
   readonly onOpenFuel: () => void;
+  readonly onOpenTrophies?: () => void;
+  readonly onOpenFlexStudio?: () => void;
+  readonly onOpenWidgets?: () => void;
 }
 
 export function YouTabContent({
@@ -30,11 +33,55 @@ export function YouTabContent({
   onOpenPulse,
   onOpenTrain,
   onOpenFuel,
+  onOpenTrophies,
+  onOpenFlexStudio,
+  onOpenWidgets,
 }: YouTabContentProps) {
   const { palette } = useTheme();
 
+  const quickLaunchBar =
+    onOpenTrophies || onOpenFlexStudio || onOpenWidgets ? (
+      <View style={styles.launchRow}>
+        {onOpenTrophies ? (
+          <VitalButton
+            testID="you-open-trophies-btn"
+            label="Trophy Case"
+            variant="secondary"
+            compact
+            icon={<Trophy size={14} color={palette.accentLimeText} />}
+            onPress={onOpenTrophies}
+          />
+        ) : null}
+        {onOpenFlexStudio ? (
+          <VitalButton
+            testID="you-open-flex-btn"
+            label="Flex Studio"
+            variant="secondary"
+            compact
+            icon={<Sparkles size={14} color={palette.accentAIText} />}
+            onPress={onOpenFlexStudio}
+          />
+        ) : null}
+        {onOpenWidgets ? (
+          <VitalButton
+            testID="you-open-widgets-btn"
+            label="Widgets"
+            variant="secondary"
+            compact
+            icon={<LayoutGrid size={14} color={palette.accentCyan} />}
+            onPress={onOpenWidgets}
+          />
+        ) : null}
+      </View>
+    ) : null;
+
   if (tab === "showcase") {
-    return <ShowcaseTimeline showcase={showcase} profile={profile} />;
+    return (
+      <View style={styles.stack}>
+        {quickLaunchBar}
+        <ShowcaseTimeline showcase={showcase} profile={profile} />
+      </View>
+    );
   }
 
   if (tab === "posts") {
@@ -73,17 +120,31 @@ export function YouTabContent({
     const achievements = profile?.achievements ?? [];
     if (achievements.length === 0) {
       return (
-        <EmptyState
-          title="No VITAL trophies unlocked yet"
-          description="Complete your first verified workout or build a 7-day Rhythm to unlock trophies."
-          actionLabel="Go to Train"
-          onAction={onOpenTrain}
-          accent="ai"
-        />
+        <View style={styles.stack}>
+          {quickLaunchBar}
+          <EmptyState
+            title="No VITAL trophies unlocked yet"
+            description="Complete your first verified workout or build a 7-day Rhythm to unlock trophies."
+            actionLabel={onOpenTrophies ? "Open Trophy Case" : "Go to Train"}
+            onAction={onOpenTrophies ?? onOpenTrain}
+            accent="ai"
+          />
+        </View>
       );
     }
     return (
       <View style={styles.stack}>
+        {quickLaunchBar}
+        {onOpenTrophies ? (
+          <VitalButton
+            testID="you-achievements-trophies-btn"
+            label="Open 69-Trophy Gallery & Perks"
+            variant="ai"
+            compact
+            icon={<Trophy size={15} color={palette.mode === "dark" ? "#0A1017" : "#FFFFFF"} />}
+            onPress={onOpenTrophies}
+          />
+        ) : null}
         {achievements.map((a) => (
           <VitalSurface key={a.code} style={styles.achRow}>
             <Award size={20} color={palette.accentLimeText} />
@@ -139,6 +200,7 @@ export function YouTabContent({
 
 const styles = StyleSheet.create({
   stack: { gap: SPACING.md },
+  launchRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm },
   achRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   rowBetween: {
     flexDirection: "row",

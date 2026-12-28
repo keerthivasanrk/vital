@@ -6,6 +6,7 @@ import { EvidenceReviewCard } from "@/components/EvidenceReviewCard";
 import { FeatureFlagsCard } from "@/components/FeatureFlagsCard";
 import { FoodModerationCard } from "@/components/FoodModerationCard";
 import { OverviewCards } from "@/components/OverviewCards";
+import { Phase7OpsSection } from "@/components/Phase7OpsSection";
 import { SocialModerationSection } from "@/components/SocialModerationSection";
 import { useAdminDashboard } from "@/hooks/useAdminDashboard";
 
@@ -28,6 +29,15 @@ export default function AdminDashboardPage() {
     nutritionQueue,
     aiMetrics,
     featureFlags,
+    notificationMetrics,
+    lastKillSwitchResult,
+    fraudSignals,
+    fraudSignalsTotal,
+    openFraudSignalsCount,
+    fraudFilter,
+    fraudSignalTypeFilter,
+    phase7Error,
+    isLoadingPhase7,
     isAuthenticating,
     isLoading,
     pendingActionKey,
@@ -41,6 +51,10 @@ export default function AdminDashboardPage() {
     handleToggleFlag,
     handleResolveFoodReport,
     handleModerateFood,
+    handleToggleKillSwitch,
+    handleAcknowledgeFraudSignal,
+    handleFraudFilterChange,
+    handleFraudSignalTypeChange,
     handlePriorityFilterChange,
     handleStatusFilterChange,
     handleAppealStatusFilterChange,
@@ -94,7 +108,7 @@ export default function AdminDashboardPage() {
           {!isAdmin && (
             <div className="card" style={{ marginBottom: 18 }}>
               <span className="card-meta">
-                Moderator scope active: overview KPIs, AI metrics, and feature flag kill-switches are restricted to admin accounts.
+                Moderator scope active: overview KPIs, AI metrics, notification ops, and feature flag kill-switches are restricted to admin accounts.
               </span>
             </div>
           )}
@@ -129,6 +143,24 @@ export default function AdminDashboardPage() {
               </div>
             )}
           </div>
+
+          <Phase7OpsSection
+            isAdmin={isAdmin}
+            notificationMetrics={notificationMetrics}
+            lastKillSwitchResult={lastKillSwitchResult}
+            fraudSignals={fraudSignals}
+            fraudSignalsTotal={fraudSignalsTotal}
+            openFraudSignalsCount={openFraudSignalsCount}
+            fraudFilter={fraudFilter}
+            fraudSignalTypeFilter={fraudSignalTypeFilter}
+            pendingKey={pendingActionKey}
+            phase7Error={phase7Error}
+            isLoading={isLoading || isLoadingPhase7}
+            onToggleKillSwitch={handleToggleKillSwitch}
+            onAcknowledgeFraudSignal={handleAcknowledgeFraudSignal}
+            onChangeFraudFilter={handleFraudFilterChange}
+            onChangeFraudTypeFilter={handleFraudSignalTypeChange}
+          />
 
           <SocialModerationSection
             reports={reports}

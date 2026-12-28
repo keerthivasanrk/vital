@@ -13,6 +13,7 @@ from app.core.errors import VitalAppError
 from app.core.outbox import emit_event
 from app.core.storage import storage
 from app.modules.identity.models import User
+from app.modules.verification.anti_cheat import collect_anti_cheat_findings
 from app.modules.verification.capture_sessions import (
     create_capture_session,
     delete_evidence,
@@ -154,84 +155,57 @@ def submit_live_evidence(
         env_name=settings.environment,
         configured_provider=settings.food_provider,
     )
+    findings = collect_anti_cheat_findings(
+        db, user_id=user.id, activity_type=cap_session.activity_type,
+        raw_bytes=raw_bytes, phash_hex=img_info["phash_hex"],
+        valid_image=bool(img_info["valid_image"]), sensor_metadata=sensor_meta,
+    )
+    ev_status, ev_conf, ev_reason = decision.status, decision.ai_confidence, decision.reason
+    ev_lb = decision.leaderboard_verified
+    ev_metrics = dict(decision.quality_metrics)
+    if findings:
+        ev_lb = False
+        ev_metrics["leaderboard_verified"] = False
+        ev_metrics["anti_cheat_flagged"] = True
+        if ev_status == "evidence_accepted":
+            ev_status, ev_conf, ev_reason = "review_required", min(ev_conf, 0.35), findings[0].reason
 
     evidence = ActivityEvidence(
-        user_id=user.id,
-        session_id=cap_session.id,
-        activity_type=cap_session.activity_type,
-        storage_bucket=storage.evidence_bucket,
-        storage_key=storage_key,
-        is_private=True,
-        sha256_hash=sha256_hex,
-        phash_hex=img_info["phash_hex"],
-        status=decision.status,
-        ai_confidence=decision.ai_confidence,
-        detected_objects=[],
-        sensor_supported=sensor_supported,
-        sensor_metadata=sensor_meta,
-        is_demo=decision.is_demo,
-        provider_name=decision.provider_name,
-        quality_metrics=decision.quality_metrics,
+        user_id=user.id, session_id=cap_session.id, activity_type=cap_session.activity_type,
+        storage_bucket=storage.evidence_bucket, storage_key=storage_key, is_private=True,
+        sha256_hash=sha256_hex, phash_hex=img_info["phash_hex"], status=ev_status,
+        ai_confidence=ev_conf, detected_objects=[], sensor_supported=sensor_supported,
+        sensor_metadata=sensor_meta, is_demo=decision.is_demo,
+        provider_name=decision.provider_name, quality_metrics=ev_metrics,
     )
     cap_session.used_at = utcnow()
     db.add(evidence)
     db.flush()
 
-    db.add(
-        VerificationResult(
-            evidence_id=evidence.id,
-            reviewer_type="ai_pipeline",
-            decision=decision.status,
-            reason=decision.reason,
-        )
-    )
+    db.add(VerificationResult(evidence_id=evidence.id, reviewer_type="ai_pipeline", decision=ev_status, reason=ev_reason))
     if is_duplicate:
-        db.add(
-            FraudSignal(
-                user_id=user.id,
-                evidence_id=evidence.id,
-                signal_type="duplicate_image_hash",
-                severity="medium",
-                details={"phash": img_info["phash_hex"]},
-            )
-        )
+        db.add(FraudSignal(user_id=user.id, evidence_id=evidence.id, signal_type="duplicate_image_hash", severity="medium", details={"phash": img_info["phash_hex"]}))
+    for finding in findings:
+        db.add(FraudSignal(user_id=user.id, evidence_id=evidence.id, signal_type=finding.signal_type, severity=finding.severity, details=finding.details))
 
     emit_event(
         db,
-        event_type=(
-            "EVIDENCE_VERIFIED"
-            if decision.status == "evidence_accepted"
-            else "EVIDENCE_REVIEW_REQUIRED"
-        ),
+        event_type="EVIDENCE_VERIFIED" if ev_status == "evidence_accepted" else "EVIDENCE_REVIEW_REQUIRED",
         aggregate_type="activity_evidence",
         aggregate_id=evidence.id,
         payload={
-            "user_id": user.id,
-            "activity_type": evidence.activity_type,
-            "status": decision.status,
-            "ai_confidence": decision.ai_confidence,
-            "is_demo": decision.is_demo,
-            "leaderboard_verified": decision.leaderboard_verified,
+            "user_id": user.id, "activity_type": evidence.activity_type, "status": ev_status,
+            "ai_confidence": ev_conf, "is_demo": decision.is_demo, "leaderboard_verified": ev_lb,
         },
     )
     db.commit()
     db.refresh(evidence)
     return {
-        "evidence_id": evidence.id,
-        "activity_type": evidence.activity_type,
-        "status": evidence.status,
-        "ai_confidence": evidence.ai_confidence,
-        "detected_objects": evidence.detected_objects,
-        "sensor_supported": evidence.sensor_supported,
-        "is_private": evidence.is_private,
-        "is_demo": evidence.is_demo,
-        "provider_name": evidence.provider_name,
-        "quality_metrics": evidence.quality_metrics,
-        "leaderboard_verified": decision.leaderboard_verified,
-        "signed_media_url": storage.create_signed_url(
-            bucket=evidence.storage_bucket, key=evidence.storage_key
-        ),
-        "reason": decision.reason,
-        "guidance": decision.reason,
-        "created_at": format_utc_iso(evidence.created_at),
+        "evidence_id": evidence.id, "activity_type": evidence.activity_type, "status": evidence.status,
+        "ai_confidence": evidence.ai_confidence, "detected_objects": evidence.detected_objects,
+        "sensor_supported": evidence.sensor_supported, "is_private": evidence.is_private,
+        "is_demo": evidence.is_demo, "provider_name": evidence.provider_name,
+        "quality_metrics": evidence.quality_metrics, "leaderboard_verified": ev_lb,
+        "signed_media_url": storage.create_signed_url(bucket=evidence.storage_bucket, key=evidence.storage_key),
+        "reason": ev_reason, "guidance": ev_reason, "created_at": format_utc_iso(evidence.created_at),
     }

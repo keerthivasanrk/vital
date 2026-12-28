@@ -11,6 +11,7 @@ const tscPath = path.join(adminRoot, "node_modules", "typescript", "bin", "tsc")
 const testFiles = [
   path.join(adminRoot, "src", "lib", "__tests__", "moderationSla.test.ts"),
   path.join(adminRoot, "src", "lib", "__tests__", "apiParsersModeration.test.ts"),
+  path.join(adminRoot, "src", "lib", "__tests__", "apiParsersPhase7.test.ts"),
 ];
 
 function collectCompiledTests(dirPath) {

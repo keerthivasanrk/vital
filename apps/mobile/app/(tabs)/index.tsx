@@ -2,6 +2,7 @@ import React, { useCallback } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useFocusEffect, useRouter } from "expo-router";
+import { TodayDailyDropCard } from "@/src/components/gamification/TodayDailyDropCard";
 import { TodayCommunityCard } from "@/src/components/today/TodayCommunityCard";
 import { TodayDayWrapCard } from "@/src/components/today/TodayDayWrapCard";
 import { TodayHeader } from "@/src/components/today/TodayHeader";
@@ -104,6 +105,10 @@ export default function TodayScreen() {
           segments={segments}
           completedCount={state.completedCount}
           scheduleCount={state.schedule.length}
+          rhythm={state.rhythm}
+          applyingRecoveryPass={state.applyingRecoveryPass}
+          onUseRecoveryPass={() => void state.handleUseRecoveryPass()}
+          onOpenFlexCard={() => router.push("/flex-card")}
           onOpenMomentumInfo={() => state.setShowMomentumInfo(true)}
         />
 
@@ -111,6 +116,12 @@ export default function TodayScreen() {
           <TodayLoadingSkeletons />
         ) : (
           <>
+            <TodayDailyDropCard
+              dailyDrop={state.dailyDrop}
+              claiming={state.claimingDailyDrop}
+              onClaim={() => void state.handleClaimDailyDrop()}
+            />
+
             <TodayNextUpCard
               schedule={state.schedule}
               completingItemId={state.completingItemId}

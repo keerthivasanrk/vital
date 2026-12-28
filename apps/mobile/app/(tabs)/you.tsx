@@ -116,6 +116,9 @@ export default function YouProfileScreen() {
           onOpenPulse={() => router.push("/(tabs)/pulse")}
           onOpenTrain={() => router.push("/train")}
           onOpenFuel={() => router.push("/fuel")}
+          onOpenTrophies={() => router.push("/trophies")}
+          onOpenFlexStudio={() => router.push("/flex-card")}
+          onOpenWidgets={() => router.push("/widgets-preview")}
         />
       </ScrollView>
 

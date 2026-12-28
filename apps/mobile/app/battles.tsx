@@ -8,6 +8,7 @@ import { BattleStandingsModal } from "@/src/components/battles/BattleStandingsMo
 import { BattleWizardSheet } from "@/src/components/battles/BattleWizardSheet";
 import { LeaderboardSectionCard } from "@/src/components/battles/LeaderboardSectionCard";
 import { useBattlesState } from "@/src/components/battles/useBattlesState";
+import { SeasonsLeagueSection } from "@/src/components/gamification/SeasonsLeagueSection";
 import { Badge } from "@/src/components/ui/Badge";
 import { EmptyState } from "@/src/components/ui/EmptyState";
 import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
@@ -164,6 +165,11 @@ export default function BattlesScreen() {
           ))
         )}
       </VitalSurface>
+
+      <SeasonsLeagueSection
+        leagues={state.leagues}
+        onOpenAccountCentre={() => router.push("/account-centre")}
+      />
 
       <LeaderboardSectionCard
         category={state.lbCategory}

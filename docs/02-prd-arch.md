@@ -707,4 +707,87 @@ As a community member, reports carry clear `24h` / `15d` SLAs, moderated authors
 | `moderation_appeals` | **CREATE** | `report_id` (`FK -> reports.id SET NULL`), `appellant_user_id` (`FK -> users.id CASCADE`), `target_type`, `target_id`, `reason`, `status`, `reviewer_user_id` (`FK -> users.id SET NULL`), `resolution_note`, `sla_due_at`, `created_at`, `resolved_at`. |
 | `social_invites` | **CREATE** | `creator_user_id` (`FK -> users.id CASCADE`), `invite_type`, `target_id`, `code` (`uq_social_invites_code`), `max_uses`, `uses_count`, `expires_at`, `created_at`. |
 | `challenge_invites` | **CREATE** | `challenge_id` (`FK -> challenges.id CASCADE`), `inviter_user_id` (`FK -> users.id CASCADE`), `invitee_user_id` (`FK -> users.id CASCADE`), `status`, `created_at`, `responded_at`, `uq_challenge_invite_pair`. |
+
+---
+
+## 8. Phase 7 Product Requirements & Architecture (`US-7.1`–`US-7.8`)
+
+**Source:** [01-psych-research.md](file:///c:/Users/keert/Documents/vital/docs/01-psych-research.md) (§11)  
+**Target Schema Revision:** Alembic `a8c4e7f2b904` (from `f9b2c5d4e103`)  
+**Feature Flags:** `notifications_global_kill_switch` (`False`), `notifications_push_enabled` (`True`), `gamification_seasons_leagues` (`True`), `daily_drop_enabled` (`True`), `flex_card_skia` (`True`), `widgets_live_activities` (`False`)  
+**Runtime Config (`VITAL_*`):** `push_provider = "local_log"` (`local_log | expo_push | onesignal`), `expo_push_access_token`, `onesignal_app_id`, `onesignal_api_key`, `notifications_daily_cap_hard_limit = 8`  
+**Policy:** Purely cosmetic rewards (zero health paywalls), Rhythm forgiveness (`"Rhythm paused"`, `2` Recovery Passes/month, Planned Recovery Days at 100%, zero `"you lost your streak"` copy), bounded 1/day Daily Drop, opt-in non-shaming Weekly Leagues, privacy-safe Skia Flex Cards (`hide_body_weight=True` default), calm adaptive notifications (`daily_cap=4` default, quiet hours, smart suppression, ignored-category fade, global kill switch), and `<= 250` LOC per `.py` module.
+
+### 8.1 User Stories & Acceptance Criteria (`US-7.1` – `US-7.8`)
+
+#### `US-7.1` — Six Named Progression Levels & Purely Cosmetic Perks
+As a user building sustainable habits, my XP advances transparently through 6 named levels (`Beginner -> Mover -> Builder -> Athlete -> Elite -> Legend`) and unlocks purely cosmetic rewards (`UserReward`) without gating any health tracking or safety feature.
+- **AC:**
+  - `Reward` and `UserReward` manage unlockable frames, badges, Aura themes, VITA orb skins, and Flex styles with `equipped_slot` and `is_equipped` toggles (`uq_user_reward_pair`).
+  - Zero health targets, workout plans, meal logging, or privacy controls are gated by level or subscription tier.
+
+#### `US-7.2` — 60+ Trophy & Secret Achievement Catalog
+As a user across strength, calisthenics, running, nutrition, hydration, sleep, and community Pillars, I can browse and unlock 60+ tiered trophies (`bronze | silver | gold | platinum`) with progress tracking and opt-in secret discoveries.
+- **AC:**
+  - `Achievement` adds `tier`, `is_secret`, `icon_key`, `unlock_rule`, `target_value`, and `rarity`; `UserAchievement` tracks `progress_value` and `xp_awarded`.
+  - Secret achievements mask spoilers until unlocked while computing deterministic progress server-side.
+
+#### `US-7.3` — Rhythm Forgiveness & Monthly Recovery Passes
+As a human user facing travel, illness, or busy weeks, my Rhythm pauses calmly (`"Rhythm paused"`) instead of shaming me, refills `2` Recovery Passes per month, counts Planned Recovery Days at 100% Momentum, and offers a gentle comeback prompt.
+- **AC:**
+  - `Streak` tracks `weekly_goal_days` (`5` default), `grace_refill_month` (`YYYY-MM`), `planned_recovery_days`, `paused_at`, and `comeback_message`.
+  - Zero `"you lost your streak"` or punitive zeroing copy appears across API responses, notifications, or UI copy.
+
+#### `US-7.4` — Bounded Daily Drop & Non-Shaming Weekly Leagues
+As a daily VITAL member, I can claim a bounded `1/day` Daily Drop (`DailyDropClaim`) with zero FOMO spin loops, and optionally participate in `Season`-backed Weekly Leagues (`LeagueStanding`) ranked fairly without relegation shame.
+- **AC:**
+  - `DailyDropClaim` enforces `(user_id, local_date)` uniqueness (`uq_daily_drop_user_date`) and unique `idempotency_key` gated by `daily_drop_enabled`.
+  - `Season` and `LeagueStanding` track `week_key`, `division` (`"Open"` default), `weekly_xp`, `healthy_days`, `rank_position`, and `promoted` gated by `gamification_seasons_leagues` and opt-in leaderboard privacy.
+
+#### `US-7.5` — Privacy-Safe Skia Flex Cards
+As a user celebrating milestones, I can export high-craft Skia Flex Cards (`FlexCardExport`) that hide body weight by default (`hide_body_weight=True`), honor `No-Numbers Mode`, and display verified evidence provenance.
+- **AC:**
+  - `FlexCardExport` stores `template_key`, `card_kind`, `title`, `metric_summary`, `hide_body_weight` (`True` default), and `verification_tier` gated by `flex_card_skia`.
+
+#### `US-7.6` — Anti-Cheat Verification Signals & Bounded Economy
+As a community participant, verified camera/sensor completions and Daily Drops remain bounded by daily XP caps and deterministic server-side rules verified continuously in CI.
+- **AC:**
+  - `simulate_xp_economy.py` verifies in CI that level curves, daily caps, T0/T1/T2 tier differentiation, and Daily Drop bounds prevent runaway XP inflation or grind exploits.
+
+#### `US-7.7` — Adaptive Calm Notification Engine, Suppression & Global Kill Switch
+As a user protecting my attention and sleep, notifications respect my `daily_cap` (`4` default, hard limit `8`), hard quiet hours, smart post-completion suppression, ignored-category fade, context-primed permission state, and operational kill switches.
+- **AC:**
+  - `Notification` adds `deep_link`, `action_buttons`, `delivery_channel`, `push_status`, `tone`, and `dismissed_at`.
+  - `NotificationPreference` adds `recovery_reminders`, `weekly_weighin_reminders` (`False` default), `checkin_reminders`, `battle_notifications`, `coach_notifications`, `daily_drop_notifications`, `push_enabled`, `daily_cap` (`4` default), `preferred_tone` (`"gentle"`), `smart_suppression_enabled`, `ignored_categories`, and `prime_prompt_shown`.
+  - `NotificationDeliveryLog` logs every delivered or suppressed attempt (`channel`, `status`, `suppressed_reason`, `tone`).
+  - `notifications_global_kill_switch` immediately halts outbound notifications; `push_provider == "onesignal"` requires credentials in `production` and `notifications_daily_cap_hard_limit >= 1` fails closed in `production`.
+
+#### `US-7.8` — Widgets & Live Activities Snapshot (`widgets_live_activities`)
+As an opt-in mobile user, a calm summary snapshot supports home-screen Widgets / Live Activities behind `widgets_live_activities` (`False` default) without exposing private scale weights or calorie totals on lock screens.
+- **AC:**
+  - Snapshot payloads respect `No-Numbers Mode` and `hide_weight_trends`, surfacing Momentum and Rhythm status safely, and DPDP export/erasure covers every Phase 7 table.
+
+---
+
+### 8.2 Alembic Migration `a8c4e7f2b904` Specification & CI Gates
+
+**Revision:** `a8c4e7f2b904_phase7_gamification_notifications.py` (`down_revision = "f9b2c5d4e103"`) — SQLite-safe `batch_alter_table`, `sa.true()` / `sa.false()` / `sa.text(...)` server defaults, zero `compare_metadata` drift, and complete DPDP export/erasure (`dpdp_export_gamification.py`, `dpdp_erasure_gamification.py`).
+
+| Table | Change | Key Columns & Constraints |
+|---|---|---|
+| `achievements` | **ALTER (`batch`)** | Add `tier` (`'bronze'`), `is_secret` (`sa.false()`), `icon_key` (`'trophy'`), `unlock_rule` (`''`), `target_value` (`1`), `rarity` (`'common'`). |
+| `user_achievements` | **ALTER (`batch`)** | Add `progress_value` (`0`), `xp_awarded` (`0`). |
+| `streaks` | **ALTER (`batch`)** | Add `weekly_goal_days` (`5`), `grace_refill_month` (nullable), `planned_recovery_days` (`0`), `paused_at` (nullable), `comeback_message` (nullable). |
+| `notifications` | **ALTER (`batch`)** | Add `deep_link` (nullable), `action_buttons` (`'[]'`), `delivery_channel` (`'in_app'`), `push_status` (`'skipped'`), `tone` (`'gentle'`), `dismissed_at` (nullable). |
+| `notification_preferences` | **ALTER (`batch`)** | Add `recovery_reminders` (`sa.true()`), `weekly_weighin_reminders` (`sa.false()`), `checkin_reminders` (`sa.true()`), `battle_notifications` (`sa.true()`), `coach_notifications` (`sa.true()`), `daily_drop_notifications` (`sa.true()`), `push_enabled` (`sa.true()`), `daily_cap` (`4`), `preferred_tone` (`'gentle'`), `smart_suppression_enabled` (`sa.true()`), `ignored_categories` (`'{}'`), `prime_prompt_shown` (`sa.false()`). |
+| `user_rewards` | **CREATE** | `user_id` (`FK -> users.id CASCADE`), `reward_id` (`FK -> rewards.id CASCADE`), `equipped_slot` (nullable), `is_equipped` (`sa.false()`), `unlocked_at`, `uq_user_reward_pair`. |
+| `seasons` | **CREATE** | `code` (`uq_seasons_code`), `title`, `theme_key`, `start_date`, `end_date`, `is_active` (`sa.true()`), `cosmetic_reward_code` (nullable), `created_at`. |
+| `league_standings` | **CREATE** | `season_id` (`FK -> seasons.id CASCADE`), `user_id` (`FK -> users.id CASCADE`), `week_key`, `division` (`'Open'`), `weekly_xp`, `healthy_days`, `rank_position`, `promoted` (`sa.false()`), `updated_at`, `uq_league_standing_season_week_user`. |
+| `daily_drop_claims` | **CREATE** | `user_id` (`FK -> users.id CASCADE`), `local_date`, `drop_kind`, `reward_code` (nullable), `xp_awarded`, `idempotency_key` (`uq_daily_drop_claims_idempotency_key`), `created_at`, `uq_daily_drop_user_date`. |
+| `flex_card_exports` | **CREATE** | `user_id` (`FK -> users.id CASCADE`), `template_key`, `card_kind`, `title`, `metric_summary`, `hide_body_weight` (`sa.true()`), `verification_tier`, `created_at`. |
+| `notification_delivery_logs` | **CREATE** | `user_id` (`FK -> users.id CASCADE`, nullable/indexed), `notification_id` (nullable/indexed), `category`, `channel`, `status`, `suppressed_reason` (nullable), `tone`, `created_at`. |
+
+**Phase 7 CI Verification Gates:**
+- `scripts/ci/check_tone_copy_lint.py` — Fails CI if shame/guilt/streak-loss/diet-culture strings (`"you lost your streak"`, `"cheat meal"`, `"earned your food"`, `"guilty pleasure"`, `"don't break your streak"`) appear in user-facing copy or templates.
+- `scripts/ci/simulate_xp_economy.py` — Deterministic simulation verifying 6-level progression pacing, daily XP cap bounds, T0/T1/T2 verification tier ratios, and Daily Drop 1/day limits.
 ```

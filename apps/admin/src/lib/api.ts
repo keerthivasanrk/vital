@@ -1,4 +1,18 @@
 import {
+  actionModerationReport,
+  adminApi as moderationAdminApi,
+  getModerationReports,
+  hideReportedPost,
+  listModerationAppeals,
+  resolveModerationAppeal,
+} from "./apiModeration";
+import {
+  acknowledgeVerificationFraudSignal,
+  getNotificationMetrics,
+  listVerificationFraudSignals,
+  toggleNotificationKillSwitch,
+} from "./apiNotificationsAdmin";
+import {
   parseAIMetrics,
   parseAdminOverview,
   parseEvidenceDetail,
@@ -15,9 +29,26 @@ import {
 import { API_ORIGIN, apiClient, authHeaders, runWithTimeout } from "./httpClient";
 
 export { API_BASE, API_ORIGIN } from "./httpClient";
-export * from "./apiModeration";
+export {
+  actionModerationReport,
+  getModerationReports,
+  hideReportedPost,
+  listModerationAppeals,
+  resolveModerationAppeal,
+};
+export * from "./apiNotificationsAdmin";
 export * from "./apiNutrition";
 export * from "./apiParsersModeration";
+export * from "./apiParsersPhase7";
+export * from "./phase7AdminTypes";
+
+export const adminApi = {
+  ...moderationAdminApi,
+  getNotificationMetrics,
+  toggleNotificationKillSwitch,
+  listFraudSignals: listVerificationFraudSignals,
+  acknowledgeFraudSignal: acknowledgeVerificationFraudSignal,
+} as const;
 export type {
   AIMetrics,
   AdminOverview,

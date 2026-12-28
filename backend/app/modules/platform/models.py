@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, JSONVariant, new_uuid, utcnow
 from app.core.feature_flags import FeatureFlag  # noqa: F401 - re-export FeatureFlag model
+from app.modules.platform.models_notifications import NotificationDeliveryLog  # noqa: F401
 
 
 class Notification(Base):
@@ -21,7 +22,15 @@ class Notification(Base):
     title: Mapped[str] = mapped_column(String(160), nullable=False)
     body: Mapped[str] = mapped_column(Text, nullable=False)
     is_read: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    deep_link: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    action_buttons: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONVariant, nullable=False, default=list
+    )
+    delivery_channel: Mapped[str] = mapped_column(String(24), nullable=False, default="in_app")
+    push_status: Mapped[str] = mapped_column(String(24), nullable=False, default="skipped")
+    tone: Mapped[str] = mapped_column(String(24), nullable=False, default="gentle")
     delivered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    dismissed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class NotificationPreference(Base):
@@ -34,6 +43,20 @@ class NotificationPreference(Base):
     meal_reminders: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     hydration_reminders: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     social_notifications: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    recovery_reminders: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    weekly_weighin_reminders: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    checkin_reminders: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    battle_notifications: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    coach_notifications: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    daily_drop_notifications: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    push_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    daily_cap: Mapped[int] = mapped_column(Integer, nullable=False, default=4)
+    preferred_tone: Mapped[str] = mapped_column(String(24), nullable=False, default="gentle")
+    smart_suppression_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    ignored_categories: Mapped[dict[str, Any]] = mapped_column(
+        JSONVariant, nullable=False, default=dict
+    )
+    prime_prompt_shown: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     quiet_hours_start: Mapped[str] = mapped_column(String(16), nullable=False, default="22:30")
     quiet_hours_end: Mapped[str] = mapped_column(String(16), nullable=False, default="07:00")
 

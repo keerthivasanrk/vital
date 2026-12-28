@@ -1350,6 +1350,48 @@
         "title": "CustomTargetsRequest",
         "type": "object"
       },
+      "DeviceRegisterRequest": {
+        "properties": {
+          "health_provider": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health Provider"
+          },
+          "integrity_verified": {
+            "default": false,
+            "title": "Integrity Verified",
+            "type": "boolean"
+          },
+          "platform": {
+            "enum": [
+              "ios",
+              "android",
+              "web"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "push_token": {
+            "maxLength": 255,
+            "minLength": 8,
+            "title": "Push Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "push_token"
+        ],
+        "title": "DeviceRegisterRequest",
+        "type": "object"
+      },
       "EvidenceReviewRequest": {
         "properties": {
           "decision": {
@@ -1737,6 +1779,53 @@
         "title": "FirstWinRequest",
         "type": "object"
       },
+      "FlexCardCreateRequest": {
+        "properties": {
+          "card_kind": {
+            "default": "rhythm",
+            "maxLength": 32,
+            "title": "Card Kind",
+            "type": "string"
+          },
+          "hide_body_weight": {
+            "default": true,
+            "title": "Hide Body Weight",
+            "type": "boolean"
+          },
+          "metric_summary": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metric Summary"
+          },
+          "template_key": {
+            "default": "aura_dark",
+            "maxLength": 48,
+            "title": "Template Key",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "FlexCardCreateRequest",
+        "type": "object"
+      },
       "FollowRespondRequest": {
         "properties": {
           "action": {
@@ -1843,6 +1932,18 @@
           }
         },
         "title": "FoodRecognitionRequest",
+        "type": "object"
+      },
+      "FraudSignalAckRequest": {
+        "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "title": "FraudSignalAckRequest",
         "type": "object"
       },
       "FriendshipActionRequest": {
@@ -2436,6 +2537,26 @@
           "invite_code"
         ],
         "title": "JoinByCodeRequest",
+        "type": "object"
+      },
+      "KillSwitchToggleRequest": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "note"
+        ],
+        "title": "KillSwitchToggleRequest",
         "type": "object"
       },
       "LabelOcrParseRequest": {
@@ -3200,8 +3321,84 @@
         "title": "ModerationActionRequest",
         "type": "object"
       },
-      "NotificationPrefUpdate": {
+      "NotificationActionRequest": {
         "properties": {
+          "action": {
+            "enum": [
+              "add_water_250ml",
+              "mark_done",
+              "snooze_30m",
+              "dismiss"
+            ],
+            "title": "Action",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "NotificationActionRequest",
+        "type": "object"
+      },
+      "NotificationPrefUpdateV2": {
+        "properties": {
+          "battle_notifications": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battle Notifications"
+          },
+          "checkin_reminders": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkin Reminders"
+          },
+          "coach_notifications": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coach Notifications"
+          },
+          "daily_cap": {
+            "anyOf": [
+              {
+                "maximum": 24.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Cap"
+          },
+          "daily_drop_notifications": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Drop Notifications"
+          },
           "hydration_reminders": {
             "anyOf": [
               {
@@ -3224,9 +3421,48 @@
             ],
             "title": "Meal Reminders"
           },
+          "preferred_tone": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gentle",
+                  "direct",
+                  "quiet"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Tone"
+          },
+          "prime_prompt_shown": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prime Prompt Shown"
+          },
+          "push_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Push Enabled"
+          },
           "quiet_hours_end": {
             "anyOf": [
               {
+                "maxLength": 16,
                 "type": "string"
               },
               {
@@ -3238,6 +3474,7 @@
           "quiet_hours_start": {
             "anyOf": [
               {
+                "maxLength": 16,
                 "type": "string"
               },
               {
@@ -3245,6 +3482,28 @@
               }
             ],
             "title": "Quiet Hours Start"
+          },
+          "recovery_reminders": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovery Reminders"
+          },
+          "smart_suppression_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Smart Suppression Enabled"
           },
           "social_notifications": {
             "anyOf": [
@@ -3256,6 +3515,17 @@
               }
             ],
             "title": "Social Notifications"
+          },
+          "weekly_weighin_reminders": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekly Weighin Reminders"
           },
           "workout_reminders": {
             "anyOf": [
@@ -3269,7 +3539,7 @@
             "title": "Workout Reminders"
           }
         },
-        "title": "NotificationPrefUpdate",
+        "title": "NotificationPrefUpdateV2",
         "type": "object"
       },
       "OnboardingStageRequest": {
@@ -4032,6 +4302,21 @@
           "action"
         ],
         "title": "ResolveFoodReportRequest",
+        "type": "object"
+      },
+      "RhythmGoalUpdateRequest": {
+        "properties": {
+          "weekly_goal_days": {
+            "maximum": 7.0,
+            "minimum": 3.0,
+            "title": "Weekly Goal Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "weekly_goal_days"
+        ],
+        "title": "RhythmGoalUpdateRequest",
         "type": "object"
       },
       "SaveMealAsRecipeRequest": {
@@ -6316,6 +6601,84 @@
         ]
       }
     },
+    "/api/v1/admin/notifications/kill-switch": {
+      "post": {
+        "operationId": "notification_kill_switch_api_v1_admin_notifications_kill_switch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KillSwitchToggleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Notification Kill Switch Api V1 Admin Notifications Kill Switch Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Notification Kill Switch",
+        "tags": [
+          "admin",
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/notifications/metrics": {
+      "get": {
+        "operationId": "notification_metrics_api_v1_admin_notifications_metrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Notification Metrics Api V1 Admin Notifications Metrics Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Notification Metrics",
+        "tags": [
+          "admin",
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/nutrition/foods/{food_id}/moderate": {
       "post": {
         "operationId": "moderate_custom_food_api_v1_admin_nutrition_foods__food_id__moderate_post",
@@ -6486,6 +6849,174 @@
         ],
         "summary": "Admin Overview",
         "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/verification/fraud-signals": {
+      "get": {
+        "operationId": "verification_fraud_signals_api_v1_admin_verification_fraud_signals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "signal_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Signal Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "severity",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severity"
+            }
+          },
+          {
+            "in": "query",
+            "name": "acknowledged",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Acknowledged"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Verification Fraud Signals Api V1 Admin Verification Fraud Signals Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Verification Fraud Signals",
+        "tags": [
+          "admin",
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/verification/fraud-signals/{signal_id}/acknowledge": {
+      "post": {
+        "operationId": "acknowledge_fraud_signal_api_v1_admin_verification_fraud_signals__signal_id__acknowledge_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "signal_id",
+            "required": true,
+            "schema": {
+              "title": "Signal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/FraudSignalAckRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Acknowledge Fraud Signal Api V1 Admin Verification Fraud Signals  Signal Id  Acknowledge Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Acknowledge Fraud Signal",
+        "tags": [
+          "admin",
           "admin"
         ]
       }
@@ -7529,18 +8060,15 @@
     },
     "/api/v1/gamification/achievements": {
       "get": {
-        "operationId": "list_achievements_api_v1_gamification_achievements_get",
+        "operationId": "list_achievements_v2_api_v1_gamification_achievements_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "items": {
-                    "additionalProperties": true,
-                    "type": "object"
-                  },
-                  "title": "Response List Achievements Api V1 Gamification Achievements Get",
-                  "type": "array"
+                  "additionalProperties": true,
+                  "title": "Response List Achievements V2 Api V1 Gamification Achievements Get",
+                  "type": "object"
                 }
               }
             },
@@ -7552,7 +8080,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Achievements",
+        "summary": "List Achievements V2",
         "tags": [
           "gamification"
         ]
@@ -8000,6 +8528,188 @@
         ]
       }
     },
+    "/api/v1/gamification/daily-drop": {
+      "get": {
+        "operationId": "get_daily_drop_api_v1_gamification_daily_drop_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Daily Drop Api V1 Gamification Daily Drop Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Daily Drop",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
+    "/api/v1/gamification/daily-drop/claim": {
+      "post": {
+        "operationId": "post_daily_drop_claim_api_v1_gamification_daily_drop_claim_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Daily Drop Claim Api V1 Gamification Daily Drop Claim Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Daily Drop Claim",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
+    "/api/v1/gamification/flex-cards": {
+      "get": {
+        "operationId": "get_flex_cards_api_v1_gamification_flex_cards_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Flex Cards Api V1 Gamification Flex Cards Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Flex Cards",
+        "tags": [
+          "gamification"
+        ]
+      },
+      "post": {
+        "operationId": "post_flex_card_api_v1_gamification_flex_cards_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlexCardCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Flex Card Api V1 Gamification Flex Cards Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Flex Card",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
     "/api/v1/gamification/leaderboards": {
       "get": {
         "operationId": "leaderboards_api_v1_gamification_leaderboards_get",
@@ -8075,6 +8785,34 @@
         ]
       }
     },
+    "/api/v1/gamification/leagues": {
+      "get": {
+        "operationId": "get_leagues_api_v1_gamification_leagues_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Leagues Api V1 Gamification Leagues Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Leagues",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
     "/api/v1/gamification/profile": {
       "get": {
         "operationId": "gamification_profile_api_v1_gamification_profile_get",
@@ -8098,6 +8836,243 @@
           }
         ],
         "summary": "Gamification Profile",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
+    "/api/v1/gamification/rewards": {
+      "get": {
+        "operationId": "get_rewards_api_v1_gamification_rewards_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Rewards Api V1 Gamification Rewards Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Rewards",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
+    "/api/v1/gamification/rewards/{code}/equip": {
+      "post": {
+        "operationId": "post_equip_reward_api_v1_gamification_rewards__code__equip_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Equip Reward Api V1 Gamification Rewards  Code  Equip Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Equip Reward",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
+    "/api/v1/gamification/rhythm": {
+      "get": {
+        "operationId": "get_rhythm_api_v1_gamification_rhythm_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Rhythm Api V1 Gamification Rhythm Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Rhythm",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
+    "/api/v1/gamification/rhythm/goal": {
+      "put": {
+        "operationId": "put_rhythm_goal_api_v1_gamification_rhythm_goal_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RhythmGoalUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Rhythm Goal Api V1 Gamification Rhythm Goal Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Rhythm Goal",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
+    "/api/v1/gamification/rhythm/recovery-pass": {
+      "post": {
+        "operationId": "post_recovery_pass_api_v1_gamification_rhythm_recovery_pass_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Recovery Pass Api V1 Gamification Rhythm Recovery Pass Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Recovery Pass",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
+    "/api/v1/gamification/widgets/snapshot": {
+      "get": {
+        "operationId": "get_widgets_snapshot_api_v1_gamification_widgets_snapshot_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Widgets Snapshot Api V1 Gamification Widgets Snapshot Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Widgets Snapshot",
         "tags": [
           "gamification"
         ]
@@ -8748,28 +9723,28 @@
         ]
       }
     },
-    "/api/v1/notifications/preferences": {
-      "put": {
-        "operationId": "update_notification_prefs_api_v1_notifications_preferences_put",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NotificationPrefUpdate"
-              }
+    "/api/v1/notifications/hydration-window": {
+      "get": {
+        "operationId": "notification_hydration_window_api_v1_notifications_hydration_window_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "hot_climate",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Hot Climate",
+              "type": "boolean"
             }
-          },
-          "required": true
-        },
+          }
+        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "boolean"
-                  },
-                  "title": "Response Update Notification Prefs Api V1 Notifications Preferences Put",
+                  "additionalProperties": true,
+                  "title": "Response Notification Hydration Window Api V1 Notifications Hydration Window Get",
                   "type": "object"
                 }
               }
@@ -8792,7 +9767,295 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Update Notification Prefs",
+        "summary": "Notification Hydration Window",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/preferences": {
+      "get": {
+        "operationId": "get_notification_prefs_api_v1_notifications_preferences_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Notification Prefs Api V1 Notifications Preferences Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Notification Prefs",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "put": {
+        "operationId": "update_notification_prefs_v2_api_v1_notifications_preferences_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationPrefUpdateV2"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Update Notification Prefs V2 Api V1 Notifications Preferences Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Notification Prefs V2",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/read-all": {
+      "post": {
+        "operationId": "read_all_notifications_api_v1_notifications_read_all_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "Response Read All Notifications Api V1 Notifications Read All Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read All Notifications",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/register-device": {
+      "post": {
+        "operationId": "register_notification_device_api_v1_notifications_register_device_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceRegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Register Notification Device Api V1 Notifications Register Device Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Register Notification Device",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/schedule-preview": {
+      "get": {
+        "operationId": "notification_schedule_preview_api_v1_notifications_schedule_preview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Notification Schedule Preview Api V1 Notifications Schedule Preview Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Notification Schedule Preview",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/{notification_id}/action": {
+      "post": {
+        "operationId": "act_on_notification_api_v1_notifications__notification_id__action_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "notification_id",
+            "required": true,
+            "schema": {
+              "title": "Notification Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Act On Notification Api V1 Notifications  Notification Id  Action Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Act On Notification",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/{notification_id}/read": {
+      "post": {
+        "operationId": "read_notification_api_v1_notifications__notification_id__read_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "notification_id",
+            "required": true,
+            "schema": {
+              "title": "Notification Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Read Notification Api V1 Notifications  Notification Id  Read Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Notification",
         "tags": [
           "notifications"
         ]

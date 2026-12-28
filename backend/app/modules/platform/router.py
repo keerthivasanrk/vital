@@ -17,7 +17,9 @@ from app.modules.identity.models import User
 from app.modules.identity.schemas import ConsentUpdateRequest
 from app.modules.platform import service
 from app.modules.platform.admin_routes import admin_router, platform_router
-from app.modules.platform.models import Notification, NotificationPreference
+from app.modules.platform.models import Notification
+from app.modules.platform.notification_preferences_service import serialize_notification
+from app.modules.platform.notification_routes_v2 import notifications_v2_router
 
 __all__ = [
     "admin_router",
@@ -29,18 +31,10 @@ __all__ = [
 ]
 
 notifications_router = APIRouter(prefix="/notifications", tags=["notifications"])
+notifications_router.include_router(notifications_v2_router)
 subscriptions_router = APIRouter(prefix="/subscriptions", tags=["subscriptions"])
 privacy_router = APIRouter(prefix="/privacy", tags=["privacy-dpdp"])
 webhooks_router = APIRouter(prefix="/webhooks", tags=["webhooks"])
-
-
-class NotificationPrefUpdate(BaseModel):
-    workout_reminders: bool | None = None
-    meal_reminders: bool | None = None
-    hydration_reminders: bool | None = None
-    social_notifications: bool | None = None
-    quiet_hours_start: str | None = None
-    quiet_hours_end: str | None = None
 
 
 class SubscribeRequest(BaseModel):
@@ -59,33 +53,7 @@ def list_notifications(
         .order_by(desc(Notification.delivered_at))
         .limit(50)
     ).all()
-    return [
-        {
-            "id": n.id,
-            "category": n.category,
-            "title": n.title,
-            "body": n.body,
-            "is_read": n.is_read,
-            "delivered_at": format_utc_iso(n.delivered_at),
-        }
-        for n in rows
-    ]
-
-
-@notifications_router.put("/preferences")
-def update_notification_prefs(
-    payload: NotificationPrefUpdate,
-    user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-) -> dict[str, bool]:
-    pref = db.get(NotificationPreference, user.id)
-    if not pref:
-        pref = NotificationPreference(user_id=user.id)
-        db.add(pref)
-    for k, v in payload.model_dump(exclude_unset=True).items():
-        setattr(pref, k, v)
-    db.commit()
-    return {"updated": True}
+    return [serialize_notification(row) for row in rows]
 
 
 @subscriptions_router.get("/plans")

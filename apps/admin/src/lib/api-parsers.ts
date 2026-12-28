@@ -3,6 +3,8 @@ import { parseVitaAiTelemetry, type VitaAiTelemetry } from "./apiParsersVita";
 import { isRecord } from "./problem";
 
 export * from "./apiParsersModeration";
+export * from "./apiParsersPhase7";
+export * from "./phase7AdminTypes";
 export type ModerationReport = ModerationReportItem;
 
 export type AdminRole = "admin" | "moderator" | "user" | string;

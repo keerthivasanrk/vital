@@ -31,6 +31,7 @@ XP_ACTIVITY_VALUES: Final[dict[str, int]] = {
     "weekly_consistency": 150,
     "personal_milestone": 75,
     "onboarding_first_win": 15,
+    "daily_drop": 20,
 }
 
 T0_SELF_REPORT_XP_VALUES: Final[dict[str, int]] = {
@@ -50,6 +51,7 @@ DAILY_XP_CAPS_BY_CODE: Final[dict[str, int]] = {
     "weekly_consistency": 150,
     "personal_milestone": 150,
     "onboarding_first_win": 15,
+    "daily_drop": 20,
 }
 
 T0_DAILY_XP_CAPS_BY_CODE: Final[dict[str, int]] = {
@@ -101,12 +103,11 @@ PLANNER_ACTIVITY_TO_XP_CODE: Final[dict[str, str]] = {
 }
 
 LEVEL_TITLES: Final[tuple[tuple[int, str], ...]] = (
-    (50, "Champion"),
-    (40, "Elite"),
-    (30, "Athlete"),
-    (20, "Disciplined"),
-    (10, "Consistent"),
-    (5, "Active"),
+    (40, "Legend"),
+    (30, "Elite"),
+    (20, "Athlete"),
+    (10, "Builder"),
+    (5, "Mover"),
     (1, "Beginner"),
 )
 

@@ -82,7 +82,9 @@ export default function AccountCentreScreen() {
         onHealthInfo={() =>
           state.setStatusMsg("Health permissions are requested only when connecting sensors.")
         }
-        onNotificationsInfo={() => state.setStatusMsg("Quiet hours active from 22:30 to 07:00.")}
+        quietHoursLabel={state.quietHoursLabel}
+        onOpenNotifications={() => router.push("/notifications")}
+        onOpenWidgets={() => router.push("/widgets-preview")}
         onOpenRefs={() => router.push("/scientific-references")}
         onSubscriptionInfo={() =>
           state.setStatusMsg("Manage subscriptions via Google Play / Apple IAP / Razorpay.")

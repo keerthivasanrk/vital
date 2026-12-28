@@ -23,6 +23,7 @@ import {
   type WorkspaceData,
 } from "./adminDashboardTypes";
 import { useAdminModeration } from "./useAdminModeration";
+import { useAdminPhase7 } from "./useAdminPhase7";
 
 export function useAdminDashboard() {
   const [token, setToken] = useState<string | null>(null);
@@ -50,6 +51,12 @@ export function useAdminDashboard() {
 
   const moderation = useAdminModeration({ token, onAfterMutation: refreshOverviewAfterModeration });
   const { loadModerationQueues, resetModeration } = moderation;
+  const phase7 = useAdminPhase7({
+    token,
+    isAdmin: sessionUser?.role === "admin",
+    onAfterMutation: refreshOverviewAfterModeration,
+  });
+  const { loadPhase7Data, resetPhase7 } = phase7;
 
   useEffect(() => {
     initAdminTelemetry();
@@ -60,20 +67,26 @@ export function useAdminDashboard() {
     setSessionUser(null);
     setWorkspace(EMPTY_WORKSPACE);
     resetModeration();
-  }, [resetModeration]);
+    resetPhase7();
+  }, [resetModeration, resetPhase7]);
 
   const loadRoleData = useCallback(
     async (activeToken: string, role: string, seq: number) => {
       if (role !== "admin" && role !== "moderator") {
         setWorkspace(EMPTY_WORKSPACE);
         resetModeration();
+        resetPhase7();
         setError(`Role "${role}" is not permitted to access operations tooling.`);
         return;
       }
       setIsLoading(true);
       setError(null);
       try {
-        const [next] = await Promise.all([fetchRoleWorkspace(activeToken, role), loadModerationQueues(activeToken)]);
+        const [next] = await Promise.all([
+          fetchRoleWorkspace(activeToken, role),
+          loadModerationQueues(activeToken),
+          loadPhase7Data(activeToken, role),
+        ]);
         if (sessionSeqRef.current === seq) setWorkspace((prev) => ({ ...prev, ...next }));
       } catch (err) {
         if (sessionSeqRef.current !== seq) return;
@@ -83,7 +96,7 @@ export function useAdminDashboard() {
         if (sessionSeqRef.current === seq) setIsLoading(false);
       }
     },
-    [loadModerationQueues, resetModeration]
+    [loadModerationQueues, loadPhase7Data, resetModeration, resetPhase7]
   );
 
   const handleLoadWithJwt = useCallback(
@@ -205,11 +218,12 @@ export function useAdminDashboard() {
   return {
     ...workspace,
     ...moderation,
+    ...phase7,
     sessionUser,
     isAdmin: sessionUser?.role === "admin",
     isAuthenticating,
     isLoading,
-    pendingActionKey: moderation.pendingKey ?? pendingActionKey,
+    pendingActionKey: moderation.pendingKey ?? phase7.phase7PendingKey ?? pendingActionKey,
     error,
     handleLoginWithPassword, handleLoadWithJwt, handleRefresh, handleSignOut,
     handleLoadPreview, handleDecideEvidence, handleToggleFlag, handleResolveFoodReport, handleModerateFood,

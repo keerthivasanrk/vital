@@ -1,4 +1,7 @@
+import { createGamificationPhase7Methods } from "@/src/lib/api/gamificationPhase7";
 import { VitalHttpTransport } from "@/src/lib/api/httpClient";
+import { createNotificationsPhase7Methods } from "@/src/lib/api/notificationsPhase7";
+import type { NotificationItemV2 } from "@/src/lib/api/notificationsPhase7Types";
 import { createSocialPlatformPhase5Methods } from "@/src/lib/api/socialPlatformPhase5";
 import { createSocialPlatformPhase6Methods } from "@/src/lib/api/socialPlatformPhase6";
 import type {
@@ -60,10 +63,10 @@ export function createSocialPlatformMethods(transport: VitalHttpTransport) {
       return transport.request(`/gamification/challenges/${id}/join`, { method: "POST" });
     },
 
-    getAchievements() {
-      return transport.request<{ id: string; code: string; name: string; description: string; xp_bonus: number; unlocked: boolean }[]>(
-        "/gamification/achievements"
-      );
+    async getAchievements() {
+      type LegacyAch = { id: string; code: string; name: string; description: string; xp_bonus: number; unlocked: boolean };
+      const res = await transport.request<LegacyAch[] | { items: LegacyAch[] }>("/gamification/achievements");
+      return Array.isArray(res) ? res : (res?.items ?? []);
     },
 
     reactToPost(postId: string, reactionType = "fire") {
@@ -170,11 +173,11 @@ export function createSocialPlatformMethods(transport: VitalHttpTransport) {
 
     ...createSocialPlatformPhase5Methods(transport),
     ...createSocialPlatformPhase6Methods(transport),
+    ...createGamificationPhase7Methods(transport),
+    ...createNotificationsPhase7Methods(transport),
 
     getNotifications() {
-      return transport.request<{ id: string; category: string; title: string; body: string; is_read: boolean; delivered_at: string }[]>(
-        "/notifications"
-      );
+      return transport.request<NotificationItemV2[]>("/notifications");
     },
 
     getSubscription() {

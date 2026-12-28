@@ -14,10 +14,12 @@ from app.modules.identity.models import User
 from app.modules.platform import service
 from app.modules.platform.admin_ai_routes import build_vita_ai_metrics
 from app.modules.platform.admin_moderation_routes import admin_moderation_router
+from app.modules.platform.admin_notification_routes import admin_notification_router
 from app.modules.verification.models import ActivityEvidence
 
 admin_router = APIRouter(prefix="/admin", tags=["admin"])
 admin_router.include_router(admin_moderation_router)
+admin_router.include_router(admin_notification_router)
 platform_router = APIRouter(prefix="/platform", tags=["platform"])
 
 

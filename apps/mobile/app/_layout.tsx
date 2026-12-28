@@ -98,6 +98,10 @@ function RootNavigator({ fontsReady }: { readonly fontsReady: boolean }) {
         <Stack.Screen name="train/exercise/[id]" options={{ title: "TRAIN · Exercise Guide" }} />
         <Stack.Screen name="train/workout/[id]" options={{ title: "TRAIN · Workout Player" }} />
         <Stack.Screen name="battles" options={{ title: "Battles & Trophies" }} />
+        <Stack.Screen name="trophies" options={{ headerShown: false }} />
+        <Stack.Screen name="flex-card" options={{ headerShown: false }} />
+        <Stack.Screen name="notifications" options={{ headerShown: false }} />
+        <Stack.Screen name="widgets-preview" options={{ headerShown: false }} />
         <Stack.Screen name="crews/index" options={{ headerShown: false }} />
         <Stack.Screen name="moderation-status" options={{ headerShown: false }} />
         <Stack.Screen name="account-centre" options={{ title: "Account Centre" }} />

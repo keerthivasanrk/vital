@@ -7,6 +7,7 @@ import type {
   TodayNutritionWithDemo,
   TodayWorkoutSummary,
 } from "@/src/components/today/todayTypes";
+import { useTodayRhythmDrop } from "@/src/components/today/useTodayRhythmDrop";
 import { useOptionalToast } from "@/src/components/ui/Toast";
 import {
   type CoachProactiveInsightItem,
@@ -71,22 +72,19 @@ export function useTodayState() {
   const [mutedCategories, setMutedCategories] = useState<readonly string[]>([]);
   const [selectedReflection, setSelectedReflection] = useState<DayWrapReflectionId | null>(null);
   const [dayWrapPreviewOpen, setDayWrapPreviewOpen] = useState(false);
+  const rhythmDrop = useTodayRhythmDrop();
+  const { loadRhythmAndDrop } = rhythmDrop;
 
   const loadToday = useCallback(async () => {
     setError(null);
     try {
       const [schedRes, nutrRes, hydRes, gamifRes, wRes, recRes, chRes, feedRes, notifRes, queued, insRes] =
         await Promise.all([
-          vitalClient.getDailySchedule(),
-          vitalClient.getNutritionSummary(),
-          vitalClient.getHydrationToday(),
-          vitalClient.getGamificationProfile(),
-          vitalClient.getTodayWorkout(),
-          fetchSafely(() => vitalClient.getRecoveryOverview?.()),
-          vitalClient.getChallenges(),
-          vitalClient.getFeed("for_you"),
-          vitalClient.getNotifications(),
-          listQueuedEvidence(),
+          vitalClient.getDailySchedule(), vitalClient.getNutritionSummary(),
+          vitalClient.getHydrationToday(), vitalClient.getGamificationProfile(),
+          vitalClient.getTodayWorkout(), fetchSafely(() => vitalClient.getRecoveryOverview?.()),
+          vitalClient.getChallenges(), vitalClient.getFeed("for_you"),
+          vitalClient.getNotifications(), listQueuedEvidence(),
           fetchSafely(() => vitalClient.getProactiveInsights?.()),
         ]);
       setSchedule(schedRes.items);
@@ -102,13 +100,14 @@ export function useTodayState() {
       setProactiveInsight(insRes?.items?.[0] ?? null);
       if (insRes?.muted_categories) setMutedCategories(insRes.muted_categories);
       setHasLoadedOnce(true);
+      await loadRhythmAndDrop();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load today's dashboard.");
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [loadRhythmAndDrop]);
 
   const refreshToday = useCallback(() => {
     setRefreshing(true);
@@ -221,16 +220,24 @@ export function useTodayState() {
   const totalCount = schedule.length || 1;
   const isRestDay =
     Boolean(recovery?.is_planned_recovery_day) ||
+    Boolean(rhythmDrop.rhythm?.is_planned_recovery_day_today) ||
     schedule.some((s) => s.activity_type === "recovery" && s.title.includes("Recovery Day"));
   const momentumPct = isRestDay ? 1 : completedCount / totalCount;
-  const primaryStreak = gamif?.streaks?.[0]?.current_count ?? 0;
-  const graceDaysRemaining = gamif?.streaks?.[0]?.recovery_grace_days_remaining ?? 0;
+  const primaryStreak = Math.max(
+    gamif?.streaks?.[0]?.current_count ?? 0,
+    rhythmDrop.rhythm?.rhythm_days ?? 0
+  );
+  const graceDaysRemaining =
+    rhythmDrop.rhythm?.recovery_passes_remaining ??
+    gamif?.streaks?.[0]?.recovery_grace_days_remaining ??
+    0;
   const todayXpEarned = Math.max(gamif?.today_xp ?? 0, sessionXpEarned);
   const isOfflineCached = Boolean(error && hasLoadedOnce);
   const isDemoMode = Boolean(gamif?.is_demo || nutrition?.is_demo || workout?.is_demo);
 
   return {
-    loading, refreshing, hasLoadedOnce, isOfflineCached, isDemoMode, error, schedule,
+    loading, refreshing, hasLoadedOnce, isOfflineCached, isDemoMode,
+    error: error ?? rhythmDrop.extraError, schedule,
     nutrition, hydration, gamif, workout, recovery, challenges, feedMoves, notifications,
     showAllMissions, setShowAllMissions, showDoneMissions, setShowDoneMissions,
     completingItemId, loggingWaterMl, showMomentumInfo, setShowMomentumInfo,
@@ -239,6 +246,11 @@ export function useTodayState() {
     graceDaysRemaining, todayXpEarned, vitaDismissed, dismissVitaTip: () => setVitaDismissed(true),
     proactiveInsight, muteVitaCategory, selectedReflection, setSelectedReflection,
     dayWrapPreviewOpen, toggleDayWrapPreview: () => setDayWrapPreviewOpen((prev) => !prev),
+    rhythm: rhythmDrop.rhythm, dailyDrop: rhythmDrop.dailyDrop,
+    applyingRecoveryPass: rhythmDrop.applyingRecoveryPass,
+    claimingDailyDrop: rhythmDrop.claimingDailyDrop,
+    handleUseRecoveryPass: () => rhythmDrop.handleUseRecoveryPass(loadToday),
+    handleClaimDailyDrop: () => rhythmDrop.handleClaimDailyDrop(loadToday),
     loadToday, refreshToday, handleAdapt, handleMarkDone,
     handleQuickHydration: handleQuickWater, handleQuickWater, syncOfflineQueue, handleCheerPost,
   };

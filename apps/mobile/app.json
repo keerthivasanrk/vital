@@ -37,7 +37,9 @@
       "expo-secure-store",
       "expo-localization",
       "expo-dev-client",
-      "@sentry/react-native"
+      "@sentry/react-native",
+      "expo-notifications",
+      "expo-sharing"
     ]
   }
 }

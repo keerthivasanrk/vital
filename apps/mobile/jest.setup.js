@@ -56,6 +56,7 @@ jest.mock("@shopify/react-native-skia", () => {
   });
 
   return {
+    __esModule: true,
     Canvas: createStub("SkiaCanvas"),
     Group: createStub("SkiaGroup"),
     Path: createStub("SkiaPath"),
@@ -88,10 +89,81 @@ jest.mock("@shopify/react-native-skia", () => {
     useFont: () => null,
     useFonts: () => null,
     matchFont: () => null,
+    useCanvasRef: () => React.useRef(null),
+    useCanvasSize: () => ({ ref: React.useRef(null), size: { width: 320, height: 220 } }),
+    ImageFormat: { JPEG: 3, PNG: 4, WEBP: 6 },
     useValue: (initial) => ({ current: initial }),
     useSharedValueEffect: jest.fn(),
   };
 });
+
+jest.mock("expo-file-system", () => {
+  class MockFile {
+    constructor(...parts) {
+      const joined = parts
+        .map((p) => (typeof p === "string" ? p : p && p.uri ? p.uri : ""))
+        .filter(Boolean)
+        .join("/")
+        .replace(/([^:]\/)\/+/g, "$1");
+      this.uri = joined.startsWith("file://") ? joined : `file://${joined}`;
+      this.exists = false;
+    }
+    create = jest.fn(() => {
+      this.exists = true;
+    });
+    write = jest.fn(async () => undefined);
+    text = jest.fn(async () => "");
+    delete = jest.fn(() => {
+      this.exists = false;
+    });
+  }
+  class MockDirectory {
+    constructor(...parts) {
+      this.uri = parts.map((p) => String(p)).join("/");
+    }
+  }
+  return {
+    __esModule: true,
+    Paths: {
+      cache: { uri: "file:///tmp/cache/" },
+      document: { uri: "file:///tmp/doc/" },
+    },
+    File: MockFile,
+    Directory: MockDirectory,
+  };
+});
+
+jest.mock("expo-sharing", () => ({
+  __esModule: true,
+  isAvailableAsync: jest.fn(async () => true),
+  shareAsync: jest.fn(async () => undefined),
+}));
+
+jest.mock("expo-notifications", () => ({
+  __esModule: true,
+  AndroidImportance: { DEFAULT: 3, HIGH: 4, LOW: 2, MIN: 1 },
+  SchedulableTriggerInputTypes: {
+    TIME_INTERVAL: "timeInterval",
+    DATE: "date",
+    DAILY: "daily",
+    CALENDAR: "calendar",
+    WEEKLY: "weekly",
+    MONTHLY: "monthly",
+    YEARLY: "yearly",
+  },
+  setNotificationHandler: jest.fn(),
+  getPermissionsAsync: jest.fn(async () => ({ status: "undetermined", granted: false })),
+  requestPermissionsAsync: jest.fn(async () => ({ status: "granted", granted: true })),
+  getExpoPushTokenAsync: jest.fn(async () => ({ data: "ExponentPushToken[mock]" })),
+  setNotificationChannelAsync: jest.fn(async () => null),
+  setNotificationCategoryAsync: jest.fn(async (identifier, actions) => ({ identifier, actions })),
+  scheduleNotificationAsync: jest.fn(async () => "notif-mock-id"),
+  cancelAllScheduledNotificationsAsync: jest.fn(async () => undefined),
+  getAllScheduledNotificationsAsync: jest.fn(async () => []),
+  getLastNotificationResponseAsync: jest.fn(async () => null),
+  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+}));
 
 jest.mock("lottie-react-native", () => {
   const React = require("react");

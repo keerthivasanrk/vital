@@ -1,4 +1,4 @@
-"""Gamification service facade for XP, streaks, profiles, leaderboards, and battles."""
+"""Gamification service facade for XP, trophies, rhythm, rewards, drops, leagues, flex, and battles."""
 
 from typing import Any
 
@@ -14,12 +14,27 @@ from app.modules.gamification.battles_service import (
     list_visible_challenges,
     respond_challenge_invite,
 )
+from app.modules.gamification.daily_drop_service import claim_daily_drop, get_daily_drop_status
+from app.modules.gamification.flex_card_service import create_flex_card, list_flex_cards
 from app.modules.gamification.leaderboards import (
     create_challenge,
     get_category_leaderboard,
     join_challenge,
 )
+from app.modules.gamification.leagues_service import ensure_active_season, get_league_overview
 from app.modules.gamification.models import Streak, UserAchievement, UserXpBalance
+from app.modules.gamification.rewards_service import equip_cosmetic_reward, list_rewards
+from app.modules.gamification.rhythm_service import (
+    get_rhythm_summary,
+    update_rhythm_goal,
+    use_recovery_pass,
+)
+from app.modules.gamification.trophy_evaluator import (
+    award_milestone_bonus_xp,
+    evaluate_user_trophies,
+    list_user_trophies,
+)
+from app.modules.gamification.widget_snapshot import get_widget_snapshot
 from app.modules.gamification.xp_ledger import (
     award_t0_self_report_xp,
     award_xp_server_side,
@@ -37,21 +52,36 @@ from app.modules.identity.models import User
 __all__ = [
     "LeaderboardCategory",
     "XP_ACTIVITY_VALUES",
+    "award_milestone_bonus_xp",
     "award_t0_self_report_xp",
     "award_xp_server_side",
+    "claim_daily_drop",
     "compute_level_and_title",
     "create_battle",
     "create_challenge",
+    "create_flex_card",
+    "ensure_active_season",
+    "equip_cosmetic_reward",
+    "evaluate_user_trophies",
     "finalize_challenge",
     "get_battle_standings",
     "get_category_leaderboard",
+    "get_daily_drop_status",
     "get_gamification_profile",
+    "get_league_overview",
+    "get_rhythm_summary",
+    "get_widget_snapshot",
     "join_challenge",
     "join_challenge_by_id_or_code",
     "list_challenge_invites",
+    "list_flex_cards",
+    "list_rewards",
+    "list_user_trophies",
     "list_visible_challenges",
     "respond_challenge_invite",
     "seed_gamification_catalog",
+    "update_rhythm_goal",
+    "use_recovery_pass",
 ]
 
 

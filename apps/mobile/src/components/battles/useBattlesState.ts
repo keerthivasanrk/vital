@@ -8,6 +8,7 @@ import {
   type CreateBattleInput,
   type LeaderboardEntryV2,
   type LeaderboardScope,
+  type LeagueOverviewResponse,
   vitalClient,
 } from "@/src/lib/api";
 import type { LeaderboardCategory } from "@/src/lib/copy";
@@ -25,6 +26,7 @@ export function useBattlesState(userId: string | null) {
   >([]);
   const [communities, setCommunities] = useState<CrewCommunityPreview[]>([]);
   const [chasers, setChasers] = useState<ChaserPickerItem[]>([]);
+  const [leagues, setLeagues] = useState<LeagueOverviewResponse | null>(null);
 
   const [showWizard, setShowWizard] = useState(false);
   const [standings, setStandings] = useState<BattleStandings | null>(null);
@@ -40,13 +42,14 @@ export function useBattlesState(userId: string | null) {
   const loadAll = useCallback(async () => {
     setErrorMsg(null);
     try {
-      const [ch, lb, ach, crewsRes, invRes, chasersRes] = await Promise.allSettled([
+      const [ch, lb, ach, crewsRes, invRes, chasersRes, leaguesRes] = await Promise.allSettled([
         vitalClient.getChallenges(),
         vitalClient.getLeaderboard(lbCategory, { scope: lbScope, verifiedOnly }),
         vitalClient.getAchievements(),
         vitalClient.getCrews(),
         vitalClient.getChallengeInvites(),
         userId ? vitalClient.getChasers(userId) : Promise.resolve({ items: [] }),
+        vitalClient.getLeagues(),
       ]);
 
       if (ch.status === "fulfilled") setChallenges(ch.value);
@@ -65,6 +68,9 @@ export function useBattlesState(userId: string | null) {
       }
       if (chasersRes.status === "fulfilled") {
         setChasers(chasersRes.value.items);
+      }
+      if (leaguesRes.status === "fulfilled") {
+        setLeagues(leaguesRes.value);
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not load Battles & Trophies.");
@@ -187,7 +193,7 @@ export function useBattlesState(userId: string | null) {
 
   return {
     lbCategory, setLbCategory, lbScope, setLbScope, verifiedOnly, setVerifiedOnly,
-    challenges, invites, leaderboard, achievements, communities, chasers,
+    challenges, invites, leaderboard, achievements, communities, chasers, leagues,
     showWizard, setShowWizard, standings, showStandings, setShowStandings,
     loadingStandings, finalizing, finalizeSummary, busy, statusMsg, errorMsg,
     sheetError, setSheetError, loadAll, handleCreateBattle, handleJoinByCode,

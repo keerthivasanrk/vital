@@ -43,6 +43,13 @@ from app.modules.gamification.models import (
     UserXpBalance,
     XpLedger,
 )
+from app.modules.gamification.models_v2 import (
+    DailyDropClaim,
+    FlexCardExport,
+    LeagueStanding,
+    Season,
+    UserReward,
+)
 from app.modules.health.models import (
     HealthMeasurement,
     HealthMetric,
@@ -90,6 +97,7 @@ from app.modules.platform.models import (
     Subscription,
     WebhookEvent,
 )
+from app.modules.platform.models_notifications import NotificationDeliveryLog
 from app.modules.social.models import (
     Comment,
     Community,

@@ -12,8 +12,9 @@ from app.core.errors import VitalAppError
 from app.core.outbox import execute_idempotent
 from app.core.permissions import get_current_user, get_optional_current_user
 from app.modules.gamification import service
-from app.modules.gamification.models import Achievement, UserAchievement, XpLedger
+from app.modules.gamification.models import XpLedger
 from app.modules.gamification.onboarding_win import onboarding_router
+from app.modules.gamification.router_v2 import router_v2
 from app.modules.gamification.xp_rules import EVIDENCE_ALLOWED_ACTIVITY_CODES
 from app.modules.identity.models import User
 from app.modules.verification.models import ActivityEvidence
@@ -21,6 +22,7 @@ from app.modules.verification.models import ActivityEvidence
 __all__ = ["gamification_router", "onboarding_router"]
 
 gamification_router = APIRouter(prefix="/gamification", tags=["gamification"])
+gamification_router.include_router(router_v2)
 
 
 class ChallengeCreateRequest(BaseModel):
@@ -98,19 +100,6 @@ def award_activity(
         db, user_id=user.id, scope="gamification:award_activity", idempotency_key=idempotency_key, payload=payload,
         fn=lambda: service.award_xp_server_side(db, user_id=user.id, activity_code=payload.activity_code, source_event_key=payload.source_event_key, evidence_id=ev.id),
     )
-
-
-@gamification_router.get("/achievements")
-def list_achievements(
-    user: User = Depends(get_current_user), db: Session = Depends(get_db)
-) -> list[dict[str, Any]]:
-    service.seed_gamification_catalog(db)
-    all_ach = db.scalars(select(Achievement)).all()
-    unlocked_ids = {ua.achievement_id for ua in db.scalars(select(UserAchievement).where(UserAchievement.user_id == user.id)).all()}
-    return [
-        {"id": a.id, "code": a.code, "category": a.category, "name": a.name, "description": a.description, "xp_bonus": a.xp_bonus, "unlocked": a.id in unlocked_ids}
-        for a in all_ach
-    ]
 
 
 @gamification_router.get("/leaderboards")

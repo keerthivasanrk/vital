@@ -8,6 +8,7 @@ import {
   Download,
   HeartPulse,
   Layers,
+  LayoutGrid,
   Lock,
   LogOut,
   Shield,
@@ -51,7 +52,10 @@ interface AccountSettingsSectionsProps {
   readonly onOpenPassword: () => void;
   readonly onLogoutAllSessions: () => void;
   readonly onHealthInfo: () => void;
-  readonly onNotificationsInfo: () => void;
+  readonly quietHoursLabel?: string;
+  readonly onOpenNotifications?: () => void;
+  readonly onNotificationsInfo?: () => void;
+  readonly onOpenWidgets?: () => void;
   readonly onOpenRefs?: () => void;
   readonly onSubscriptionInfo: () => void;
   readonly onExportData: () => void;
@@ -64,6 +68,9 @@ export function AccountSettingsSections(props: AccountSettingsSectionsProps) {
   const { palette } = useTheme();
   const router = useRouter();
   const handleOpenRefs = props.onOpenRefs ?? (() => router.push("/scientific-references"));
+  const handleOpenNotifications =
+    props.onOpenNotifications ?? props.onNotificationsInfo ?? (() => router.push("/notifications"));
+  const handleOpenWidgets = props.onOpenWidgets ?? (() => router.push("/widgets-preview"));
 
   return (
     <>
@@ -138,10 +145,20 @@ export function AccountSettingsSections(props: AccountSettingsSectionsProps) {
           onPress={props.onHealthInfo}
         />
         <SettingsRow
+          testID="account-notifications-row"
           title="Notifications & Quiet Hours"
+          subtitle="Adaptive cadence, tone, daily cap & smart suppression"
           icon={<Bell size={18} color={palette.accentCyan} />}
-          valueText="22:30 – 07:00"
-          onPress={props.onNotificationsInfo}
+          valueText={props.quietHoursLabel ?? "22:30 – 07:00"}
+          onPress={handleOpenNotifications}
+        />
+        <SettingsRow
+          testID="account-widgets-row"
+          title="Widgets & Live Activities"
+          subtitle="Home widgets & Lock-Screen Live Activity previews"
+          icon={<LayoutGrid size={18} color={palette.accentAI} />}
+          valueText="Preview"
+          onPress={handleOpenWidgets}
         />
         <SettingsRow
           title="Scientific Reference Registry"

@@ -19,6 +19,7 @@ _PROVIDER_CHOICES: Final[dict[str, tuple[str, ...]]] = {
     "clip_provider": ("local", "mux"),
     "chat_provider": ("inhouse_ws", "stream_chat"),
     "moderation_provider": ("deterministic", "hybrid", "openai", "perspective"),
+    "push_provider": ("local_log", "expo_push", "onesignal"),
 }
 
 
@@ -89,11 +90,18 @@ class Settings(BaseSettings):
     grievance_officer_email: str = "grievance@vital.example"
     grievance_officer_address: str = "Bengaluru, Karnataka, India"
 
+    push_provider: str = "local_log"
+    expo_push_access_token: str = ""
+    onesignal_app_id: str = ""
+    onesignal_api_key: str = ""
+    notifications_daily_cap_hard_limit: int = 8
+
     @field_validator(
         "llm_provider",
         "clip_provider",
         "chat_provider",
         "moderation_provider",
+        "push_provider",
         mode="before",
     )
     @classmethod
@@ -162,6 +170,12 @@ class Settings(BaseSettings):
             or not self.grievance_officer_address.strip()
         ):
             violations.append("grievance_officer contact fields must not be empty in production")
+        if self.push_provider == "onesignal" and (
+            not self.onesignal_app_id.strip() or not self.onesignal_api_key.strip()
+        ):
+            violations.append("OneSignal app_id and api_key are required when push_provider='onesignal'")
+        if self.notifications_daily_cap_hard_limit < 1:
+            violations.append("notifications_daily_cap_hard_limit must be >= 1 in production")
 
         if violations:
             raise ValueError(

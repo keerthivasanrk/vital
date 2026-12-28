@@ -29,6 +29,7 @@ export function getSwitchColors(
 }
 
 interface SettingsRowProps {
+  readonly testID?: string;
   readonly title: string;
   readonly subtitle?: string;
   readonly icon?: React.ReactNode;
@@ -40,6 +41,7 @@ interface SettingsRowProps {
 }
 
 export function SettingsRow({
+  testID,
   title,
   subtitle,
   icon,
@@ -96,6 +98,7 @@ export function SettingsRow({
   if (onPress) {
     return (
       <Pressable
+        testID={testID}
         onPress={() => {
           triggerHaptic("light");
           onPress();
@@ -107,7 +110,7 @@ export function SettingsRow({
       </Pressable>
     );
   }
-  return content;
+  return <View testID={testID}>{content}</View>;
 }
 
 const styles = StyleSheet.create({

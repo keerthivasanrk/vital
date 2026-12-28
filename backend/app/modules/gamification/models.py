@@ -17,6 +17,32 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, JSONVariant, new_uuid, utcnow
+from app.modules.gamification.models_v2 import (
+    DailyDropClaim,
+    FlexCardExport,
+    LeagueStanding,
+    Season,
+    UserReward,
+)
+
+__all__ = [
+    "Achievement",
+    "Challenge",
+    "ChallengeInvite",
+    "ChallengeMember",
+    "ChallengeResult",
+    "DailyDropClaim",
+    "FlexCardExport",
+    "LeaderboardSnapshot",
+    "LeagueStanding",
+    "Reward",
+    "Season",
+    "Streak",
+    "UserAchievement",
+    "UserReward",
+    "UserXpBalance",
+    "XpLedger",
+]
 
 
 class XpLedger(Base):
@@ -59,6 +85,12 @@ class Achievement(Base):
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     description: Mapped[str] = mapped_column(String(255), nullable=False)
     xp_bonus: Mapped[int] = mapped_column(Integer, nullable=False, default=25)
+    tier: Mapped[str] = mapped_column(String(20), nullable=False, default="bronze")
+    is_secret: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    icon_key: Mapped[str] = mapped_column(String(64), nullable=False, default="trophy")
+    unlock_rule: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    target_value: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    rarity: Mapped[str] = mapped_column(String(24), nullable=False, default="common")
 
 
 class UserAchievement(Base):
@@ -74,6 +106,8 @@ class UserAchievement(Base):
     achievement_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("achievements.id", ondelete="CASCADE"), nullable=False
     )
+    progress_value: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    xp_awarded: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     unlocked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
 
@@ -91,7 +125,12 @@ class Streak(Base):
     current_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     longest_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     recovery_grace_days_remaining: Mapped[int] = mapped_column(Integer, nullable=False, default=2)
+    weekly_goal_days: Mapped[int] = mapped_column(Integer, nullable=False, default=5)
+    grace_refill_month: Mapped[str | None] = mapped_column(String(7), nullable=True)
+    planned_recovery_days: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     last_active_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    paused_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    comeback_message: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
 
 class Challenge(Base):

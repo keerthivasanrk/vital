@@ -123,6 +123,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/notifications/kill-switch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Notification Kill Switch */
+        post: operations["notification_kill_switch_api_v1_admin_notifications_kill_switch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/notifications/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Notification Metrics */
+        get: operations["notification_metrics_api_v1_admin_notifications_metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/nutrition/foods/{food_id}/moderate": {
         parameters: {
             query?: never;
@@ -185,6 +219,40 @@ export interface paths {
         get: operations["admin_overview_api_v1_admin_overview_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/verification/fraud-signals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verification Fraud Signals */
+        get: operations["verification_fraud_signals_api_v1_admin_verification_fraud_signals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/verification/fraud-signals/{signal_id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge Fraud Signal */
+        post: operations["acknowledge_fraud_signal_api_v1_admin_verification_fraud_signals__signal_id__acknowledge_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -558,8 +626,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Achievements */
-        get: operations["list_achievements_api_v1_gamification_achievements_get"];
+        /** List Achievements V2 */
+        get: operations["list_achievements_v2_api_v1_gamification_achievements_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -705,6 +773,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gamification/daily-drop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Daily Drop */
+        get: operations["get_daily_drop_api_v1_gamification_daily_drop_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gamification/daily-drop/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Daily Drop Claim */
+        post: operations["post_daily_drop_claim_api_v1_gamification_daily_drop_claim_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gamification/flex-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Flex Cards */
+        get: operations["get_flex_cards_api_v1_gamification_flex_cards_get"];
+        put?: never;
+        /** Post Flex Card */
+        post: operations["post_flex_card_api_v1_gamification_flex_cards_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/gamification/leaderboards": {
         parameters: {
             query?: never;
@@ -722,6 +842,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gamification/leagues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Leagues */
+        get: operations["get_leagues_api_v1_gamification_leagues_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/gamification/profile": {
         parameters: {
             query?: never;
@@ -731,6 +868,108 @@ export interface paths {
         };
         /** Gamification Profile */
         get: operations["gamification_profile_api_v1_gamification_profile_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gamification/rewards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rewards */
+        get: operations["get_rewards_api_v1_gamification_rewards_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gamification/rewards/{code}/equip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Equip Reward */
+        post: operations["post_equip_reward_api_v1_gamification_rewards__code__equip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gamification/rhythm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rhythm */
+        get: operations["get_rhythm_api_v1_gamification_rhythm_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gamification/rhythm/goal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Rhythm Goal */
+        put: operations["put_rhythm_goal_api_v1_gamification_rhythm_goal_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gamification/rhythm/recovery-pass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Recovery Pass */
+        post: operations["post_recovery_pass_api_v1_gamification_rhythm_recovery_pass_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gamification/widgets/snapshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Widgets Snapshot */
+        get: operations["get_widgets_snapshot_api_v1_gamification_widgets_snapshot_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1030,6 +1269,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications/hydration-window": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Notification Hydration Window */
+        get: operations["notification_hydration_window_api_v1_notifications_hydration_window_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications/preferences": {
         parameters: {
             query?: never;
@@ -1037,10 +1293,96 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        /** Update Notification Prefs */
-        put: operations["update_notification_prefs_api_v1_notifications_preferences_put"];
+        /** Get Notification Prefs */
+        get: operations["get_notification_prefs_api_v1_notifications_preferences_get"];
+        /** Update Notification Prefs V2 */
+        put: operations["update_notification_prefs_v2_api_v1_notifications_preferences_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read All Notifications */
+        post: operations["read_all_notifications_api_v1_notifications_read_all_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/register-device": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register Notification Device */
+        post: operations["register_notification_device_api_v1_notifications_register_device_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/schedule-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Notification Schedule Preview */
+        get: operations["notification_schedule_preview_api_v1_notifications_schedule_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{notification_id}/action": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Act On Notification */
+        post: operations["act_on_notification_api_v1_notifications__notification_id__action_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{notification_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Notification */
+        post: operations["read_notification_api_v1_notifications__notification_id__read_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3740,6 +4082,23 @@ export interface components {
             /** Protein G */
             protein_g?: number | null;
         };
+        /** DeviceRegisterRequest */
+        DeviceRegisterRequest: {
+            /** Health Provider */
+            health_provider?: string | null;
+            /**
+             * Integrity Verified
+             * @default false
+             */
+            integrity_verified: boolean;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "ios" | "android" | "web";
+            /** Push Token */
+            push_token: string;
+        };
         /** EvidenceReviewRequest */
         EvidenceReviewRequest: {
             /**
@@ -3869,6 +4228,28 @@ export interface components {
              */
             choice: "log_water" | "mobility_starter";
         };
+        /** FlexCardCreateRequest */
+        FlexCardCreateRequest: {
+            /**
+             * Card Kind
+             * @default rhythm
+             */
+            card_kind: string;
+            /**
+             * Hide Body Weight
+             * @default true
+             */
+            hide_body_weight: boolean;
+            /** Metric Summary */
+            metric_summary?: string | null;
+            /**
+             * Template Key
+             * @default aura_dark
+             */
+            template_key: string;
+            /** Title */
+            title?: string | null;
+        };
         /** FollowRespondRequest */
         FollowRespondRequest: {
             /**
@@ -3922,6 +4303,14 @@ export interface components {
              * @default medium_bowl
              */
             utensil_preset: string;
+        };
+        /** FraudSignalAckRequest */
+        FraudSignalAckRequest: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
         /** FriendshipActionRequest */
         FriendshipActionRequest: {
@@ -4127,6 +4516,13 @@ export interface components {
         JoinByCodeRequest: {
             /** Invite Code */
             invite_code: string;
+        };
+        /** KillSwitchToggleRequest */
+        KillSwitchToggleRequest: {
+            /** Enabled */
+            enabled: boolean;
+            /** Note */
+            note: string;
         };
         /** LabelOcrParseRequest */
         LabelOcrParseRequest: {
@@ -4356,18 +4752,48 @@ export interface components {
             /** Note */
             note: string;
         };
-        /** NotificationPrefUpdate */
-        NotificationPrefUpdate: {
+        /** NotificationActionRequest */
+        NotificationActionRequest: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "add_water_250ml" | "mark_done" | "snooze_30m" | "dismiss";
+        };
+        /** NotificationPrefUpdateV2 */
+        NotificationPrefUpdateV2: {
+            /** Battle Notifications */
+            battle_notifications?: boolean | null;
+            /** Checkin Reminders */
+            checkin_reminders?: boolean | null;
+            /** Coach Notifications */
+            coach_notifications?: boolean | null;
+            /** Daily Cap */
+            daily_cap?: number | null;
+            /** Daily Drop Notifications */
+            daily_drop_notifications?: boolean | null;
             /** Hydration Reminders */
             hydration_reminders?: boolean | null;
             /** Meal Reminders */
             meal_reminders?: boolean | null;
+            /** Preferred Tone */
+            preferred_tone?: ("gentle" | "direct" | "quiet") | null;
+            /** Prime Prompt Shown */
+            prime_prompt_shown?: boolean | null;
+            /** Push Enabled */
+            push_enabled?: boolean | null;
             /** Quiet Hours End */
             quiet_hours_end?: string | null;
             /** Quiet Hours Start */
             quiet_hours_start?: string | null;
+            /** Recovery Reminders */
+            recovery_reminders?: boolean | null;
+            /** Smart Suppression Enabled */
+            smart_suppression_enabled?: boolean | null;
             /** Social Notifications */
             social_notifications?: boolean | null;
+            /** Weekly Weighin Reminders */
+            weekly_weighin_reminders?: boolean | null;
             /** Workout Reminders */
             workout_reminders?: boolean | null;
         };
@@ -4618,6 +5044,11 @@ export interface components {
             protein_g_per_100g?: number | null;
             /** Resolution Note */
             resolution_note?: string | null;
+        };
+        /** RhythmGoalUpdateRequest */
+        RhythmGoalUpdateRequest: {
+            /** Weekly Goal Days */
+            weekly_goal_days: number;
         };
         /** SaveMealAsRecipeRequest */
         SaveMealAsRecipeRequest: {
@@ -5394,6 +5825,63 @@ export interface operations {
             };
         };
     };
+    notification_kill_switch_api_v1_admin_notifications_kill_switch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KillSwitchToggleRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    notification_metrics_api_v1_admin_notifications_metrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     moderate_custom_food_api_v1_admin_nutrition_foods__food_id__moderate_post: {
         parameters: {
             query?: never;
@@ -5508,6 +5996,79 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    verification_fraud_signals_api_v1_admin_verification_fraud_signals_get: {
+        parameters: {
+            query?: {
+                signal_type?: string | null;
+                severity?: string | null;
+                acknowledged?: boolean | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acknowledge_fraud_signal_api_v1_admin_verification_fraud_signals__signal_id__acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                signal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["FraudSignalAckRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -6245,7 +6806,7 @@ export interface operations {
             };
         };
     };
-    list_achievements_api_v1_gamification_achievements_get: {
+    list_achievements_v2_api_v1_gamification_achievements_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6262,7 +6823,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: unknown;
-                    }[];
+                    };
                 };
             };
         };
@@ -6558,6 +7119,129 @@ export interface operations {
             };
         };
     };
+    get_daily_drop_api_v1_gamification_daily_drop_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    post_daily_drop_claim_api_v1_gamification_daily_drop_claim_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_flex_cards_api_v1_gamification_flex_cards_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_flex_card_api_v1_gamification_flex_cards_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlexCardCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     leaderboards_api_v1_gamification_leaderboards_get: {
         parameters: {
             query?: {
@@ -6593,7 +7277,196 @@ export interface operations {
             };
         };
     };
+    get_leagues_api_v1_gamification_leagues_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     gamification_profile_api_v1_gamification_profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    get_rewards_api_v1_gamification_rewards_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    post_equip_reward_api_v1_gamification_rewards__code__equip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rhythm_api_v1_gamification_rhythm_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    put_rhythm_goal_api_v1_gamification_rhythm_goal_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RhythmGoalUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_recovery_pass_api_v1_gamification_rhythm_recovery_pass_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_widgets_snapshot_api_v1_gamification_widgets_snapshot_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -7118,7 +7991,62 @@ export interface operations {
             };
         };
     };
-    update_notification_prefs_api_v1_notifications_preferences_put: {
+    notification_hydration_window_api_v1_notifications_hydration_window_get: {
+        parameters: {
+            query?: {
+                hot_climate?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_notification_prefs_api_v1_notifications_preferences_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    update_notification_prefs_v2_api_v1_notifications_preferences_put: {
         parameters: {
             query?: never;
             header?: never;
@@ -7127,7 +8055,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["NotificationPrefUpdate"];
+                "application/json": components["schemas"]["NotificationPrefUpdateV2"];
             };
         };
         responses: {
@@ -7138,7 +8066,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        [key: string]: boolean;
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_all_notifications_api_v1_notifications_read_all_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+        };
+    };
+    register_notification_device_api_v1_notifications_register_device_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceRegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    notification_schedule_preview_api_v1_notifications_schedule_preview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    act_on_notification_api_v1_notifications__notification_id__action_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_notification_api_v1_notifications__notification_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
                     };
                 };
             };

@@ -1,0 +1,119 @@
+"""Default feature flag catalog and environment defaults for VITAL."""
+
+from dataclasses import dataclass
+from typing import Final
+
+
+@dataclass(frozen=True, slots=True)
+class FlagDefinition:
+    """Default metadata for a runtime feature flag."""
+
+    key: str
+    description: str
+
+
+DEFAULT_FLAG_DEFINITIONS: Final[tuple[FlagDefinition, ...]] = (
+    FlagDefinition(
+        key="photo_food_estimation",
+        description="Enable camera-assisted meal recognition and portion estimation",
+    ),
+    FlagDefinition(
+        key="demo_food_provider",
+        description="Allow demo food recognition provider in non-production environments",
+    ),
+    FlagDefinition(
+        key="vita_voice",
+        description="Enable VITA voice listening and speech prompt controls",
+    ),
+    FlagDefinition(
+        key="self_serve_plan_activation",
+        description="Allow self-serve plan activation only in explicit dev test mode",
+    ),
+    FlagDefinition(
+        key="open_food_facts_lookup",
+        description="Allow Open Food Facts v2 barcode lookup when missing from local catalog",
+    ),
+    FlagDefinition(
+        key="photo_food_assist_only",
+        description="Keep photo food estimation in manual-first Assist mode until 500-photo benchmark passes",
+    ),
+    FlagDefinition(
+        key="smart_hydration_reminders",
+        description="Suppress redundant hydration reminders after logs and enforce quiet-hour/daily caps",
+    ),
+    FlagDefinition(
+        key="wearable_health_sync",
+        description="Allow consented wearable/OS step, workout, and sleep summary import",
+    ),
+    FlagDefinition(
+        key="form_lens_spike",
+        description="Enable experimental opt-in on-device Form Lens pose feedback spike (EAS Dev Build only)",
+    ),
+    FlagDefinition(
+        key="social_v2_crews",
+        description="Enable Social v2 Crews, Crew Sprints, handicap Battles, and Message Requests",
+    ),
+    FlagDefinition(
+        key="social_clips_external",
+        description="Enable external video clip media provider such as Mux outside local dev",
+    ),
+    FlagDefinition(
+        key="stream_chat_sdk",
+        description="Enable optional Stream Chat SDK transport adapter when configured",
+    ),
+    FlagDefinition(
+        key="social_moderation_auto_filter",
+        description="Enable deterministic wellbeing auto-filter and feed down-ranking on Pulse",
+    ),
+    FlagDefinition(
+        key="notifications_global_kill_switch",
+        description="Emergency kill switch halting outbound adaptive and push notifications",
+    ),
+    FlagDefinition(
+        key="notifications_push_enabled",
+        description="Allow outbound push notification dispatch through the configured push provider",
+    ),
+    FlagDefinition(
+        key="gamification_seasons_leagues",
+        description="Enable seasonal progression and non-shaming opt-in Weekly Leagues",
+    ),
+    FlagDefinition(
+        key="daily_drop_enabled",
+        description="Enable bounded 1-per-local-day Daily Drop appreciation claims",
+    ),
+    FlagDefinition(
+        key="flex_card_skia",
+        description="Enable Skia-rendered privacy-safe Flex Card sharing and export metadata",
+    ),
+    FlagDefinition(
+        key="widgets_live_activities",
+        description="Enable privacy-safe home-screen Widgets and Live Activities summary snapshots",
+    ),
+)
+
+
+def default_enabled_for_env(key: str, environment: str, fallback: bool = False) -> bool:
+    """Resolve the built-in environment default for a feature flag key."""
+    env = environment.strip().lower()
+    defaults: dict[str, bool] = {
+        "photo_food_estimation": True,
+        "demo_food_provider": env != "production",
+        "vita_voice": True,
+        "self_serve_plan_activation": env in {"test", "dev_test", "dev-test"},
+        "open_food_facts_lookup": env != "production",
+        "photo_food_assist_only": True,
+        "smart_hydration_reminders": True,
+        "wearable_health_sync": True,
+        "form_lens_spike": False,
+        "social_v2_crews": True,
+        "social_clips_external": False,
+        "stream_chat_sdk": False,
+        "social_moderation_auto_filter": True,
+        "notifications_global_kill_switch": False,
+        "notifications_push_enabled": True,
+        "gamification_seasons_leagues": True,
+        "daily_drop_enabled": True,
+        "flex_card_skia": True,
+        "widgets_live_activities": False,
+    }
+    return defaults.get(key, fallback)
