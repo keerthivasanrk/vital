@@ -1,6 +1,6 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { AchievementCard } from "@/src/components/ui/AchievementCard";
+import { Flag, Trash2 } from "lucide-react-native";
 import { EmptyState } from "@/src/components/ui/EmptyState";
 import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
 import { VitalBottomSheet } from "@/src/components/ui/VitalBottomSheet";
@@ -9,9 +9,8 @@ import { VitalInput } from "@/src/components/ui/VitalInput";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useTheme } from "@/src/context/ThemeContext";
 import type { FeedPost } from "@/src/lib/api";
-import { formatPostType, formatVisibility, type PostVisibility } from "@/src/lib/copy";
 import { formatNumber } from "@/src/lib/format";
-import { RADII, SPACING, TYPE } from "@/src/theme/tokens";
+import { TYPE } from "@/src/theme/tokens";
 
 export interface DiscoverAthlete {
   readonly user_id: string;
@@ -24,24 +23,14 @@ export interface DiscoverAthlete {
 
 export interface PostCommentItem {
   readonly id: string;
+  readonly user_id?: string;
   readonly author_name: string;
   readonly content: string;
 }
 
 interface PulseSheetsProps {
+  readonly currentUserId: string | null;
   readonly sheetError: string | null;
-  readonly showComposer: boolean;
-  readonly onCloseComposer: () => void;
-  readonly postType: "flex" | "clip" | "milestone";
-  readonly onSelectPostType: (value: "flex" | "clip" | "milestone") => void;
-  readonly cardMetric: string;
-  readonly onChangeCardMetric: (val: string) => void;
-  readonly caption: string;
-  readonly onChangeCaption: (val: string) => void;
-  readonly visibility: PostVisibility;
-  readonly onSelectVisibility: (val: PostVisibility) => void;
-  readonly publishing: boolean;
-  readonly onPublish: () => void;
   readonly showDiscover: boolean;
   readonly onCloseDiscover: () => void;
   readonly discoverQ: string;
@@ -56,8 +45,8 @@ interface PulseSheetsProps {
   readonly newComment: string;
   readonly onChangeNewComment: (val: string) => void;
   readonly onSendComment: () => void;
-  readonly activeStory: { readonly author_name: string; readonly title: string } | null;
-  readonly onCloseStory: () => void;
+  readonly onDeleteComment: (postId: string, commentId: string) => void;
+  readonly onReportComment: (commentId: string) => void;
 }
 
 export function PulseSheets(props: PulseSheetsProps) {
@@ -65,81 +54,6 @@ export function PulseSheets(props: PulseSheetsProps) {
 
   return (
     <>
-      <VitalBottomSheet
-        visible={props.showComposer}
-        onClose={props.onCloseComposer}
-        title="Share on Pulse"
-      >
-        {props.sheetError ? <ErrorBanner message={props.sheetError} /> : null}
-        <View style={styles.chipRow}>
-          {(["flex", "milestone", "clip"] as const).map((pt) => {
-            const active = props.postType === pt;
-            return (
-              <Pressable
-                key={pt}
-                onPress={() => props.onSelectPostType(pt)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                style={[
-                  styles.chip,
-                  { backgroundColor: active ? palette.accentLime : palette.surfaceElevated },
-                ]}
-              >
-                <Text
-                  style={[
-                    TYPE.caption,
-                    { color: active ? palette.accentLimeInk : palette.textPrimary, fontWeight: "700" },
-                  ]}
-                >
-                  {formatPostType(pt)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        {props.postType !== "clip" ? (
-          <VitalInput
-            label="Flex Card Headline"
-            value={props.cardMetric}
-            onChangeText={props.onChangeCardMetric}
-          />
-        ) : null}
-        <VitalInput
-          label="Caption"
-          placeholder="Share your workout, nutrition win, or progress..."
-          value={props.caption}
-          onChangeText={props.onChangeCaption}
-          multiline
-        />
-        <View style={styles.chipRow}>
-          {(["friends", "public", "private"] as const).map((v) => {
-            const active = props.visibility === v;
-            return (
-              <Pressable
-                key={v}
-                onPress={() => props.onSelectVisibility(v)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                style={[
-                  styles.chip,
-                  { backgroundColor: active ? palette.accentCyanSoft : palette.surfaceElevated },
-                ]}
-              >
-                <Text
-                  style={[
-                    TYPE.caption,
-                    { color: active ? palette.accentCyan : palette.textPrimary, fontWeight: "600" },
-                  ]}
-                >
-                  Visibility: {formatVisibility(v)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        <VitalButton label="Publish" loading={props.publishing} onPress={props.onPublish} />
-      </VitalBottomSheet>
-
       <VitalBottomSheet
         visible={props.showDiscover}
         onClose={props.onCloseDiscover}
@@ -203,14 +117,42 @@ export function PulseSheets(props: PulseSheetsProps) {
             description="Leave an encouraging note to support this milestone."
           />
         ) : (
-          props.comments.map((c) => (
-            <VitalSurface key={c.id} elevated style={{ gap: 2 }}>
-              <Text style={[TYPE.caption, { color: palette.accentLimeText, fontWeight: "700" }]}>
-                {c.author_name}
-              </Text>
-              <Text style={[TYPE.body, { color: palette.textPrimary }]}>{c.content}</Text>
-            </VitalSurface>
-          ))
+          props.comments.map((c) => {
+            const ownComment = Boolean(
+              props.currentUserId && c.user_id && c.user_id === props.currentUserId
+            );
+            return (
+              <VitalSurface key={c.id} elevated style={styles.commentRow}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={[TYPE.caption, { color: palette.accentLimeText, fontWeight: "700" }]}>
+                    {c.author_name}
+                  </Text>
+                  <Text style={[TYPE.body, { color: palette.textPrimary }]}>{c.content}</Text>
+                </View>
+                {ownComment && props.commentPost ? (
+                  <Pressable
+                    testID={`delete-comment-${c.id}`}
+                    onPress={() => props.onDeleteComment(props.commentPost!.id, c.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Delete comment"
+                    style={styles.commentAction}
+                  >
+                    <Trash2 size={15} color={palette.errorText} />
+                  </Pressable>
+                ) : (
+                  <Pressable
+                    testID={`report-comment-${c.id}`}
+                    onPress={() => props.onReportComment(c.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Report comment"
+                    style={styles.commentAction}
+                  >
+                    <Flag size={15} color={palette.textMuted} />
+                  </Pressable>
+                )}
+              </VitalSurface>
+            );
+          })
         )}
         <View style={styles.searchRow}>
           <View style={{ flex: 1 }}>
@@ -223,29 +165,11 @@ export function PulseSheets(props: PulseSheetsProps) {
           <VitalButton label="Send" compact onPress={props.onSendComment} />
         </View>
       </VitalBottomSheet>
-
-      <VitalBottomSheet
-        visible={Boolean(props.activeStory)}
-        onClose={props.onCloseStory}
-        title={props.activeStory?.author_name}
-        subtitle="24-hour Pulse Story"
-      >
-        <AchievementCard title="STORY" metric={props.activeStory?.title ?? ""} accent="ai" />
-      </VitalBottomSheet>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm },
-  chip: {
-    minWidth: 44,
-    minHeight: 44,
-    paddingHorizontal: 14,
-    borderRadius: RADII.pill,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   searchRow: { flexDirection: "row", gap: 8, alignItems: "center" },
   athleteRow: {
     flexDirection: "row",
@@ -254,4 +178,6 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 6,
   },
+  commentRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  commentAction: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
 });

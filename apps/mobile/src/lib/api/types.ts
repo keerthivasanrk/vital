@@ -8,3 +8,4 @@ export * from "@/src/lib/api/fitnessNutritionPhase3Types";
 export * from "@/src/lib/api/fitnessNutritionPhase4Types";
 export * from "@/src/lib/api/socialPlatformTypes";
 export * from "@/src/lib/api/socialPlatformPhase5Types";
+export * from "@/src/lib/api/socialPlatformPhase6Types";

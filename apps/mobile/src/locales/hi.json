@@ -319,5 +319,84 @@
       "reviewProgress": "मेरी प्रगति देखें",
       "noEggs": "मुझे अंडे नहीं चाहिए"
     }
+  },
+  "pulse": {
+    "title": "PULSE",
+    "tabForYou": "आपके लिए",
+    "tabFollowing": "फ़ॉलोइंग",
+    "tabClips": "क्लिप्स",
+    "tabSaved": "सहेजे गए",
+    "sampleBadge": "नमूना",
+    "vitalTeamBadge": "VITAL टीम",
+    "coachBadge": "सत्यापित कोच",
+    "macrosHiddenNotice": "मैक्रोज़ डिफ़ॉल्ट रूप से छिपे हैं",
+    "tapToUnblur": "धुंधलापन हटाने के लिए टैप करें",
+    "hideAgain": "फिर से छिपाएँ",
+    "privatePreview": "निजी प्रगति पूर्वावलोकन",
+    "dataSaver": "डेटा बचाएँ",
+    "dataSaverOn": "डेटा सेवर चालू",
+    "loadClip": "क्लिप लोड करें",
+    "captionsReady": "कैप्शन (VTT) उपलब्ध",
+    "shareToInbox": "इनबॉक्स में साझा करें",
+    "storyCreateTitle": "पल्स स्टोरी बनाएँ",
+    "storyStickers": "स्टिकर जोड़ें",
+    "storyViewsCount": "{{count}} बार देखा गया"
+  },
+  "inbox": {
+    "title": "इनबॉक्स",
+    "tabPrimary": "मुख्य",
+    "tabRequests": "अनुरोध",
+    "accept": "स्वीकार करें",
+    "decline": "अस्वीकार करें",
+    "block": "ब्लॉक करें",
+    "coachBadge": "सत्यापित कोच",
+    "linkWarningTitle": "असत्यापित बाहरी लिंक",
+    "linkWarningBody": "VITAL के बाहर खोलने से पहले बाहरी लिंक को ध्यान से जाँचें।",
+    "typing": "टाइप कर रहे हैं...",
+    "requestPendingNotice": "उत्तर देने से पहले ऊपर संदेश अनुरोध स्वीकार करें।",
+    "muteThread": "वार्तालाप म्यूट करें",
+    "unmuteThread": "वार्तालाप अनम्यूट करें"
+  },
+  "you": {
+    "showcaseTab": "शोकेस",
+    "qrShareTitle": "प्रोफ़ाइल QR और आमंत्रण",
+    "createInviteLink": "आमंत्रण लिंक बनाएँ",
+    "shareProfile": "प्रोफ़ाइल साझा करें",
+    "requestsAndMutes": "अनुरोध और म्यूट",
+    "followRequestsTitle": "फ़ॉलो अनुरोध",
+    "mutedUsersTitle": "म्यूट उपयोगकर्ता",
+    "suggestedChasersTitle": "सुझाए गए चेज़र",
+    "removeChaser": "हटाएँ",
+    "unmute": "अनम्यूट करें",
+    "privateMeasurementsNotice": "शरीर का वज़न, कमर माप और व्यक्तिगत पोषण कैलोरी डिफ़ॉल्ट रूप से निजी रहते हैं।"
+  },
+  "battles": {
+    "title": "7-दिवसीय बैटल",
+    "newBattle": "नया बैटल",
+    "joinByCode": "कोड से जुड़ें",
+    "pendingInvites": "बैटल आमंत्रण",
+    "standingsTitle": "बैटल स्थिति",
+    "finalizeBattle": "पूर्ण करें और परिणाम सहेजें",
+    "verifiedOnly": "केवल सत्यापित",
+    "viewCrewSprints": "क्रू स्प्रिंट देखें"
+  },
+  "crews": {
+    "title": "क्रू और साप्ताहिक स्प्रिंट",
+    "officialBadge": "आधिकारिक",
+    "joinByCode": "आमंत्रण कोड से जुड़ें",
+    "activeSprint": "साप्ताहिक क्रू स्प्रिंट",
+    "viewPulseFeed": "पल्स में क्रू फ़ीड देखें"
+  },
+  "moderation": {
+    "title": "ट्रस्ट, अपील और शिकायत अधिकारी",
+    "grievanceOfficer": "वैधानिक शिकायत अधिकारी (India IT Rules 2021)",
+    "myReports": "भेजी गई रिपोर्ट",
+    "myAppeals": "मेरी अपील",
+    "submitAppeal": "अपील भेजें"
+  },
+  "accountPrivacy": {
+    "defaultPostVisibility": "डिफ़ॉल्ट पोस्ट दृश्यता",
+    "allowMessagesFrom": "संदेश किससे आएँ",
+    "trustAppealsLink": "ट्रस्ट, अपील और शिकायत अधिकारी"
   }
 }

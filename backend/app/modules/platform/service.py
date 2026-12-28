@@ -11,6 +11,7 @@ from app.modules.fitness.models import WorkoutSession
 from app.modules.identity.models import User
 from app.modules.identity.service import register_onboarding_stage_handler
 from app.modules.nutrition.models import Meal
+from app.modules.platform.admin_moderation_service import hide_reported_post_admin
 from app.modules.platform.billing_service import (
     PLANS_CATALOG,
     activate_subscription,
@@ -122,41 +123,7 @@ def review_evidence_admin(
     return {"evidence_id": ev.id, "status": ev.status}
 
 
-def hide_reported_post_admin(
-    db: Session, *, moderator: User, report_id: str
-) -> dict[str, str]:
-    """Hide a reported post/clip and record a moderation audit log entry."""
-    rep = db.get(Report, report_id)
-    if not rep or rep.target_type not in {"post", "clip"}:
-        raise VitalAppError(
-            status_code=404,
-            error_code="report_not_found",
-            title="Report Not Found",
-            detail="Post/clip moderation report not found.",
-        )
-    post = db.get(Post, rep.target_id)
-    if not post:
-        raise VitalAppError(
-            status_code=404,
-            error_code="post_not_found",
-            title="Post Not Found",
-            detail="Reported post not found.",
-        )
-    post.is_hidden = True
-    rep.status = "resolved_hidden"
-    record_audit(
-        db,
-        actor_user_id=moderator.id,
-        action="MODERATION_HIDE_POST",
-        target_type="report",
-        target_id=rep.id,
-        details={"post_id": post.id},
-    )
-    db.commit()
-    return {"report_id": rep.id, "post_id": post.id, "status": rep.status}
-
-
-def _handle_onboarding_stage_9(db: Session, user: User, data: dict[str, object]) -> None:
+def _handle_onboarding_stage_9(db: Session, user: User, data: dict[str, Any]) -> None:
     pref = db.get(NotificationPreference, user.id)
     if pref is None:
         pref = NotificationPreference(user_id=user.id)

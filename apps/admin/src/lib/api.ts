@@ -4,7 +4,6 @@ import {
   parseEvidenceDetail,
   parseEvidenceReviews,
   parseFeatureFlags,
-  parseModerationReports,
   type AIMetrics,
   type AdminOverview,
   type AdminSessionUser,
@@ -12,12 +11,13 @@ import {
   type EvidenceReviewItem,
   type FeatureFlagItem,
   type LoginTokenPair,
-  type ModerationReport,
 } from "./api-parsers";
 import { API_ORIGIN, apiClient, authHeaders, runWithTimeout } from "./httpClient";
 
 export { API_BASE, API_ORIGIN } from "./httpClient";
+export * from "./apiModeration";
 export * from "./apiNutrition";
+export * from "./apiParsersModeration";
 export type {
   AIMetrics,
   AdminOverview,
@@ -119,26 +119,6 @@ export async function reviewEvidence(
     apiClient.POST("/api/v1/admin/verification/{evidence_id}/review", {
       params: { path: { evidence_id: evidenceId } },
       body: { decision, reason },
-      headers: authHeaders(token),
-      signal,
-    })
-  );
-}
-
-export async function getModerationReports(token: string): Promise<readonly ModerationReport[]> {
-  const data = await runWithTimeout((signal) =>
-    apiClient.GET("/api/v1/admin/moderation/reports", {
-      headers: authHeaders(token),
-      signal,
-    })
-  );
-  return parseModerationReports(data);
-}
-
-export async function hideReportedPost(token: string, reportId: string): Promise<void> {
-  await runWithTimeout((signal) =>
-    apiClient.POST("/api/v1/admin/moderation/reports/{report_id}/hide-post", {
-      params: { path: { report_id: reportId } },
       headers: authHeaders(token),
       signal,
     })

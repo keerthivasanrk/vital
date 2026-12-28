@@ -227,3 +227,4 @@ export const formatVitaLanguage = createEnumFormatter(VITA_LANGUAGE_LABELS);
 export const formatSafetyCategory = createEnumFormatter(SAFETY_CATEGORY_LABELS);
 export const formatPreviewStatus = createEnumFormatter(PREVIEW_STATUS_LABELS);
 export const formatProviderMode = createEnumFormatter(PROVIDER_MODE_LABELS);
+export * from "@/src/lib/copyLabelsPhase6";

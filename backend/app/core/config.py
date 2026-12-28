@@ -4,7 +4,7 @@ import json
 from functools import lru_cache
 from typing import Annotated, Final
 
-from pydantic import field_validator, model_validator
+from pydantic import ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 _DEFAULT_SECRET_KEY: Final[str] = "dev-secret-change-in-production-min-32-chars"
@@ -14,6 +14,21 @@ _DEFAULT_CORS_ORIGINS: Final[list[str]] = [
     "http://localhost:3001",
     "http://localhost:8081",
 ]
+_PROVIDER_CHOICES: Final[dict[str, tuple[str, ...]]] = {
+    "llm_provider": ("deterministic", "openai", "gemini"),
+    "clip_provider": ("local", "mux"),
+    "chat_provider": ("inhouse_ws", "stream_chat"),
+    "moderation_provider": ("deterministic", "hybrid", "openai", "perspective"),
+}
+
+
+class InvalidConfigurationOptionError(ValueError):
+    """Raised when a configured provider option is outside its supported allowlist."""
+
+    def __init__(self, field_name: str, allowed: tuple[str, ...]) -> None:
+        self.field_name = field_name
+        self.allowed = allowed
+        super().__init__(f"{field_name} must be one of: {', '.join(allowed)}")
 
 
 class Settings(BaseSettings):
@@ -62,13 +77,33 @@ class Settings(BaseSettings):
     razorpay_webhook_secret: str = _DEFAULT_RAZORPAY_SECRET
     revenuecat_webhook_auth: str = _DEFAULT_REVENUECAT_AUTH
 
-    @field_validator("llm_provider", mode="before")
+    clip_provider: str = "local"
+    mux_token_id: str = ""
+    mux_token_secret: str = ""
+    mux_webhook_secret: str = ""
+    chat_provider: str = "inhouse_ws"
+    stream_chat_api_key: str = ""
+    stream_chat_api_secret: str = ""
+    moderation_provider: str = "deterministic"
+    grievance_officer_name: str = "VITAL Grievance Officer"
+    grievance_officer_email: str = "grievance@vital.example"
+    grievance_officer_address: str = "Bengaluru, Karnataka, India"
+
+    @field_validator(
+        "llm_provider",
+        "clip_provider",
+        "chat_provider",
+        "moderation_provider",
+        mode="before",
+    )
     @classmethod
-    def validate_llm_provider(cls, value: str) -> str:
-        """Restrict llm_provider to supported deterministic/OpenAI/Gemini modes."""
+    def validate_provider_choice(cls, value: str, info: ValidationInfo) -> str:
+        """Restrict configured provider modes to documented allowlists."""
+        field_name = info.field_name or "provider"
+        allowed = _PROVIDER_CHOICES[field_name]
         normalized = str(value).strip().lower()
-        if normalized not in {"deterministic", "openai", "gemini"}:
-            raise ValueError("llm_provider must be one of: deterministic, openai, gemini")
+        if normalized not in allowed:
+            raise InvalidConfigurationOptionError(field_name, allowed)
         return normalized
 
     @field_validator("cors_origins", mode="before")
@@ -111,6 +146,22 @@ class Settings(BaseSettings):
             violations.append("food_provider cannot be 'demo' in production")
         if self.database_url.strip().lower().startswith("sqlite"):
             violations.append("database_url cannot use SQLite in production")
+        if self.clip_provider == "mux" and (
+            not self.mux_token_id.strip()
+            or not self.mux_token_secret.strip()
+            or not self.mux_webhook_secret.strip()
+        ):
+            violations.append("Mux credentials and webhook secret are required when clip_provider='mux'")
+        if self.chat_provider == "stream_chat" and (
+            not self.stream_chat_api_key.strip() or not self.stream_chat_api_secret.strip()
+        ):
+            violations.append("Stream Chat API credentials are required when chat_provider='stream_chat'")
+        if (
+            not self.grievance_officer_name.strip()
+            or not self.grievance_officer_email.strip()
+            or not self.grievance_officer_address.strip()
+        ):
+            violations.append("grievance_officer contact fields must not be empty in production")
 
         if violations:
             raise ValueError(

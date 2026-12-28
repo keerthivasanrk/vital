@@ -276,3 +276,51 @@ Users arrive at VITAL with fundamentally different expectations:
 - **Zero Silent Mutations or Unconfirmed Memories:** Never alter plans, goals, restrictions, or `CoachMemory` without explicit user confirmation.
 - **Zero Diagnostic Claims or Crisis Neglect:** Never diagnose conditions, prescribe treatment, or respond to self-harm/ED/cardiac distress with workout/calorie chatter.
 - **Zero Paywall Upsells or FOMO Nudges:** Never gate VITA safety, Undo, memory transparency, or deterministic wellness guidance behind Plus/Pro prompts.
+
+---
+
+## 10. Phase 6 Discovery (@user-psychologist & Research Persona) — Social v2 (Pulse, Inbox, Chasers, Battles & Crews, Trust & SLAs)
+
+**Prepared by:** `@user-psychologist` + `Research Persona`  
+**Phase Scope:** `Social v2` (solo-first Pulse & official `@vital_team` samples, anti-comparison meal/progress controls, private Chaser approvals & silent mutes, consent-first Inbox & Message Requests, real-time WS transport, Clip media & captions, private handicap-fair 7-day Battles, cooperative Crew Sprints, and India IT Rules 2021 Moderation & Appeals).  
+**Ethical Constraint:** Strictly excludes fake peer profiles, weight-loss/calorie leaderboards, relegation shame copy, unsolicited DM flooding, and paywall upsells.
+
+### 10.1 Solo-First Zero-Friends Delight & Transparent Sample/Template Labeling
+1. **Zero Empty-Screen Shame:**
+   - Opening Pulse or Battles with zero Chasers or friends often makes solo users feel isolated or pushes apps into astroturfing fake peer accounts. Both destroy authenticity.
+   - **Resolution:** VITAL delivers immediate Day-1 value for solo users via curated **Official Communities/Crews** (`Community.is_official=True`), `@vital_team` editorial wellness reflections (`Post.is_sample=True`), and starter **Template Battles** (`Challenge.is_template=True`). Every synthetic example is visibly badged **`Sample`**, **`Template`**, or **`Official`**—with **zero fake peer accounts** or simulated social proof.
+
+### 10.2 Anti-Comparison Pulse & Profile Safety
+1. **Default Private Metrics & Opt-In Macro Sharing:**
+   - Body weight, waist measurements, and personal nutrition totals remain strictly private on social profiles.
+   - Meal posts default to `macros_visible=False` so users can celebrate cooking or healthy plates without exposing calorie/gram math to comparison (and automatically suppress macro overlays when `No-Numbers Mode` is active).
+2. **Viewer Consent on Transformation Media (`blur_preview`) & Wellbeing Ranking:**
+   - Progress or transformation posts support `blur_preview=True` (viewer tap-to-unblur) so sensitive body-comparison photos never ambushes users scrolling Pulse.
+   - Feed ranking weights `Post.wellbeing_score` (`1.0` baseline) alongside `social_moderation_auto_filter` to gently down-rank body-shaming, pro-ED, or extreme-restriction posts instead of amplifying outrage.
+
+### 10.3 Consent-First Communication & Chasers Privacy
+1. **Private Account Approval (`Follow.status`) & Dignified Curation:**
+   - Enabling `UserSettings.is_private_account` routes new Chaser requests to `Follow.status = "pending"` until explicitly approved (`"accepted"`) or declined (`"rejected"`), while public accounts accept directly (`"accepted"`).
+   - Users can quietly **`Remove Chaser`** without escalating to a public confrontation, silently **`UserMute`** noisy accounts from feeds and stories without notifying them, or enforce mutual **`UserBlock`**.
+2. **Message Requests Boundary (`allow_messages_from`):**
+   - `UserSettings.allow_messages_from` (`"chasers"` default, `"mutuals"`, `"nobody"`, `"everyone"`) ensures strangers cannot drop unsolicited messages directly into the primary Inbox; eligible non-circle threads route into a calm **Message Requests** drawer (`InboxParticipant.status = "pending"`) with clear Accept / Decline actions.
+
+### 10.4 Kindness-First Fair Competition (Battles & Crews)
+1. **Private-by-Default 7-Day Battles with Improvement Handicaps:**
+   - New Battles default to `Challenge.visibility = "private"` (`invite_code` / `ChallengeInvite`) and score via **`handicap_mode = "improvement"`** (personal consistency/improvement relative to own baseline rather than raw volume dominance), letting beginners compete side-by-side with experienced athletes.
+   - **Zero Weight-Loss, Calorie, or Prolonged-Fasting Leaderboards:** Competitive challenges strictly exclude body-weight loss, low-calorie intake, or fasting duration metrics.
+2. **Cooperative Crew Sprints Without Humiliation Copy:**
+   - Crews (`Community`) organize opt-in **Crew Sprints** (`CrewSprint`, `CrewSprintScore`) around collective `healthy_days`, celebrating warm milestone tiers (`Spark`, `Steady`, `Momentum`, `Beacon`) with **zero relegation penalties or shaming language**. Lightweight `InboxMessageReaction` cheers and `StoryView` acknowledgements reinforce positive relatedness.
+
+### 10.5 Transparent Moderation, Appeals & Child Safety (`India IT Rules 2021`)
+1. **Tiered SLAs & Grievance Officer Transparency:**
+   - Reports track explicit statutory disposal commitments aligned with **India IT Rules 2021**: **`urgent_24h`** (`24`-hour target for NCII, impersonation, self-harm encouragement, or severe abuse) and **`standard_15d`** (`15`-day target for general policy/grievance reports) via `Report.priority_tier` and `Report.sla_due_at`.
+   - Named **Grievance Officer** details (`grievance_officer_name`, `grievance_officer_email`, `grievance_officer_address`) remain accessible in Safety & Account Centre.
+2. **Non-Punitive Appeal Right & Zero-Tolerance Child Safety:**
+   - Moderated authors receive clear policy context and a calm right to appeal (`ModerationAppeal`: `pending -> upheld | overturned`) reviewed by `moderator_user_id` / `reviewer_user_id`.
+   - VITAL maintains a **zero-tolerance policy on CSAM / child exploitation and minor safety violations**, enforcing immediate takedown, account termination, and VITAL's `18+` adult boundary.
+
+### 10.6 Explicitly Banned Patterns in Phase 6
+- **Zero Fake Peers or Manufactured Popularity:** Never generate synthetic users, bot followers, or disguised sample posts.
+- **Zero Weight-Loss / Calorie Competitions or Shame Tiers:** Never rank users by weight loss or shame lower-tier Crews.
+- **Zero Paywalled Safety or Privacy Controls:** Private accounts, Message Requests, mutes, blocks, reporting, appeals, and Crew participation remain free for all users.

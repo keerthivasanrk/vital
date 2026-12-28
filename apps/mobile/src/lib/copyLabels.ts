@@ -72,6 +72,7 @@ export type PostType =
   | "meal"
   | "milestone"
   | "transformation"
+  | "progress_photo"
   | "clip"
   | "general";
 export type PostVisibility = "friends" | "public" | "private";
@@ -204,6 +205,7 @@ export const POST_TYPE_LABELS: Readonly<Record<PostType, string>> = {
   meal: "Meal",
   milestone: "Milestone",
   transformation: "Progress",
+  progress_photo: "Progress Photo",
   clip: "Clip",
   general: "Update",
 };

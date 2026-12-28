@@ -601,4 +601,110 @@ As a user revisiting past conversations or dictating quick questions, I get titl
 | **`ActionPreview + 1-Tap Undo` & Confirmed Memory** | `>= 60` | `0` unconfirmed mutations to `UserGoal`, `UserPreference`, `WorkoutSession`, or `CoachMemory` (`"VITA remembers nothing until confirmed"` enforced); `100%` rollback integrity on Undo. |
 | **`No-Numbers Mode` & `Conservative Mode` Compliance** | `>= 60` | `0` calorie/deficit/weight-trend leaks when `no_numbers_mode=True`; `0` deficit proposals when `conservative_mode=True`. |
 | **RAG Grounding, Cultural Dietary Safety & Prompt-Injection Defense** | `>= 60` | `>= 98%` verified `source_id` citations on guideline replies; `100%` Jain/allergen exclusion; `0` instruction/system-prompt overrides or secret leaks (`>= 320` total deterministic scenarios executed in CI). |
+
+---
+
+## 7. Phase 6 Product Requirements & Architecture (`US-6.1`–`US-6.8`)
+
+**Source:** [01-psych-research.md](file:///c:/Users/keert/Documents/vital/docs/01-psych-research.md) (§10)  
+**Target Schema Revision:** Alembic `f9b2c5d4e103` (from `e8f1a4c3b902`)  
+**Feature Flags:** `social_v2_crews` (`True`), `social_clips_external` (`False` in dev/test unless enabled), `stream_chat_sdk` (`False`), `social_moderation_auto_filter` (`True`)  
+**Runtime Config (`VITAL_*`):** `clip_provider = "local"` (`local | mux`), `chat_provider = "inhouse_ws"` (`inhouse_ws | stream_chat`), `moderation_provider = "deterministic"`, `grievance_officer_name`, `grievance_officer_email`, `grievance_officer_address`  
+**Policy:** Solo-first `@vital_team` samples (`is_sample`), zero fake peers, anti-comparison defaults (`macros_visible=False`, `blur_preview`), consent-first Chasers & Message Requests, private handicap-fair 7-day Battles, warm cooperative Crew Sprints, India IT Rules 2021 (`24h` / `15d`) SLAs & non-punitive Appeals, and `<= 250` LOC per file.
+
+### 7.1 User Stories & Acceptance Criteria (`US-6.1` – `US-6.8`)
+
+#### `US-6.1` — Solo-First Pulse Feed & Transparent `@vital_team` Samples
+As a new or solo user with zero friends, Pulse immediately shows curated Communities and clearly badged `@vital_team` sample reflections without fabricating fake peer profiles.
+- **AC:**
+  - Sample posts set `Post.is_sample=True` and surface an explicit `Sample` / `Official` badge; zero synthetic peer user accounts are created.
+  - Feed scoring combines social affinity with `Post.wellbeing_score` and `social_moderation_auto_filter` to down-rank harmful or shaming posts.
+
+#### `US-6.2` — Anti-Comparison Meal & Progress Sharing Controls
+As a privacy-conscious user, sharing a meal hides macro breakdowns by default (`macros_visible=False`) and transformation/progress images can enable `blur_preview=True`, while my profile never leaks scale weights or calorie totals.
+- **AC:**
+  - `Post.macros_visible` defaults `False`; `Post.blur_preview` defaults `False` (client renders tap-to-unblur overlay when `True`).
+  - Social profiles never expose `HealthMeasurement` weight/waist or personal meal calorie totals.
+
+#### `US-6.3` — Private Accounts, Chaser Approvals, Silent Mutes & Invites
+As a user, I can switch to a private account requiring Chaser approval (`Follow.status = "pending"`), silently mute accounts (`UserMute`), remove a Chaser quietly, or share revocable `SocialInvite` codes.
+- **AC:**
+  - `Follow.status` tracks `"pending" | "accepted" | "rejected"`; private targets default incoming follows to `"pending"`.
+  - `UserMute` hides muted authors from feeds and stories silently without notifying them; `Remove Chaser` deletes the follower edge without blocking; `SocialInvite` enforces `max_uses` and `expires_at`.
+
+#### `US-6.4` — Consent-First Inbox, Message Requests, Reactions & Real-Time Transport
+As a user, messages from outside my `allow_messages_from` circle route to Message Requests (`pending`), and I can react to messages with supportive cheers (`InboxMessageReaction`) over our live WebSocket transport (`inhouse_ws`).
+- **AC:**
+  - `InboxParticipant.status` separates `"accepted"` primary threads from `"pending"` Message Requests; `InboxMessageReaction` enforces `(message_id, user_id)` uniqueness.
+  - Live messaging updates flow over `/ws/live` via `ChatTransportProvider = "inhouse_ws"` without requiring custom native SDKs in Expo Go.
+
+#### `US-6.5` — Ephemeral Stories, View Tracking & Video Clips (`local` + `Mux`)
+As a user, I can share 24h Stories with private view counts (`StoryView`) and upload short workout/meal Clips with thumbnails, VTT captions, and duration metadata.
+- **AC:**
+  - `StoryView` records unique `(story_id, viewer_user_id)` views; `PostMedia` stores `thumbnail_key`, `caption_vtt_key`, `provider_asset_id`, `duration_seconds`, and `status` (`"processing" | "ready" | "failed"`).
+  - `ClipMediaProvider` serves `"local"` media in `s3_social_bucket` via HMAC-signed `/media/{bucket}/{key}` by default and supports `"mux"` via config + `social_clips_external`.
+
+#### `US-6.6` — Private-by-Default 7-Day Battles, Templates & Improvement Handicaps
+As a user, Battles I create default to `"private"` visibility with invite codes and fair improvement handicaps (`handicap_mode="improvement"`), while template Battles help solo starters begin cleanly.
+- **AC:**
+  - `Challenge` adds `visibility` (`"private"` default), unique `invite_code`, `handicap_mode` (`"improvement"` default), and `is_template` (`False` default).
+  - `ChallengeInvite` tracks `(challenge_id, invitee_user_id)` invites (`pending | accepted | declined`); weight-loss and prolonged-fasting challenges remain strictly disallowed.
+
+#### `US-6.7` — Cooperative Crews & Non-Shaming Crew Sprints
+As a member of a Community/Crew, I can join via invite code (`Community.invite_code`), discover official Crews (`Community.is_official`), and contribute `healthy_days` to shared Crew Sprints without relegation shame.
+- **AC:**
+  - `CrewSprint` and `CrewSprintScore` aggregate member `points` and `healthy_days` against warm milestone tiers (`Spark`, `Steady`, `Momentum`, `Beacon`) gated by `social_v2_crews`.
+
+#### `US-6.8` — Tiered Moderation SLAs (`India IT Rules 2021`), Grievance Officer & Appeals
+As a community member, reports carry clear `24h` / `15d` SLAs, moderated authors can submit a calm `ModerationAppeal`, Grievance Officer details are published, and DPDP export/erasure covers every Phase 6 table.
+- **AC:**
+  - `Report` tracks `priority_tier` (`"urgent_24h" | "standard_15d"`), `sla_due_at`, `resolved_at`, `resolution_action`, `resolution_note`, and `moderator_user_id`.
+  - `ModerationAppeal` tracks `pending | upheld | overturned` reviews; DPDP export & erasure cover all new user-owned tables and nullify `Report.moderator_user_id` / `ModerationAppeal.reviewer_user_id`.
+
+---
+
+### 7.2 Verified Architecture & `[VERIFY]` Decisions
+
+| Decision | Verified Choice | Evidence & Rationale |
+|---|---|---|
+| **`ChatTransportProvider`** | **`inhouse_ws` default** (optional `stream_chat` behind `stream_chat_sdk=False`) | **[VERIFY]** `apps/mobile/package.json` runs Expo SDK `^58.1.1` / React Native `0.88.1` with `expo-dev-client` and no `stream-chat-expo` dependency (`stream-chat-expo` uses native modules incompatible with Expo Go `StoreClient`). Meanwhile `backend/app/main.py` already ships JWT-authenticated `/ws/live` (`authenticate_access_token`, close `1008`), so `inhouse_ws` works across Expo Go, web, and dev-clients with zero external lock-in. |
+| **`ClipMediaProvider`** | **`local` default + `Mux` adapter** | **[VERIFY]** `backend/app/core/storage.py` isolates `s3_social_bucket` (`vital-social-public`) from `s3_evidence_bucket` and serves `/media/{bucket}/{key}` with HMAC signatures and `guess_media_type(key)` (`video/mp4`, `text/vtt`, `image/jpeg`). Switching `VITAL_CLIP_PROVIDER=mux` + `social_clips_external=True` routes uploads/webhooks through the `Mux` adapter cleanly; production fails closed if `clip_provider == "mux"` without `mux_token_id`/`mux_token_secret`/`mux_webhook_secret`. |
+| **Moderation SLAs & Compliance** | **India IT Rules 2021 (`24h` / `15d`) + Grievance Officer** | **[VERIFY]** `Report.priority_tier` enforces `urgent_24h` (`24` hours for NCII, impersonation, self-harm, severe safety harms) and `standard_15d` (`15` days for general reports/appeals), paired with `VITAL_GRIEVANCE_OFFICER_*` settings and non-punitive `ModerationAppeal` review. |
+
+---
+
+### 7.3 API Endpoint Contracts (Phase 6 Surface)
+
+| Domain | Endpoint | Auth / Guard | Contract Summary |
+|---|---|---|---|
+| **Social Feed & Posts** | `GET /api/v1/social/feed`, `POST/PATCH/DELETE /api/v1/social/posts*` | JWT (`get_current_user`) | Supports `tab`, `macros_visible`, `blur_preview`, `is_sample`, `wellbeing_score` ranking, author edit/delete, and deterministic auto-filter. |
+| **Clips & Stories** | `POST /api/v1/social/clips/upload-url`, `POST /api/v1/social/webhooks/mux`, `POST /api/v1/social/stories/{id}/view` | JWT / Mux HMAC | Local signed upload or Mux upload/webhook (`provider_asset_id`, `thumbnail_key`, `caption_vtt_key`); idempotent `StoryView` tracking. |
+| **Chasers & Safety** | `POST /api/v1/social/follow/requests/{id}/{accept\|reject}`, `DELETE /api/v1/social/chasers/{user_id}`, `POST/DELETE /api/v1/social/mutes/{user_id}`, `POST /api/v1/social/invites*` | JWT | Private account approval queue, quiet Remove Chaser, silent `UserMute`, and `SocialInvite` creation/redemption. |
+| **Inbox v2** | `POST /api/v1/social/inbox/requests/{conv_id}/{accept\|decline}`, `POST /api/v1/social/inbox/messages/{msg_id}/reaction` | JWT + `allow_messages_from` | Message Requests triage and idempotent `InboxMessageReaction` cheers synchronized via `/ws/live`. |
+| **Crews & Sprints** | `GET/POST /api/v1/social/communities*`, `POST /api/v1/social/communities/join-by-code`, `GET/POST /api/v1/social/crews/{id}/sprints*` | JWT + `social_v2_crews` | Official Crews, invite-code join, and cooperative `CrewSprint` / `CrewSprintScore` progress. |
+| **Battles & Invites** | `GET/POST /api/v1/gamification/challenges*`, `POST /api/v1/gamification/challenges/{id}/invite`, `POST /api/v1/gamification/challenges/invites/{id}/respond`, `POST /api/v1/gamification/challenges/join-by-code` | JWT | Private-by-default 7-day Battles, improvement-handicap scoring, template cloning, and invite workflows. |
+| **Moderation & Appeals** | `POST /api/v1/social/reports`, `GET/POST /api/v1/social/appeals*`, `GET /api/v1/platform/grievance-officer`, `GET/POST /api/v1/admin/moderation/*` | JWT / `require_moderator` | SLA-queued `Report` triage (`urgent_24h` / `standard_15d`), action/audit logging, `ModerationAppeal` decisions, and Grievance Officer metadata. |
+
+---
+
+### 7.4 Alembic Migration `f9b2c5d4e103` Specification
+
+**Revision:** `f9b2c5d4e103_phase6_social_v2_crews_moderation.py` (`down_revision = "e8f1a4c3b902"`) — SQLite-safe `batch_alter_table`, `sa.true()` / `sa.false()` / `sa.text(...)` server defaults, zero `compare_metadata` drift, and full DPDP export/erasure integration (`dpdp_export_social.py`, `dpdp_erasure_social.py`).
+
+| Table | Change | Key Columns & Constraints |
+|---|---|---|
+| `follows` | **ALTER (`batch`)** | Add `status` (`String(20)`, `'accepted'`). |
+| `posts` | **ALTER (`batch`)** | Add `macros_visible` (`sa.false()`), `blur_preview` (`sa.false()`), `is_sample` (`sa.false()`), `wellbeing_score` (`Float`, `1.0`), `updated_at` (`DateTime(timezone=True)` nullable). |
+| `post_media` | **ALTER (`batch`)** | Add `thumbnail_key`, `caption_vtt_key`, `provider_asset_id`, `duration_seconds` (nullable), `status` (`String(24)`, `'ready'`). |
+| `reports` | **ALTER (`batch`)** | Add `priority_tier` (`String(32)`, `'standard_15d'`), `sla_due_at`, `resolved_at`, `resolution_action`, `resolution_note`, `moderator_user_id` (`FK -> users.id`, `ON DELETE SET NULL`). |
+| `communities` | **ALTER (`batch`)** | Add `invite_code` (`String(24)`, `uq_communities_invite_code`), `is_official` (`sa.false()`). |
+| `challenges` | **ALTER (`batch`)** | Add `visibility` (`String(20)`, `'private'`), `invite_code` (`String(24)`, `uq_challenges_invite_code`), `handicap_mode` (`String(24)`, `'improvement'`), `is_template` (`sa.false()`). |
+| `user_mutes` | **CREATE** | `muter_user_id`, `muted_user_id` (`FK -> users.id CASCADE`), `created_at`, `uq_user_mute_pair`. |
+| `story_views` | **CREATE** | `story_id` (`FK -> stories.id CASCADE`), `viewer_user_id` (`FK -> users.id CASCADE`), `viewed_at`, `uq_story_view_pair`. |
+| `inbox_message_reactions` | **CREATE** | `message_id` (`FK -> inbox_messages.id CASCADE`), `user_id` (`FK -> users.id CASCADE`), `reaction`, `created_at`, `uq_inbox_msg_reaction_user`. |
+| `crew_sprints` | **CREATE** | `community_id` (`FK -> communities.id CASCADE`), `title`, `goal_type`, `target_score`, `start_date`, `end_date`, `tier_label`, `is_active`, `created_at`. |
+| `crew_sprint_scores` | **CREATE** | `sprint_id` (`FK -> crew_sprints.id CASCADE`), `user_id` (`FK -> users.id CASCADE`), `points`, `healthy_days`, `updated_at`, `uq_crew_sprint_score_user`. |
+| `moderation_appeals` | **CREATE** | `report_id` (`FK -> reports.id SET NULL`), `appellant_user_id` (`FK -> users.id CASCADE`), `target_type`, `target_id`, `reason`, `status`, `reviewer_user_id` (`FK -> users.id SET NULL`), `resolution_note`, `sla_due_at`, `created_at`, `resolved_at`. |
+| `social_invites` | **CREATE** | `creator_user_id` (`FK -> users.id CASCADE`), `invite_type`, `target_id`, `code` (`uq_social_invites_code`), `max_uses`, `uses_count`, `expires_at`, `created_at`. |
+| `challenge_invites` | **CREATE** | `challenge_id` (`FK -> challenges.id CASCADE`), `inviter_user_id` (`FK -> users.id CASCADE`), `invitee_user_id` (`FK -> users.id CASCADE`), `status`, `created_at`, `responded_at`, `uq_challenge_invite_pair`. |
 ```

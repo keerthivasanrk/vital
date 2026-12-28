@@ -299,6 +299,40 @@ a {
   justify-content: center;
 }
 
+.moderation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.pill-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+}
+
+.pill-btn-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.pill-btn-danger-active {
+  background: var(--danger);
+  color: #ffffff;
+  border-color: var(--danger);
+}
+
+.preview-box {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn {
     transition: none;

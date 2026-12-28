@@ -1,6 +1,7 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { MapPin, Settings, Share2, Trophy } from "lucide-react-native";
+import { MapPin, QrCode, Settings, ShieldCheck, Trophy, UserCheck, UserPlus } from "lucide-react-native";
+import { Badge } from "@/src/components/ui/Badge";
 import { VitalButton } from "@/src/components/ui/VitalButton";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useTheme } from "@/src/context/ThemeContext";
@@ -12,35 +13,63 @@ interface YouProfileHeaderProps {
   readonly username: string;
   readonly displayName: string;
   readonly profile: SocialUserProfile | null;
+  readonly pendingRequestsCount?: number;
   readonly onOpenAccountCentre: () => void;
   readonly onOpenFollowList: (kind: "chasers" | "chasing") => void;
   readonly onEditProfile: () => void;
   readonly onShareProfile: () => void;
+  readonly onOpenManageRequests?: () => void;
+  readonly onInviteFriends?: () => void;
 }
 
 export function YouProfileHeader({
   username,
   displayName,
   profile,
+  pendingRequestsCount = 0,
   onOpenAccountCentre,
   onOpenFollowList,
   onEditProfile,
   onShareProfile,
+  onOpenManageRequests,
+  onInviteFriends,
 }: YouProfileHeaderProps) {
   const { palette } = useTheme();
 
   return (
     <>
       <View style={styles.topBar}>
-        <Text style={[TYPE.h2, { color: palette.textPrimary }]}>@{username}</Text>
-        <Pressable
-          onPress={onOpenAccountCentre}
-          accessibilityRole="button"
-          accessibilityLabel="Open Account Centre"
-          style={[styles.iconBtn, { backgroundColor: palette.surfaceElevated }]}
-        >
-          <Settings size={20} color={palette.textPrimary} />
-        </Pressable>
+        <View style={styles.handleRow}>
+          <Text style={[TYPE.h2, { color: palette.textPrimary }]}>@{username}</Text>
+          {profile?.is_coach ? (
+            <Badge
+              tone="ai"
+              label="Verified Coach"
+              icon={<ShieldCheck size={12} color={palette.accentAIText} />}
+            />
+          ) : null}
+        </View>
+        <View style={styles.topActions}>
+          {onOpenManageRequests ? (
+            <Pressable
+              testID="you-manage-requests-btn"
+              onPress={onOpenManageRequests}
+              accessibilityRole="button"
+              accessibilityLabel="Manage follow requests and mutes"
+              style={[styles.iconBtn, { backgroundColor: palette.surfaceElevated }]}
+            >
+              <UserCheck size={18} color={pendingRequestsCount > 0 ? palette.accentLimeText : palette.textPrimary} />
+            </Pressable>
+          ) : null}
+          <Pressable
+            onPress={onOpenAccountCentre}
+            accessibilityRole="button"
+            accessibilityLabel="Open Account Centre"
+            style={[styles.iconBtn, { backgroundColor: palette.surfaceElevated }]}
+          >
+            <Settings size={20} color={palette.textPrimary} />
+          </Pressable>
+        </View>
       </View>
 
       <View style={styles.headerRow}>
@@ -105,16 +134,28 @@ export function YouProfileHeader({
           variant="secondary"
           compact
           onPress={onEditProfile}
-          style={{ flex: 1, minWidth: 130 }}
+          style={{ flex: 1, minWidth: 110 }}
         />
         <VitalButton
-          label="Share Profile"
+          testID="you-qr-share-btn"
+          label="QR & Share"
           variant="secondary"
           compact
-          icon={<Share2 size={15} color={palette.textPrimary} />}
+          icon={<QrCode size={15} color={palette.textPrimary} />}
           onPress={onShareProfile}
-          style={{ flex: 1, minWidth: 130 }}
+          style={{ flex: 1, minWidth: 110 }}
         />
+        {onInviteFriends ? (
+          <VitalButton
+            testID="you-invite-btn"
+            label="Invite"
+            variant="ai"
+            compact
+            icon={<UserPlus size={15} color={palette.mode === "dark" ? "#0A1017" : "#FFFFFF"} />}
+            onPress={onInviteFriends}
+            style={{ minWidth: 96 }}
+          />
+        ) : null}
       </View>
 
       <VitalSurface elevated style={{ gap: 8 }}>
@@ -141,6 +182,8 @@ export function YouProfileHeader({
 
 const styles = StyleSheet.create({
   topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  handleRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8, flex: 1 },
+  topActions: { flexDirection: "row", alignItems: "center", gap: 8 },
   topBarWrap: {
     flexDirection: "row",
     flexWrap: "wrap",

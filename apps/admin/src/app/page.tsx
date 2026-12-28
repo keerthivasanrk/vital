@@ -5,8 +5,8 @@ import { AuthBar } from "@/components/AuthBar";
 import { EvidenceReviewCard } from "@/components/EvidenceReviewCard";
 import { FeatureFlagsCard } from "@/components/FeatureFlagsCard";
 import { FoodModerationCard } from "@/components/FoodModerationCard";
-import { ModerationReportsCard } from "@/components/ModerationReportsCard";
 import { OverviewCards } from "@/components/OverviewCards";
+import { SocialModerationSection } from "@/components/SocialModerationSection";
 import { useAdminDashboard } from "@/hooks/useAdminDashboard";
 
 export default function AdminDashboardPage() {
@@ -17,6 +17,14 @@ export default function AdminDashboardPage() {
     reviews,
     detailsById,
     reports,
+    appeals,
+    openReportsCount,
+    breachedReportsCount,
+    priorityFilter,
+    statusFilter,
+    appealStatusFilter,
+    actionError,
+    isLoadingModeration,
     nutritionQueue,
     aiMetrics,
     featureFlags,
@@ -30,10 +38,14 @@ export default function AdminDashboardPage() {
     handleSignOut,
     handleLoadPreview,
     handleDecideEvidence,
-    handleHideReport,
     handleToggleFlag,
     handleResolveFoodReport,
     handleModerateFood,
+    handlePriorityFilterChange,
+    handleStatusFilterChange,
+    handleAppealStatusFilterChange,
+    handleActionReport,
+    handleResolveAppeal,
   } = useAdminDashboard();
 
   return (
@@ -97,13 +109,6 @@ export default function AdminDashboardPage() {
               onDecide={handleDecideEvidence}
             />
 
-            <ModerationReportsCard
-              reports={reports}
-              pendingKey={pendingActionKey}
-              isLoading={isLoading}
-              onHidePost={handleHideReport}
-            />
-
             <FoodModerationCard
               queue={nutritionQueue}
               pendingKey={pendingActionKey}
@@ -124,6 +129,24 @@ export default function AdminDashboardPage() {
               </div>
             )}
           </div>
+
+          <SocialModerationSection
+            reports={reports}
+            appeals={appeals}
+            openReportsCount={openReportsCount}
+            breachedReportsCount={breachedReportsCount}
+            priorityFilter={priorityFilter}
+            statusFilter={statusFilter}
+            appealStatusFilter={appealStatusFilter}
+            pendingKey={pendingActionKey}
+            actionError={actionError}
+            isLoading={isLoading || isLoadingModeration}
+            onChangePriorityFilter={handlePriorityFilterChange}
+            onChangeStatusFilter={handleStatusFilterChange}
+            onChangeAppealStatusFilter={handleAppealStatusFilterChange}
+            onActionReport={handleActionReport}
+            onResolveAppeal={handleResolveAppeal}
+          />
         </>
       )}
     </main>

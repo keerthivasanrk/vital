@@ -72,6 +72,22 @@ DEFAULT_FLAG_DEFINITIONS: Final[tuple[FlagDefinition, ...]] = (
         key="form_lens_spike",
         description="Enable experimental opt-in on-device Form Lens pose feedback spike (EAS Dev Build only)",
     ),
+    FlagDefinition(
+        key="social_v2_crews",
+        description="Enable Social v2 Crews, Crew Sprints, handicap Battles, and Message Requests",
+    ),
+    FlagDefinition(
+        key="social_clips_external",
+        description="Enable external video clip media provider such as Mux outside local dev",
+    ),
+    FlagDefinition(
+        key="stream_chat_sdk",
+        description="Enable optional Stream Chat SDK transport adapter when configured",
+    ),
+    FlagDefinition(
+        key="social_moderation_auto_filter",
+        description="Enable deterministic wellbeing auto-filter and feed down-ranking on Pulse",
+    ),
 )
 
 _TRUE_ENV_VALUES: Final[set[str]] = {"1", "true", "yes", "on"}
@@ -90,6 +106,10 @@ def _default_enabled_for_env(key: str, fallback: bool = False) -> bool:
         "smart_hydration_reminders": True,
         "wearable_health_sync": True,
         "form_lens_spike": False,
+        "social_v2_crews": True,
+        "social_clips_external": False,
+        "stream_chat_sdk": False,
+        "social_moderation_auto_filter": True,
     }
     return defaults.get(key, fallback)
 

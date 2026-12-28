@@ -2,16 +2,16 @@ import React, { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { Award, Lock, MessageCircle, ShieldBan } from "lucide-react-native";
+import { Lock } from "lucide-react-native";
 import { EmptyState } from "@/src/components/ui/EmptyState";
 import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
 import { SkeletonBox } from "@/src/components/ui/SkeletonBox";
-import { VitalButton } from "@/src/components/ui/VitalButton";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
+import { ShowcaseTimeline } from "@/src/components/you/ShowcaseTimeline";
+import { SocialProfileActionsCard } from "@/src/components/you/SocialProfileActionsCard";
 import { useTheme } from "@/src/context/ThemeContext";
-import { type SocialUserProfile, vitalClient } from "@/src/lib/api";
+import { type SocialUserProfile, type UserShowcaseResponse, vitalClient } from "@/src/lib/api";
 import { formatPostType, formatVisibility } from "@/src/lib/copy";
-import { formatNumber, formatXP } from "@/src/lib/format";
 import { SPACING, TYPE } from "@/src/theme/tokens";
 
 export default function SocialProfileScreen() {
@@ -20,8 +20,12 @@ export default function SocialProfileScreen() {
   const insets = useSafeAreaInsets();
   const { palette } = useTheme();
   const [profile, setProfile] = useState<SocialUserProfile | null>(null);
+  const [showcase, setShowcase] = useState<UserShowcaseResponse | null>(null);
+  const [followStatus, setFollowStatus] = useState<string>("none");
+  const [isMuted, setIsMuted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadProfile = useCallback(async () => {
@@ -35,6 +39,15 @@ export default function SocialProfileScreen() {
     try {
       const p = await vitalClient.getSocialProfile(userId);
       setProfile(p);
+      setFollowStatus(p.follow_status ?? (p.is_chasing ? "accepted" : "none"));
+      const [scRes, muteRes] = await Promise.allSettled([
+        vitalClient.getUserShowcase(userId),
+        vitalClient.getMutedUsers(),
+      ]);
+      if (scRes.status === "fulfilled") setShowcase(scRes.value);
+      if (muteRes.status === "fulfilled") {
+        setIsMuted(muteRes.value.items.some((m) => m.user_id === userId));
+      }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not load athlete profile.");
     } finally {
@@ -53,14 +66,56 @@ export default function SocialProfileScreen() {
     setBusy(true);
     setErrorMsg(null);
     try {
-      if (profile.is_chasing) {
+      if (profile.is_chasing || followStatus === "accepted") {
         await vitalClient.unfollowUser(profile.user_id);
+        setFollowStatus("none");
+        await loadProfile();
       } else {
-        await vitalClient.followUser(profile.user_id);
+        const res = await vitalClient.followUser(profile.user_id);
+        const nextStatus = res?.status ?? (res?.chasing ? "accepted" : "pending");
+        setFollowStatus(nextStatus);
+        if (nextStatus === "accepted") {
+          await loadProfile();
+        }
       }
-      await loadProfile();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not update follow status.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleToggleMute(): Promise<void> {
+    if (!profile || busy) return;
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      if (isMuted) {
+        await vitalClient.unmuteUser(profile.user_id);
+        setIsMuted(false);
+        setStatusMsg("Unmuted athlete.");
+      } else {
+        await vitalClient.muteUser(profile.user_id);
+        setIsMuted(true);
+        setStatusMsg("Muted silently. Their posts and stories will stay hidden.");
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not update mute setting.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleRemoveChaser(): Promise<void> {
+    if (!profile || busy) return;
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      await vitalClient.removeChaser(profile.user_id);
+      setStatusMsg("Removed from your chasers.");
+      await loadProfile();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not remove chaser.");
     } finally {
       setBusy(false);
     }
@@ -103,6 +158,7 @@ export default function SocialProfileScreen() {
       ]}
     >
       {errorMsg ? <ErrorBanner message={errorMsg} onRetry={loadProfile} /> : null}
+      {statusMsg ? <Text style={[TYPE.secondary, { color: palette.successText }]}>{statusMsg}</Text> : null}
 
       {loading && !profile ? (
         <SkeletonBox height={180} />
@@ -115,76 +171,33 @@ export default function SocialProfileScreen() {
         />
       ) : (
         <>
-          <VitalSurface elevated style={{ gap: SPACING.md }}>
-            <Text style={[TYPE.h2, { color: palette.textPrimary }]}>{profile.display_name}</Text>
-            <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>
-              @{profile.username ?? "athlete"} · Rank {formatNumber(profile.level)} (
-              {profile.rank_title})
-            </Text>
-            <Text style={[TYPE.body, { color: palette.textPrimary }]}>
-              {profile.bio || "VITAL athlete"}
-            </Text>
-            <Text style={[TYPE.caption, styles.tabular, { color: palette.accentLimeText, fontWeight: "700" }]}>
-              {formatNumber(profile.chasers_count)} Chasers · {formatNumber(profile.chasing_count)}{" "}
-              Chasing · {formatXP(profile.total_xp)}
-            </Text>
-
-            <View style={styles.actionsRow}>
-              <VitalButton
-                label={profile.is_chasing ? "Chasing" : "Chase"}
-                variant={profile.is_chasing ? "secondary" : "primary"}
-                compact
-                disabled={busy}
-                style={{ flex: 1, minWidth: 96 }}
-                onPress={() => void handleFollowToggle()}
-              />
-              <VitalButton
-                label="Message"
-                variant="secondary"
-                compact
-                disabled={busy}
-                icon={<MessageCircle size={15} color={palette.textPrimary} />}
-                style={{ flex: 1, minWidth: 96 }}
-                onPress={() => void handleMessage()}
-              />
-              <VitalButton
-                label="Block"
-                variant="ghost"
-                compact
-                disabled={busy}
-                icon={<ShieldBan size={15} color={palette.error} />}
-                onPress={() => void handleBlock()}
-              />
-            </View>
-          </VitalSurface>
+          <SocialProfileActionsCard
+            profile={profile}
+            followStatus={followStatus}
+            isMuted={isMuted}
+            busy={busy}
+            onFollowToggle={() => void handleFollowToggle()}
+            onMessage={() => void handleMessage()}
+            onToggleMute={() => void handleToggleMute()}
+            onRemoveChaser={() => void handleRemoveChaser()}
+            onBlock={() => void handleBlock()}
+          />
 
           {profile.is_private_account && !profile.is_chasing ? (
             <VitalSurface style={styles.privateRow}>
               <Lock size={18} color={palette.textSecondary} />
               <Text style={[TYPE.secondary, { color: palette.textSecondary, flex: 1 }]}>
-                This account is private. Chase them to see their posts.
+                {followStatus === "pending"
+                  ? "Your follow request is pending approval. Posts will unlock once accepted."
+                  : "This account is private. Chase them to see their showcase and posts."}
               </Text>
             </VitalSurface>
           ) : (
-            <VitalSurface style={{ gap: 10 }}>
-              <Text style={[TYPE.h3, { color: palette.textPrimary }]}>
-                Achievements &amp; Posts
-              </Text>
-              {profile.achievements.length === 0 && profile.posts.length === 0 ? (
-                <EmptyState
-                  title="No public posts or trophies yet"
-                  description="Achievements and Pulse posts shared by this athlete will appear here."
-                />
-              ) : (
-                <>
-                  {profile.achievements.map((a) => (
-                    <View key={a.code} style={styles.achRow}>
-                      <Award size={16} color={palette.accentLimeText} />
-                      <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>
-                        {a.name}
-                      </Text>
-                    </View>
-                  ))}
+            <>
+              <ShowcaseTimeline showcase={showcase} profile={profile} />
+              {profile.posts.length > 0 ? (
+                <VitalSurface style={{ gap: 10 }}>
+                  <Text style={[TYPE.h3, { color: palette.textPrimary }]}>Recent Posts</Text>
                   {profile.posts.map((p) => (
                     <View key={p.id} style={{ gap: 2 }}>
                       <Text style={[TYPE.caption, { color: palette.textMuted }]}>
@@ -195,9 +208,9 @@ export default function SocialProfileScreen() {
                       </Text>
                     </View>
                   ))}
-                </>
-              )}
-            </VitalSurface>
+                </VitalSurface>
+              ) : null}
+            </>
           )}
         </>
       )}
@@ -207,8 +220,5 @@ export default function SocialProfileScreen() {
 
 const styles = StyleSheet.create({
   scroll: { padding: SPACING.xl, gap: SPACING.lg },
-  actionsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   privateRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  achRow: { flexDirection: "row", gap: 8, alignItems: "center" },
-  tabular: { fontVariant: ["tabular-nums"] },
 });

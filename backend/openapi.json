@@ -121,6 +121,74 @@
         "title": "AlternativeExerciseItem",
         "type": "object"
       },
+      "AppealCreateRequest": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          },
+          "report_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Id"
+          },
+          "target_id": {
+            "default": "",
+            "title": "Target Id",
+            "type": "string"
+          },
+          "target_type": {
+            "default": "post",
+            "enum": [
+              "post",
+              "clip",
+              "story",
+              "comment",
+              "message",
+              "user"
+            ],
+            "title": "Target Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "AppealCreateRequest",
+        "type": "object"
+      },
+      "AppealResolveRequest": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "upheld",
+              "overturned"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision",
+          "note"
+        ],
+        "title": "AppealResolveRequest",
+        "type": "object"
+      },
       "AuraPlanResponse": {
         "properties": {
           "active_target": {
@@ -569,10 +637,37 @@
             "title": "Duration Days",
             "type": "integer"
           },
+          "handicap_mode": {
+            "default": "improvement",
+            "enum": [
+              "improvement",
+              "raw"
+            ],
+            "title": "Handicap Mode",
+            "type": "string"
+          },
+          "invitee_user_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Invitee User Ids",
+            "type": "array"
+          },
           "title": {
             "maxLength": 160,
             "minLength": 3,
             "title": "Title",
+            "type": "string"
+          },
+          "visibility": {
+            "default": "private",
+            "enum": [
+              "private",
+              "friends",
+              "public",
+              "crew"
+            ],
+            "title": "Visibility",
             "type": "string"
           }
         },
@@ -580,6 +675,41 @@
           "title"
         ],
         "title": "ChallengeCreateRequest",
+        "type": "object"
+      },
+      "ChallengeInviteRespondRequest": {
+        "properties": {
+          "action": {
+            "enum": [
+              "accept",
+              "decline"
+            ],
+            "title": "Action",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "ChallengeInviteRespondRequest",
+        "type": "object"
+      },
+      "ChallengeJoinRequest": {
+        "properties": {
+          "invite_code": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invite Code"
+          }
+        },
+        "title": "ChallengeJoinRequest",
         "type": "object"
       },
       "ChangePasswordRequest": {
@@ -874,6 +1004,17 @@
       },
       "ConversationCreateRequest": {
         "properties": {
+          "community_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Community Id"
+          },
           "participant_user_ids": {
             "items": {
               "type": "string"
@@ -900,6 +1041,41 @@
         "title": "ConversationCreateRequest",
         "type": "object"
       },
+      "ConversationMuteRequest": {
+        "properties": {
+          "muted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Muted"
+          }
+        },
+        "title": "ConversationMuteRequest",
+        "type": "object"
+      },
+      "ConversationRespondRequest": {
+        "properties": {
+          "action": {
+            "enum": [
+              "accept",
+              "decline",
+              "block"
+            ],
+            "title": "Action",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "ConversationRespondRequest",
+        "type": "object"
+      },
       "CopyYesterdayRequest": {
         "properties": {
           "meal_type": {
@@ -922,6 +1098,34 @@
           }
         },
         "title": "CopyYesterdayRequest",
+        "type": "object"
+      },
+      "CrewJoinRequest": {
+        "properties": {
+          "community_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Community Id"
+          },
+          "invite_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invite Code"
+          }
+        },
+        "title": "CrewJoinRequest",
         "type": "object"
       },
       "CustomFoodCreateRequest": {
@@ -1531,6 +1735,23 @@
           "choice"
         ],
         "title": "FirstWinRequest",
+        "type": "object"
+      },
+      "FollowRespondRequest": {
+        "properties": {
+          "action": {
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "title": "Action",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "FollowRespondRequest",
         "type": "object"
       },
       "FoodErrorReportRequest": {
@@ -2202,6 +2423,21 @@
         "title": "InboxMessageCreateRequest",
         "type": "object"
       },
+      "JoinByCodeRequest": {
+        "properties": {
+          "invite_code": {
+            "maxLength": 24,
+            "minLength": 3,
+            "title": "Invite Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invite_code"
+        ],
+        "title": "JoinByCodeRequest",
+        "type": "object"
+      },
       "LabelOcrParseRequest": {
         "properties": {
           "raw_text": {
@@ -2768,6 +3004,146 @@
         "title": "MeasurementCreateRequest",
         "type": "object"
       },
+      "MediaAttachmentInput": {
+        "properties": {
+          "caption_vtt_key": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption Vtt Key"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "maximum": 300.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "media_type": {
+            "default": "image",
+            "enum": [
+              "image",
+              "video",
+              "caption_vtt"
+            ],
+            "title": "Media Type",
+            "type": "string"
+          },
+          "provider_asset_id": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Asset Id"
+          },
+          "status": {
+            "default": "ready",
+            "enum": [
+              "processing",
+              "ready",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "storage_bucket": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Bucket"
+          },
+          "storage_key": {
+            "maxLength": 255,
+            "minLength": 3,
+            "title": "Storage Key",
+            "type": "string"
+          },
+          "thumbnail_key": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Key"
+          }
+        },
+        "required": [
+          "storage_key"
+        ],
+        "title": "MediaAttachmentInput",
+        "type": "object"
+      },
+      "MediaUploadUrlRequest": {
+        "properties": {
+          "content_type": {
+            "default": "video/mp4",
+            "maxLength": 64,
+            "title": "Content Type",
+            "type": "string"
+          },
+          "filename": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "media_type": {
+            "default": "video",
+            "enum": [
+              "image",
+              "video",
+              "caption_vtt"
+            ],
+            "title": "Media Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filename"
+        ],
+        "title": "MediaUploadUrlRequest",
+        "type": "object"
+      },
+      "MessageReactionRequest": {
+        "properties": {
+          "reaction": {
+            "default": "cheer",
+            "maxLength": 24,
+            "minLength": 1,
+            "title": "Reaction",
+            "type": "string"
+          }
+        },
+        "title": "MessageReactionRequest",
+        "type": "object"
+      },
       "ModerateFoodRequest": {
         "properties": {
           "decision": {
@@ -2795,6 +3171,33 @@
           "decision"
         ],
         "title": "ModerateFoodRequest",
+        "type": "object"
+      },
+      "ModerationActionRequest": {
+        "properties": {
+          "action": {
+            "enum": [
+              "hide_content",
+              "warn_user",
+              "suspend_user",
+              "escalate_csam",
+              "dismiss"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "note"
+        ],
+        "title": "ModerationActionRequest",
         "type": "object"
       },
       "NotificationPrefUpdate": {
@@ -2949,6 +3352,17 @@
             ],
             "title": "Achievement Card"
           },
+          "blur_preview": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blur Preview"
+          },
           "caption": {
             "maxLength": 2000,
             "minLength": 1,
@@ -2978,6 +3392,31 @@
             ],
             "title": "Community Id"
           },
+          "macros_visible": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Macros Visible"
+          },
+          "media_keys": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/MediaAttachmentInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Keys"
+          },
           "post_type": {
             "default": "flex",
             "enum": [
@@ -2986,6 +3425,7 @@
               "meal",
               "milestone",
               "transformation",
+              "progress_photo",
               "clip",
               "general"
             ],
@@ -2993,8 +3433,9 @@
             "type": "string"
           },
           "visibility": {
-            "default": "friends",
+            "default": "default",
             "enum": [
+              "default",
               "public",
               "friends",
               "private"
@@ -3434,7 +3875,10 @@
           "target_type": {
             "enum": [
               "post",
+              "clip",
+              "story",
               "comment",
+              "message",
               "user"
             ],
             "title": "Target Type",
@@ -3813,12 +4257,79 @@
         "title": "SleepLogCreateRequest",
         "type": "object"
       },
+      "SocialInviteCreateRequest": {
+        "properties": {
+          "expires_in_days": {
+            "default": 14,
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Expires In Days",
+            "type": "integer"
+          },
+          "invite_type": {
+            "default": "crew",
+            "enum": [
+              "crew",
+              "chaser",
+              "battle"
+            ],
+            "title": "Invite Type",
+            "type": "string"
+          },
+          "max_uses": {
+            "default": 25,
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Max Uses",
+            "type": "integer"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          }
+        },
+        "title": "SocialInviteCreateRequest",
+        "type": "object"
+      },
       "StoryCreateRequest": {
         "properties": {
           "card_payload": {
             "additionalProperties": true,
             "title": "Card Payload",
             "type": "object"
+          },
+          "media_key": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Key"
+          },
+          "stickers": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stickers"
           },
           "title": {
             "maxLength": 160,
@@ -4732,7 +5243,8 @@
                 "enum": [
                   "everyone",
                   "chasers",
-                  "friends"
+                  "friends",
+                  "none"
                 ],
                 "type": "string"
               },
@@ -5487,9 +5999,172 @@
         ]
       }
     },
+    "/api/v1/admin/moderation/appeals": {
+      "get": {
+        "operationId": "list_appeals_api_v1_admin_moderation_appeals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Appeals Api V1 Admin Moderation Appeals Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Appeals",
+        "tags": [
+          "admin",
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/moderation/appeals/{appeal_id}/resolve": {
+      "post": {
+        "operationId": "resolve_appeal_api_v1_admin_moderation_appeals__appeal_id__resolve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appeal_id",
+            "required": true,
+            "schema": {
+              "title": "Appeal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppealResolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resolve Appeal Api V1 Admin Moderation Appeals  Appeal Id  Resolve Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resolve Appeal",
+        "tags": [
+          "admin",
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/moderation/reports": {
       "get": {
         "operationId": "list_reports_api_v1_admin_moderation_reports_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "priority_tier",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Priority Tier"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -5505,6 +6180,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
@@ -5514,6 +6199,67 @@
         ],
         "summary": "List Reports",
         "tags": [
+          "admin",
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/moderation/reports/{report_id}/action": {
+      "post": {
+        "operationId": "action_moderation_report_api_v1_admin_moderation_reports__report_id__action_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerationActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Action Moderation Report Api V1 Admin Moderation Reports  Report Id  Action Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Action Moderation Report",
+        "tags": [
+          "admin",
           "admin"
         ]
       }
@@ -5565,6 +6311,7 @@
         ],
         "summary": "Hide Reported Post",
         "tags": [
+          "admin",
           "admin"
         ]
       }
@@ -6897,6 +7644,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "List Challenges",
         "tags": [
           "gamification"
@@ -6949,6 +7701,190 @@
         ]
       }
     },
+    "/api/v1/gamification/challenges/invites": {
+      "get": {
+        "operationId": "get_challenge_invites_api_v1_gamification_challenges_invites_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Challenge Invites Api V1 Gamification Challenges Invites Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Challenge Invites",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
+    "/api/v1/gamification/challenges/invites/{invite_id}/respond": {
+      "post": {
+        "operationId": "respond_to_challenge_invite_api_v1_gamification_challenges_invites__invite_id__respond_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "title": "Invite Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChallengeInviteRespondRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Respond To Challenge Invite Api V1 Gamification Challenges Invites  Invite Id  Respond Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Respond To Challenge Invite",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
+    "/api/v1/gamification/challenges/join-by-code": {
+      "post": {
+        "operationId": "join_challenge_by_code_api_v1_gamification_challenges_join_by_code_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinByCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Join Challenge By Code Api V1 Gamification Challenges Join By Code Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Join Challenge By Code",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
+    "/api/v1/gamification/challenges/{challenge_id}/finalize": {
+      "post": {
+        "operationId": "finalize_battle_api_v1_gamification_challenges__challenge_id__finalize_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "challenge_id",
+            "required": true,
+            "schema": {
+              "title": "Challenge Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Finalize Battle Api V1 Gamification Challenges  Challenge Id  Finalize Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Finalize Battle",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
     "/api/v1/gamification/challenges/{challenge_id}/join": {
       "post": {
         "operationId": "join_challenge_api_v1_gamification_challenges__challenge_id__join_post",
@@ -6963,6 +7899,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ChallengeJoinRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -6998,6 +7951,55 @@
         ]
       }
     },
+    "/api/v1/gamification/challenges/{challenge_id}/standings": {
+      "get": {
+        "operationId": "battle_standings_api_v1_gamification_challenges__challenge_id__standings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "challenge_id",
+            "required": true,
+            "schema": {
+              "title": "Challenge Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Battle Standings Api V1 Gamification Challenges  Challenge Id  Standings Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Battle Standings",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
     "/api/v1/gamification/leaderboards": {
       "get": {
         "operationId": "leaderboards_api_v1_gamification_leaderboards_get",
@@ -7020,6 +8022,21 @@
               "default": false,
               "title": "Verified Only",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "global",
+              "enum": [
+                "global",
+                "friends",
+                "city"
+              ],
+              "title": "Scope",
+              "type": "string"
             }
           }
         ],
@@ -7047,6 +8064,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Leaderboards",
         "tags": [
           "gamification"
@@ -10656,6 +11678,54 @@
         ]
       }
     },
+    "/api/v1/social/appeals": {
+      "post": {
+        "operationId": "submit_moderation_appeal_api_v1_social_appeals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppealCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Submit Moderation Appeal Api V1 Social Appeals Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Moderation Appeal",
+        "tags": [
+          "social"
+        ]
+      }
+    },
     "/api/v1/social/blocks/{target_user_id}": {
       "post": {
         "operationId": "block_user_api_v1_social_blocks__target_user_id__post",
@@ -10674,7 +11744,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Block User Api V1 Social Blocks  Target User Id  Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -10697,6 +11771,86 @@
         ],
         "summary": "Block User",
         "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/chasers/{follower_user_id}": {
+      "delete": {
+        "operationId": "remove_chaser_api_v1_social_chasers__follower_user_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "follower_user_id",
+            "required": true,
+            "schema": {
+              "title": "Follower User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Remove Chaser Api V1 Social Chasers  Follower User Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Chaser",
+        "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/cold-start/seed": {
+      "post": {
+        "operationId": "seed_cold_start_api_v1_social_cold_start_seed_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Seed Cold Start Api V1 Social Cold Start Seed Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Seed Cold Start",
+        "tags": [
+          "social",
           "social"
         ]
       }
@@ -10708,7 +11862,14 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response List Communities Api V1 Social Communities Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -10716,6 +11877,7 @@
         },
         "summary": "List Communities",
         "tags": [
+          "social",
           "social"
         ]
       }
@@ -10738,7 +11900,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Join Community Api V1 Social Communities  Community Id  Join Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -10761,6 +11927,235 @@
         ],
         "summary": "Join Community",
         "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/crews": {
+      "get": {
+        "operationId": "get_crews_api_v1_social_crews_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Crews Api V1 Social Crews Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Crews",
+        "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/crews/join": {
+      "post": {
+        "operationId": "join_crew_route_api_v1_social_crews_join_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrewJoinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Join Crew Route Api V1 Social Crews Join Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Join Crew Route",
+        "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/crews/{community_id}/join": {
+      "post": {
+        "operationId": "join_crew_by_id_route_api_v1_social_crews__community_id__join_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "community_id",
+            "required": true,
+            "schema": {
+              "title": "Community Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Join Crew By Id Route Api V1 Social Crews  Community Id  Join Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Join Crew By Id Route",
+        "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/crews/{community_id}/leave": {
+      "post": {
+        "operationId": "leave_crew_route_api_v1_social_crews__community_id__leave_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "community_id",
+            "required": true,
+            "schema": {
+              "title": "Community Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Leave Crew Route Api V1 Social Crews  Community Id  Leave Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Leave Crew Route",
+        "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/crews/{community_id}/sprint": {
+      "get": {
+        "operationId": "crew_sprint_route_api_v1_social_crews__community_id__sprint_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "community_id",
+            "required": true,
+            "schema": {
+              "title": "Community Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Crew Sprint Route Api V1 Social Crews  Community Id  Sprint Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crew Sprint Route",
+        "tags": [
+          "social",
           "social"
         ]
       }
@@ -10806,13 +12201,43 @@
               "title": "Offset",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "saved_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Saved Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "community_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Community Id"
+            }
           }
         ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Feed Api V1 Social Feed Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -10839,6 +12264,95 @@
         ]
       }
     },
+    "/api/v1/social/follow-requests": {
+      "get": {
+        "operationId": "follow_requests_api_v1_social_follow_requests_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Follow Requests Api V1 Social Follow Requests Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Follow Requests",
+        "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/follow-requests/{request_id}/respond": {
+      "post": {
+        "operationId": "respond_follow_request_api_v1_social_follow_requests__request_id__respond_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowRespondRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Respond Follow Request Api V1 Social Follow Requests  Request Id  Respond Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Respond Follow Request",
+        "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
     "/api/v1/social/follow/{target_user_id}": {
       "delete": {
         "operationId": "unfollow_user_api_v1_social_follow__target_user_id__delete",
@@ -10857,7 +12371,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Unfollow User Api V1 Social Follow  Target User Id  Delete",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -10880,6 +12398,7 @@
         ],
         "summary": "Unfollow User",
         "tags": [
+          "social",
           "social"
         ]
       },
@@ -10900,7 +12419,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Follow User Api V1 Social Follow  Target User Id  Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -10923,6 +12446,7 @@
         ],
         "summary": "Follow User",
         "tags": [
+          "social",
           "social"
         ]
       }
@@ -10934,7 +12458,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Friends Api V1 Social Friends Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -10947,6 +12475,7 @@
         ],
         "summary": "List Friends",
         "tags": [
+          "social",
           "social"
         ]
       }
@@ -10968,7 +12497,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Handle Friendship Api V1 Social Friendships Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -10991,6 +12524,35 @@
         ],
         "summary": "Handle Friendship",
         "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/inbox/chat-config": {
+      "get": {
+        "operationId": "chat_config_api_v1_social_inbox_chat_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Chat Config Api V1 Social Inbox Chat Config Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Chat Config",
+        "tags": [
           "social"
         ]
       }
@@ -11002,7 +12564,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Inbox Api V1 Social Inbox Conversations Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11034,7 +12600,11 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Start Conversation Api V1 Social Inbox Conversations Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11079,7 +12649,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Messages Api V1 Social Inbox Conversations  Conv Id  Messages Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11132,7 +12706,11 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Message Api V1 Social Inbox Conversations  Conv Id  Messages Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11159,6 +12737,564 @@
         ]
       }
     },
+    "/api/v1/social/inbox/conversations/{conv_id}/mute": {
+      "post": {
+        "operationId": "mute_conversation_api_v1_social_inbox_conversations__conv_id__mute_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conv_id",
+            "required": true,
+            "schema": {
+              "title": "Conv Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ConversationMuteRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Mute Conversation Api V1 Social Inbox Conversations  Conv Id  Mute Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mute Conversation",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/inbox/conversations/{conv_id}/respond": {
+      "post": {
+        "operationId": "respond_conversation_request_api_v1_social_inbox_conversations__conv_id__respond_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conv_id",
+            "required": true,
+            "schema": {
+              "title": "Conv Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationRespondRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Respond Conversation Request Api V1 Social Inbox Conversations  Conv Id  Respond Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Respond Conversation Request",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/inbox/messages/{message_id}/reaction": {
+      "post": {
+        "operationId": "react_inbox_message_api_v1_social_inbox_messages__message_id__reaction_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageReactionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response React Inbox Message Api V1 Social Inbox Messages  Message Id  Reaction Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "React Inbox Message",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/invites": {
+      "post": {
+        "operationId": "create_invite_api_v1_social_invites_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SocialInviteCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Invite Api V1 Social Invites Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Invite",
+        "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/invites/{code}/accept": {
+      "post": {
+        "operationId": "accept_invite_api_v1_social_invites__code__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Accept Invite Api V1 Social Invites  Code  Accept Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Invite",
+        "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/media/upload": {
+      "post": {
+        "operationId": "upload_media_api_v1_social_media_upload_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "storage_key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Storage Key"
+            }
+          },
+          {
+            "in": "query",
+            "name": "upload_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Upload Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Upload Media Api V1 Social Media Upload Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Media",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/media/upload-url": {
+      "post": {
+        "operationId": "create_media_upload_url_api_v1_social_media_upload_url_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaUploadUrlRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Media Upload Url Api V1 Social Media Upload Url Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Media Upload Url",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/moderation/my-status": {
+      "get": {
+        "operationId": "my_moderation_status_api_v1_social_moderation_my_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response My Moderation Status Api V1 Social Moderation My Status Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Moderation Status",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/mutes": {
+      "get": {
+        "operationId": "list_mutes_api_v1_social_mutes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Mutes Api V1 Social Mutes Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Mutes",
+        "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/mutes/{target_user_id}": {
+      "delete": {
+        "operationId": "unmute_user_api_v1_social_mutes__target_user_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "target_user_id",
+            "required": true,
+            "schema": {
+              "title": "Target User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Unmute User Api V1 Social Mutes  Target User Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unmute User",
+        "tags": [
+          "social",
+          "social"
+        ]
+      },
+      "post": {
+        "operationId": "mute_user_api_v1_social_mutes__target_user_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "target_user_id",
+            "required": true,
+            "schema": {
+              "title": "Target User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Mute User Api V1 Social Mutes  Target User Id  Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mute User",
+        "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
     "/api/v1/social/posts": {
       "post": {
         "operationId": "create_post_api_v1_social_posts_post",
@@ -11176,7 +13312,11 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Post Api V1 Social Posts Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11204,6 +13344,53 @@
       }
     },
     "/api/v1/social/posts/{post_id}": {
+      "delete": {
+        "operationId": "delete_post_api_v1_social_posts__post_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "title": "Post Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Delete Post Api V1 Social Posts  Post Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Post",
+        "tags": [
+          "social"
+        ]
+      },
       "get": {
         "operationId": "get_post_api_v1_social_posts__post_id__get",
         "parameters": [
@@ -11221,7 +13408,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Post Api V1 Social Posts  Post Id  Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11276,7 +13467,11 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Add Comment Api V1 Social Posts  Post Id  Comment Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11321,7 +13516,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Comments Api V1 Social Posts  Post Id  Comments Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11348,7 +13547,112 @@
         ]
       }
     },
+    "/api/v1/social/posts/{post_id}/comments/{comment_id}": {
+      "delete": {
+        "operationId": "delete_comment_api_v1_social_posts__post_id__comments__comment_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "title": "Post Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "title": "Comment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Delete Comment Api V1 Social Posts  Post Id  Comments  Comment Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Comment",
+        "tags": [
+          "social"
+        ]
+      }
+    },
     "/api/v1/social/posts/{post_id}/reaction": {
+      "delete": {
+        "operationId": "delete_reaction_api_v1_social_posts__post_id__reaction_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "post_id",
+            "required": true,
+            "schema": {
+              "title": "Post Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Delete Reaction Api V1 Social Posts  Post Id  Reaction Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Reaction",
+        "tags": [
+          "social"
+        ]
+      },
       "post": {
         "operationId": "add_reaction_api_v1_social_posts__post_id__reaction_post",
         "parameters": [
@@ -11376,7 +13680,13 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Add Reaction Api V1 Social Posts  Post Id  Reaction Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11421,7 +13731,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Save Post Api V1 Social Posts  Post Id  Save Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11465,7 +13779,11 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Report Content Api V1 Social Reports Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11499,7 +13817,14 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response List Stories Api V1 Social Stories Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -11531,7 +13856,11 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Story Api V1 Social Stories Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11558,6 +13887,129 @@
         ]
       }
     },
+    "/api/v1/social/stories/{story_id}/view": {
+      "post": {
+        "operationId": "view_story_api_v1_social_stories__story_id__view_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "story_id",
+            "required": true,
+            "schema": {
+              "title": "Story Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response View Story Api V1 Social Stories  Story Id  View Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "View Story",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/stories/{story_id}/views": {
+      "get": {
+        "operationId": "story_views_api_v1_social_stories__story_id__views_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "story_id",
+            "required": true,
+            "schema": {
+              "title": "Story Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Story Views Api V1 Social Stories  Story Id  Views Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Story Views",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/trust/grievance-officer": {
+      "get": {
+        "operationId": "grievance_officer_api_v1_social_trust_grievance_officer_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Grievance Officer Api V1 Social Trust Grievance Officer Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Grievance Officer",
+        "tags": [
+          "social"
+        ]
+      }
+    },
     "/api/v1/social/users/discover": {
       "get": {
         "operationId": "discover_users_api_v1_social_users_discover_get",
@@ -11578,7 +14030,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Discover Users Api V1 Social Users Discover Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11601,6 +14057,60 @@
         ],
         "summary": "Discover Users",
         "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/users/suggestions": {
+      "get": {
+        "operationId": "user_suggestions_api_v1_social_users_suggestions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 15,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response User Suggestions Api V1 Social Users Suggestions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "User Suggestions",
+        "tags": [
+          "social",
           "social"
         ]
       }
@@ -11623,7 +14133,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response User Chasers Api V1 Social Users  Target User Id  Chasers Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11646,6 +14160,7 @@
         ],
         "summary": "User Chasers",
         "tags": [
+          "social",
           "social"
         ]
       }
@@ -11668,7 +14183,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response User Chasing Api V1 Social Users  Target User Id  Chasing Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11691,6 +14210,7 @@
         ],
         "summary": "User Chasing",
         "tags": [
+          "social",
           "social"
         ]
       }
@@ -11713,7 +14233,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Social Profile Api V1 Social Users  Target User Id  Profile Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -11736,6 +14260,57 @@
         ],
         "summary": "Social Profile",
         "tags": [
+          "social",
+          "social"
+        ]
+      }
+    },
+    "/api/v1/social/users/{target_user_id}/showcase": {
+      "get": {
+        "operationId": "user_showcase_api_v1_social_users__target_user_id__showcase_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "target_user_id",
+            "required": true,
+            "schema": {
+              "title": "Target User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response User Showcase Api V1 Social Users  Target User Id  Showcase Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "User Showcase",
+        "tags": [
+          "social",
           "social"
         ]
       }
@@ -12484,6 +15059,51 @@
         "summary": "Get Evidence Status",
         "tags": [
           "verification"
+        ]
+      }
+    },
+    "/api/v1/webhooks/mux": {
+      "post": {
+        "operationId": "mux_webhook_api_v1_webhooks_mux_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Mux-Signature",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Mux-Signature",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Mux Webhook Api V1 Webhooks Mux Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mux Webhook",
+        "tags": [
+          "webhooks"
         ]
       }
     },

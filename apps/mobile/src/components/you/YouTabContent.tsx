@@ -6,16 +6,18 @@ import { EmptyState } from "@/src/components/ui/EmptyState";
 import { VitalButton } from "@/src/components/ui/VitalButton";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useTheme } from "@/src/context/ThemeContext";
-import type { SocialUserProfile } from "@/src/lib/api";
+import { ShowcaseTimeline } from "@/src/components/you/ShowcaseTimeline";
+import type { SocialUserProfile, UserShowcaseResponse } from "@/src/lib/api";
 import { formatPostType, formatVisibility } from "@/src/lib/copy";
 import { formatNumber } from "@/src/lib/format";
 import { SPACING, TYPE } from "@/src/theme/tokens";
 
-export type YouTabId = "posts" | "achievements" | "workouts" | "progress";
+export type YouTabId = "showcase" | "posts" | "achievements" | "workouts" | "progress";
 
 interface YouTabContentProps {
   readonly tab: YouTabId;
   readonly profile: SocialUserProfile | null;
+  readonly showcase?: UserShowcaseResponse | null;
   readonly onOpenPulse: () => void;
   readonly onOpenTrain: () => void;
   readonly onOpenFuel: () => void;
@@ -24,11 +26,16 @@ interface YouTabContentProps {
 export function YouTabContent({
   tab,
   profile,
+  showcase = null,
   onOpenPulse,
   onOpenTrain,
   onOpenFuel,
 }: YouTabContentProps) {
   const { palette } = useTheme();
+
+  if (tab === "showcase") {
+    return <ShowcaseTimeline showcase={showcase} profile={profile} />;
+  }
 
   if (tab === "posts") {
     const posts = profile?.posts ?? [];

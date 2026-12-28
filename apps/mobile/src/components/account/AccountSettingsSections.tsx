@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react-native";
 import { AccountAppearanceSection } from "@/src/components/account/AccountAppearanceSection";
+import { AccountSocialPrivacySection } from "@/src/components/account/AccountSocialPrivacySection";
 import { SettingsRow } from "@/src/components/ui/SettingsRow";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useTheme } from "@/src/context/ThemeContext";
@@ -36,6 +37,11 @@ interface AccountSettingsSectionsProps {
   readonly onTogglePrivateAcct: (val: boolean) => void;
   readonly leaderboards: boolean;
   readonly onToggleLeaderboards: (val: boolean) => void;
+  readonly defaultPostVisibility?: string;
+  readonly onSelectDefaultPostVisibility?: (val: string) => void;
+  readonly allowMessagesFrom?: string;
+  readonly onSelectAllowMessagesFrom?: (val: string) => void;
+  readonly onOpenModerationStatus?: () => void;
   readonly twoFA: boolean;
   readonly onToggleTwoFA: (val: boolean) => void;
   readonly activeSessions: number;
@@ -91,6 +97,18 @@ export function AccountSettingsSections(props: AccountSettingsSectionsProps) {
           onSwitchChange={props.onToggleLeaderboards}
         />
       </VitalSurface>
+
+      {props.onSelectDefaultPostVisibility && props.onSelectAllowMessagesFrom ? (
+        <AccountSocialPrivacySection
+          defaultPostVisibility={props.defaultPostVisibility ?? "friends"}
+          onSelectDefaultPostVisibility={props.onSelectDefaultPostVisibility}
+          allowMessagesFrom={props.allowMessagesFrom ?? "chasers"}
+          onSelectAllowMessagesFrom={props.onSelectAllowMessagesFrom}
+          onOpenModerationStatus={
+            props.onOpenModerationStatus ?? (() => router.push("/moderation-status"))
+          }
+        />
+      ) : null}
 
       <Text style={[TYPE.caption, { color: palette.textSecondary }]}>SECURITY</Text>
       <VitalSurface>

@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base, JSONVariant, new_uuid, utcnow
@@ -23,7 +23,12 @@ class Post(Base):
     achievement_card: Mapped[dict[str, Any] | None] = mapped_column(JSONVariant, nullable=True)
     clip_metadata: Mapped[dict[str, Any] | None] = mapped_column(JSONVariant, nullable=True)
     is_hidden: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    macros_visible: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    blur_preview: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_sample: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    wellbeing_score: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, onupdate=utcnow)
 
     media: Mapped[list["PostMedia"]] = relationship(
         back_populates="post", cascade="all, delete-orphan"
@@ -40,6 +45,11 @@ class PostMedia(Base):
     media_type: Mapped[str] = mapped_column(String(24), nullable=False, default="image")
     storage_bucket: Mapped[str] = mapped_column(String(64), nullable=False)
     storage_key: Mapped[str] = mapped_column(String(255), nullable=False)
+    thumbnail_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    caption_vtt_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    provider_asset_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    duration_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="ready")
 
     post: Mapped[Post] = relationship(back_populates="media")
 
@@ -98,6 +108,7 @@ class Follow(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     follower_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     followee_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="accepted")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
 
@@ -122,6 +133,8 @@ class Community(Base):
     name: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
     category: Mapped[str] = mapped_column(String(48), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    invite_code: Mapped[str | None] = mapped_column(String(24), unique=True, nullable=True)
+    is_official: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
 
@@ -151,6 +164,12 @@ class Report(Base):
     target_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     reason: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="open")
+    priority_tier: Mapped[str] = mapped_column(String(32), nullable=False, default="standard_15d")
+    sla_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    resolution_action: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    resolution_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    moderator_user_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
 

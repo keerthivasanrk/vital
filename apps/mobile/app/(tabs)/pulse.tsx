@@ -2,13 +2,15 @@ import React, { useCallback } from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
-import { Plus, Search, Trophy } from "lucide-react-native";
+import { Plus, Search, Trophy, Wifi } from "lucide-react-native";
+import { PulseModals } from "@/src/components/pulse/PulseModals";
 import { PulsePostCard } from "@/src/components/pulse/PulsePostCard";
-import { PulseSheets } from "@/src/components/pulse/PulseSheets";
 import { PulseStoriesStrip } from "@/src/components/pulse/PulseStoriesStrip";
 import { type PulseTabId, usePulseState } from "@/src/components/pulse/usePulseState";
+import { Chip } from "@/src/components/ui/Chip";
 import { EmptyState } from "@/src/components/ui/EmptyState";
 import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
+import { useAuth } from "@/src/context/AuthContext";
 import { useTheme } from "@/src/context/ThemeContext";
 import { useTabContentPadding } from "@/src/lib/layout";
 import { SPACING, TYPE } from "@/src/theme/tokens";
@@ -17,13 +19,15 @@ const PULSE_TABS: readonly { readonly id: PulseTabId; readonly label: string }[]
   { id: "for_you", label: "For You" },
   { id: "following", label: "Following" },
   { id: "clips", label: "Clips" },
+  { id: "saved", label: "Saved" },
 ];
 
 export default function PulseScreen() {
   const router = useRouter();
+  const { userId } = useAuth();
   const { palette } = useTheme();
   const tabContentPadding = useTabContentPadding();
-  const state = usePulseState();
+  const state = usePulseState(userId);
   const { loadPulse } = state;
 
   useFocusEffect(
@@ -58,6 +62,7 @@ export default function PulseScreen() {
             <Trophy size={18} color={palette.accentLimeText} />
           </Pressable>
           <Pressable
+            testID="pulse-create-post-btn"
             onPress={() => {
               state.setSheetError(null);
               state.setShowComposer(true);
@@ -78,6 +83,7 @@ export default function PulseScreen() {
             return (
               <Pressable
                 key={t.id}
+                testID={`pulse-tab-${t.id}`}
                 onPress={() => state.setTab(t.id)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
@@ -100,6 +106,14 @@ export default function PulseScreen() {
               </Pressable>
             );
           })}
+          <Chip
+            testID="pulse-data-saver-toggle"
+            label={state.dataSaver ? "Data Saver On" : "Save Data"}
+            selected={state.dataSaver}
+            domain="flow"
+            icon={<Wifi size={14} color={palette.accentCyan} />}
+            onPress={() => state.setDataSaver((prev) => !prev)}
+          />
         </ScrollView>
       </View>
 
@@ -115,21 +129,27 @@ export default function PulseScreen() {
       >
         {state.errorMsg ? <ErrorBanner message={state.errorMsg} onRetry={state.loadPulse} /> : null}
 
-        {state.tab !== "clips" ? (
+        {state.tab !== "clips" && state.tab !== "saved" ? (
           <PulseStoriesStrip
             stories={state.stories}
             seenStories={state.seenStories}
-            onAddStory={() => void state.createQuickStory()}
-            onOpenStory={(st) => {
-              state.setSeenStories((prev) => ({ ...prev, [st.id]: true }));
-              state.setActiveStory(st);
+            onAddStory={() => {
+              state.setSheetError(null);
+              state.setShowStoryCreator(true);
             }}
+            onOpenStory={(st) => void state.openStory(st)}
           />
         ) : null}
 
         {state.posts.length === 0 ? (
           <EmptyState
-            title={state.tab === "clips" ? "No clips yet" : "Your Pulse feed is ready"}
+            title={
+              state.tab === "saved"
+                ? "No saved posts yet"
+                : state.tab === "clips"
+                  ? "No clips yet"
+                  : "Your Pulse feed is ready"
+            }
             description="Share a Flex achievement card, a workout clip, or find athletes to chase using the Search button above."
             actionLabel="Create First Post"
             onAction={() => {
@@ -142,54 +162,29 @@ export default function PulseScreen() {
             <PulsePostCard
               key={p.id}
               post={p}
+              currentUserId={userId}
+              dataSaver={state.dataSaver}
               mutedClips={state.mutedClips}
               onToggleMute={() => state.setMutedClips((prev) => !prev)}
               onPressAuthor={(uid) =>
                 router.push({ pathname: "/social-profile", params: { userId: uid } })
               }
-              onReport={(postId) => void state.reportPost(postId)}
-              onReact={(postId) => void state.reactPost(postId)}
+              onDelete={(postId) => void state.deleteOwnPost(postId)}
+              onReport={(postId) => void state.reportContentItem("post", postId)}
+              onReact={(post) => void state.toggleReaction(post)}
               onOpenComments={(post) => void state.openComments(post)}
-              onShareToInbox={() => router.push("/(tabs)/inbox")}
+              onShareToInbox={(post) => void state.openShareToInbox(post)}
               onToggleSave={(postId) => void state.toggleSavePost(postId)}
             />
           ))
         )}
       </ScrollView>
 
-      <PulseSheets
-        sheetError={state.sheetError}
-        showComposer={state.showComposer}
-        onCloseComposer={() => state.setShowComposer(false)}
-        postType={state.postType}
-        onSelectPostType={state.setPostType}
-        cardMetric={state.cardMetric}
-        onChangeCardMetric={state.setCardMetric}
-        caption={state.caption}
-        onChangeCaption={state.setCaption}
-        visibility={state.visibility}
-        onSelectVisibility={state.setVisibility}
-        publishing={state.publishing}
-        onPublish={() => void state.publishPost()}
-        showDiscover={state.showDiscover}
-        onCloseDiscover={() => state.setShowDiscover(false)}
-        discoverQ={state.discoverQ}
-        onChangeDiscoverQ={state.setDiscoverQ}
-        onSearchPeople={(q) => void state.searchPeople(q)}
-        athletes={state.athletes}
-        onPressAthlete={(uid) => {
-          state.setShowDiscover(false);
-          router.push({ pathname: "/social-profile", params: { userId: uid } });
-        }}
-        onToggleFollow={(athlete) => void state.toggleFollow(athlete)}
-        commentPost={state.commentPost}
-        onCloseComments={() => state.setCommentPost(null)}
-        comments={state.comments}
-        newComment={state.newComment}
-        onChangeNewComment={state.setNewComment}
-        onSendComment={() => void state.sendComment()}
-        activeStory={state.activeStory}
-        onCloseStory={() => state.setActiveStory(null)}
+      <PulseModals
+        state={state}
+        currentUserId={userId}
+        onOpenProfile={(uid) => router.push({ pathname: "/social-profile", params: { userId: uid } })}
+        onOpenInbox={() => router.push("/(tabs)/inbox")}
       />
     </SafeAreaView>
   );
@@ -207,7 +202,13 @@ const styles = StyleSheet.create({
   },
   topActions: { flexDirection: "row", gap: 8 },
   iconBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
-  tabRow: { flexDirection: "row", paddingHorizontal: SPACING.xl, gap: 16, marginBottom: SPACING.xs },
-  tabPill: { minWidth: 68, minHeight: 44, paddingHorizontal: 8, justifyContent: "center" },
+  tabRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: SPACING.xl,
+    gap: 14,
+    marginBottom: SPACING.xs,
+  },
+  tabPill: { minWidth: 56, minHeight: 44, paddingHorizontal: 6, justifyContent: "center" },
   scroll: { padding: SPACING.xl, gap: SPACING.lg },
 });

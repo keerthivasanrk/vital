@@ -2,20 +2,16 @@ import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Plus } from "lucide-react-native";
 import { useTheme } from "@/src/context/ThemeContext";
+import type { StoryItemV2 } from "@/src/lib/api";
 import { TYPE } from "@/src/theme/tokens";
 
-export interface PulseStoryItem {
-  readonly id: string;
-  readonly user_id: string;
-  readonly author_name: string;
-  readonly title: string;
-}
+export type PulseStoryItem = StoryItemV2;
 
 interface PulseStoriesStripProps {
-  readonly stories: readonly PulseStoryItem[];
+  readonly stories: readonly StoryItemV2[];
   readonly seenStories: Readonly<Record<string, boolean>>;
   readonly onAddStory: () => void;
-  readonly onOpenStory: (story: PulseStoryItem) => void;
+  readonly onOpenStory: (story: StoryItemV2) => void;
 }
 
 export function PulseStoriesStrip({
@@ -33,6 +29,7 @@ export function PulseStoriesStrip({
       contentContainerStyle={styles.storiesRow}
     >
       <Pressable
+        testID="add-story-btn"
         onPress={onAddStory}
         accessibilityRole="button"
         accessibilityLabel="Add story"
@@ -50,10 +47,11 @@ export function PulseStoriesStrip({
       </Pressable>
 
       {stories.map((st) => {
-        const seen = Boolean(seenStories[st.id]);
+        const seen = Boolean(seenStories[st.id] || st.viewer_has_viewed);
         return (
           <Pressable
             key={st.id}
+            testID={`story-item-${st.id}`}
             onPress={() => onOpenStory(st)}
             accessibilityRole="button"
             accessibilityLabel={`View story from ${st.author_name}`}

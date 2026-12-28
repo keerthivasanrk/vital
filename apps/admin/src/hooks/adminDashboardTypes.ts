@@ -5,14 +5,12 @@ import {
   getAiMetrics,
   getEvidenceReviewQueue,
   getFeatureFlags,
-  getModerationReports,
   getNutritionModerationQueue,
   type AIMetrics,
   type AdminOverview,
   type EvidenceDetail,
   type EvidenceReviewItem,
   type FeatureFlagItem,
-  type ModerationReport,
   type NutritionModerationQueue,
 } from "@/lib/api";
 
@@ -20,7 +18,6 @@ export interface WorkspaceData {
   readonly overview: AdminOverview | null;
   readonly reviews: readonly EvidenceReviewItem[];
   readonly detailsById: Readonly<Record<string, EvidenceDetail>>;
-  readonly reports: readonly ModerationReport[];
   readonly nutritionQueue: NutritionModerationQueue;
   readonly aiMetrics: AIMetrics | null;
   readonly featureFlags: readonly FeatureFlagItem[];
@@ -37,7 +34,6 @@ export const EMPTY_WORKSPACE: WorkspaceData = {
   overview: null,
   reviews: [],
   detailsById: {},
-  reports: [],
   nutritionQueue: EMPTY_NUTRITION_QUEUE,
   aiMetrics: null,
   featureFlags: [],
@@ -51,14 +47,13 @@ export function formatAdminError(err: Error | null, fallback: string): string {
 }
 
 export async function fetchRoleWorkspace(activeToken: string, role: string) {
-  const [reviews, reports, nutritionQueue, overview, aiMetrics, featureFlags] = await Promise.all([
+  const [reviews, nutritionQueue, overview, aiMetrics, featureFlags] = await Promise.all([
     getEvidenceReviewQueue(activeToken),
-    getModerationReports(activeToken),
     getNutritionModerationQueue(activeToken),
     role === "admin" ? getAdminOverview(activeToken) : Promise.resolve(null),
     role === "admin" ? getAiMetrics(activeToken) : Promise.resolve(null),
     role === "admin" ? getFeatureFlags(activeToken) : Promise.resolve([]),
   ]);
-  return { reviews, reports, nutritionQueue, overview, aiMetrics, featureFlags };
+  return { reviews, nutritionQueue, overview, aiMetrics, featureFlags };
 }
 

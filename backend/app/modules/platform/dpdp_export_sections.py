@@ -18,8 +18,8 @@ from app.modules.nutrition.models import (
 )
 from app.modules.platform.dpdp_export_coach import build_coach_and_preferences_export_sections
 from app.modules.platform.dpdp_export_fitness import build_fitness_recovery_export_sections
+from app.modules.platform.dpdp_export_social import build_social_export_sections
 from app.modules.platform.models import Subscription
-from app.modules.social.models import Follow, Post
 
 
 def _build_nutrition_extra_sections(db: Session, user_id: str) -> dict[str, Any]:
@@ -147,9 +147,6 @@ def build_secondary_export_sections(db: Session, user_id: str) -> dict[str, Any]
     screening = db.scalar(
         select(UserHealthScreening).where(UserHealthScreening.user_id == user_id)
     )
-    posts = db.scalars(select(Post).where(Post.user_id == user_id)).all()
-    following = db.scalars(select(Follow).where(Follow.follower_id == user_id)).all()
-    followers = db.scalars(select(Follow).where(Follow.followee_id == user_id)).all()
     consents = db.scalars(select(UserConsent).where(UserConsent.user_id == user_id)).all()
     sub = db.scalar(select(Subscription).where(Subscription.user_id == user_id))
 
@@ -170,20 +167,6 @@ def build_secondary_export_sections(db: Session, user_id: str) -> dict[str, Any]
             if screening
             else None
         ),
-        "social_posts": [
-            {
-                "id": p.id,
-                "post_type": p.post_type,
-                "caption": p.caption,
-                "visibility": p.visibility,
-                "created_at": format_utc_iso(p.created_at),
-            }
-            for p in posts
-        ],
-        "social_follows": {
-            "following_user_ids": [f.followee_id for f in following],
-            "follower_user_ids": [f.follower_id for f in followers],
-        },
         "consents": [
             {
                 "consent_type": c.consent_type,
@@ -208,4 +191,5 @@ def build_secondary_export_sections(db: Session, user_id: str) -> dict[str, Any]
         **_build_nutrition_extra_sections(db, user_id),
         **build_coach_and_preferences_export_sections(db, user_id),
         **build_fitness_recovery_export_sections(db, user_id),
+        **build_social_export_sections(db, user_id),
     }

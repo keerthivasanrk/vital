@@ -319,5 +319,84 @@
       "reviewProgress": "என் முன்னேற்றத்தை மதிப்பாய்வு செய்",
       "noEggs": "எனக்கு முட்டை வேண்டாம்"
     }
+  },
+  "pulse": {
+    "title": "PULSE",
+    "tabForYou": "உங்களுக்காக",
+    "tabFollowing": "பின்தொடர்பவை",
+    "tabClips": "கிளிப்புகள்",
+    "tabSaved": "சேமித்தவை",
+    "sampleBadge": "மாதிரி",
+    "vitalTeamBadge": "VITAL குழு",
+    "coachBadge": "சரிபார்க்கப்பட்ட பயிற்சியாளர்",
+    "macrosHiddenNotice": "மேக்ரோக்கள் இயல்பாக மறைக்கப்பட்டுள்ளன",
+    "tapToUnblur": "தெளிவாக்கத் தட்டவும்",
+    "hideAgain": "மீண்டும் மறை",
+    "privatePreview": "தனிப்பட்ட முன்னேற்ற முன்னோட்டம்",
+    "dataSaver": "டேட்டா சேமிப்பு",
+    "dataSaverOn": "டேட்டா சேமிப்பு இயக்கம்",
+    "loadClip": "கிளிப்பை ஏற்று",
+    "captionsReady": "தலைப்புகள் (VTT) தயார்",
+    "shareToInbox": "இன்பாக்ஸில் பகிர்",
+    "storyCreateTitle": "பல்ஸ் ஸ்டோரி உருவாக்கு",
+    "storyStickers": "ஸ்டிக்கர்கள் சேர்",
+    "storyViewsCount": "{{count}} பார்வை(கள்)"
+  },
+  "inbox": {
+    "title": "இன்பாக்ஸ்",
+    "tabPrimary": "முதன்மை",
+    "tabRequests": "கோரிக்கைகள்",
+    "accept": "ஏற்றுக்கொள்",
+    "decline": "நிராகரி",
+    "block": "தடு",
+    "coachBadge": "சரிபார்க்கப்பட்ட பயிற்சியாளர்",
+    "linkWarningTitle": "சரிபார்க்கப்படாத வெளிப்புற இணைப்பு",
+    "linkWarningBody": "VITAL-க்கு வெளியே திறப்பதற்கு முன் வெளிப்புற இணைப்புகளைச் சரிபார்க்கவும்.",
+    "typing": "தட்டச்சு செய்கிறார்...",
+    "requestPendingNotice": "பதிலளிக்கும் முன் மேலே உள்ள செய்திக் கோரிக்கையை ஏற்றுக்கொள்ளவும்.",
+    "muteThread": "உரையாடலை அமைதியாக்கு",
+    "unmuteThread": "அமைதியை நீக்கு"
+  },
+  "you": {
+    "showcaseTab": "ஷோகேஸ்",
+    "qrShareTitle": "சுயவிவர QR & அழைப்பு",
+    "createInviteLink": "அழைப்பு இணைப்பை உருவாக்கு",
+    "shareProfile": "சுயவிவரத்தைப் பகிர்",
+    "requestsAndMutes": "கோரிக்கைகள் & அமைதிகள்",
+    "followRequestsTitle": "பின்தொடர் கோரிக்கைகள்",
+    "mutedUsersTitle": "அமைதியாக்கப்பட்ட பயனர்கள்",
+    "suggestedChasersTitle": "பரிந்துரைக்கப்பட்ட சேசர்கள்",
+    "removeChaser": "நீக்கு",
+    "unmute": "அமைதியை நீக்கு",
+    "privateMeasurementsNotice": "உடல் எடை, இடுப்பு அளவுகள் மற்றும் தனிப்பட்ட ஊட்டச்சத்து கலோரிகள் இயல்பாகவே தனிப்பட்டவை."
+  },
+  "battles": {
+    "title": "7-நாள் போட்டிகள்",
+    "newBattle": "புதிய போட்டி",
+    "joinByCode": "குறியீடு மூலம் சேர்",
+    "pendingInvites": "போட்டி அழைப்புகள்",
+    "standingsTitle": "போட்டி நிலைகள்",
+    "finalizeBattle": "முடித்து முடிவுகளைப் பதிவு செய்",
+    "verifiedOnly": "சரிபார்க்கப்பட்டவை மட்டும்",
+    "viewCrewSprints": "குழு ஸ்பிரிண்ட்களைப் பார்"
+  },
+  "crews": {
+    "title": "குழுக்கள் & வாராந்திர ஸ்பிரிண்ட்கள்",
+    "officialBadge": "அதிகாரப்பூர்வ",
+    "joinByCode": "அழைப்புக் குறியீட்டால் சேர்",
+    "activeSprint": "வாராந்திர குழு ஸ்பிரிண்ட்",
+    "viewPulseFeed": "பல்ஸில் குழு ஊட்டத்தைப் பார்"
+  },
+  "moderation": {
+    "title": "நம்பிக்கை, மேல்முறையீடுகள் & குறைதீர்ப்பு அதிகாரி",
+    "grievanceOfficer": "சட்டபூர்வ குறைதீர்ப்பு அதிகாரி (India IT Rules 2021)",
+    "myReports": "சமர்ப்பித்த புகார்கள்",
+    "myAppeals": "என் மேல்முறையீடுகள்",
+    "submitAppeal": "மேல்முறையீடு சமர்ப்பி"
+  },
+  "accountPrivacy": {
+    "defaultPostVisibility": "இயல்புநிலை பதிவுத் தெரிவுநிலை",
+    "allowMessagesFrom": "செய்திகளை அனுமதிப்பது",
+    "trustAppealsLink": "நம்பிக்கை, மேல்முறையீடுகள் & குறைதீர்ப்பு அதிகாரி"
   }
 }

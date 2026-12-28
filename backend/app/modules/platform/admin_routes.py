@@ -13,10 +13,11 @@ from app.core.permissions import require_admin, require_moderator
 from app.modules.identity.models import User
 from app.modules.platform import service
 from app.modules.platform.admin_ai_routes import build_vita_ai_metrics
-from app.modules.social.models import Report
+from app.modules.platform.admin_moderation_routes import admin_moderation_router
 from app.modules.verification.models import ActivityEvidence
 
 admin_router = APIRouter(prefix="/admin", tags=["admin"])
+admin_router.include_router(admin_moderation_router)
 platform_router = APIRouter(prefix="/platform", tags=["platform"])
 
 
@@ -37,11 +38,7 @@ def get_public_feature_flags(db: Session = Depends(get_db)) -> dict[str, Any]:
     return {
         "flags": flags_map,
         "items": [
-            {
-                "key": row.key,
-                "enabled": flags_map[row.key],
-                "description": row.description,
-            }
+            {"key": row.key, "enabled": flags_map[row.key], "description": row.description}
             for row in rows
         ],
     }
@@ -54,13 +51,7 @@ def update_feature_flag(
     admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    row = set_flag(
-        db,
-        key,
-        payload.enabled,
-        actor_id=admin.id,
-        description=payload.description,
-    )
+    row = set_flag(db, key, payload.enabled, actor_id=admin.id, description=payload.description)
     return {
         "key": row.key,
         "enabled": is_enabled(db, row.key),
@@ -75,33 +66,6 @@ def admin_overview(
     _: User = Depends(require_admin), db: Session = Depends(get_db)
 ) -> dict[str, Any]:
     return service.get_admin_overview(db)
-
-
-@admin_router.get("/moderation/reports")
-def list_reports(
-    _: User = Depends(require_moderator), db: Session = Depends(get_db)
-) -> list[dict[str, Any]]:
-    rows = db.scalars(select(Report).order_by(desc(Report.created_at)).limit(50)).all()
-    return [
-        {
-            "id": r.id,
-            "target_type": r.target_type,
-            "target_id": r.target_id,
-            "reason": r.reason,
-            "status": r.status,
-            "created_at": format_utc_iso(r.created_at),
-        }
-        for r in rows
-    ]
-
-
-@admin_router.post("/moderation/reports/{report_id}/hide-post")
-def hide_reported_post(
-    report_id: str,
-    moderator: User = Depends(require_moderator),
-    db: Session = Depends(get_db),
-) -> dict[str, str]:
-    return service.hide_reported_post_admin(db, moderator=moderator, report_id=report_id)
 
 
 @admin_router.get("/verification/reviews")

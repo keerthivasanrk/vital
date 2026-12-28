@@ -34,7 +34,9 @@ from app.modules.platform.router import (
     subscriptions_router,
     webhooks_router,
 )
+from app.modules.social.chat_ws import handle_chat_websocket
 from app.modules.social.router import social_router
+from app.modules.social.router_v2 import social_v2_router, social_webhooks_router
 from app.modules.verification.router import verification_router
 
 
@@ -102,6 +104,8 @@ def create_app() -> FastAPI:
         recovery_router,
         verification_router,
         social_router,
+        social_v2_router,
+        social_webhooks_router,
         gamification_router,
         onboarding_router,
         coach_router,
@@ -156,6 +160,14 @@ def create_app() -> FastAPI:
                 await websocket.send_json({"type": "ack", "user_id": user.id, "echo": msg})
         except WebSocketDisconnect:
             return
+
+    @app.websocket("/ws/chat")
+    async def chat_socket(
+        websocket: WebSocket,
+        token: str | None = Query(default=None),
+        db: Session = Depends(get_db),
+    ) -> None:
+        await handle_chat_websocket(websocket, token, db)
 
     return app
 

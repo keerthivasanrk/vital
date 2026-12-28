@@ -1,6 +1,6 @@
 """DPDP Act 2023 cascading PII erasure and account deactivation."""
 
-from sqlalchemy import delete, or_, select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core.database import utcnow
@@ -61,6 +61,7 @@ from app.modules.nutrition.models import (
     UserUtensilPreset,
 )
 from app.modules.platform.dpdp_erasure_coach import erase_coach_and_vita_data
+from app.modules.platform.dpdp_erasure_social import erase_social_and_gamification_v2_data
 from app.modules.platform.models import (
     AccountDeletionJob,
     DataExportJob,
@@ -68,19 +69,6 @@ from app.modules.platform.models import (
     NotificationPreference,
     ScheduledTask,
     Subscription,
-)
-from app.modules.social.models import (
-    Comment,
-    CommunityMember,
-    Follow,
-    Friendship,
-    InboxMessage,
-    InboxParticipant,
-    Post,
-    Reaction,
-    SavedPost,
-    Story,
-    UserBlock,
 )
 from app.modules.verification.models import (
     ActivityEvidence,
@@ -114,8 +102,6 @@ def delete_user_account_dpdp(
     if ws_ids:
         db.execute(delete(WorkoutSet).where(WorkoutSet.session_id.in_(ws_ids)))
     db.execute(delete(WorkoutSession).where(WorkoutSession.user_id == user.id))
-    for post in db.scalars(select(Post).where(Post.user_id == user.id)).all():
-        db.delete(post)
     db.flush()
 
     plan_ids = db.scalars(select(MealPlan.id).where(MealPlan.user_id == user.id)).all()
@@ -133,23 +119,6 @@ def delete_user_account_dpdp(
         else:
             food.created_by_user_id = None
     db.flush()
-
-    db.execute(
-        delete(Friendship).where(
-            or_(Friendship.requester_id == user.id, Friendship.addressee_id == user.id)
-        )
-    )
-    db.execute(
-        delete(Follow).where(
-            or_(Follow.follower_id == user.id, Follow.followee_id == user.id)
-        )
-    )
-    db.execute(
-        delete(UserBlock).where(
-            or_(UserBlock.blocker_user_id == user.id, UserBlock.blocked_user_id == user.id)
-        )
-    )
-    db.execute(delete(InboxMessage).where(InboxMessage.sender_user_id == user.id))
 
     for model in (
         UserFoodCorrection,
@@ -178,12 +147,6 @@ def delete_user_account_dpdp(
         Streak,
         ChallengeMember,
         ChallengeResult,
-        Comment,
-        Reaction,
-        SavedPost,
-        Story,
-        CommunityMember,
-        InboxParticipant,
         Notification,
         NotificationPreference,
         ScheduledTask,
@@ -199,6 +162,7 @@ def delete_user_account_dpdp(
     ):
         db.execute(delete(model).where(model.user_id == user.id))
     erase_coach_and_vita_data(db, user.id)
+    erase_social_and_gamification_v2_data(db, user.id)
 
     db.expire(user, ["profile", "preferences", "settings"])
     user.is_active = False

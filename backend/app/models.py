@@ -33,6 +33,7 @@ from app.modules.fitness.models_recovery import (
 from app.modules.gamification.models import (
     Achievement,
     Challenge,
+    ChallengeInvite,
     ChallengeMember,
     ChallengeResult,
     LeaderboardSnapshot,
@@ -105,6 +106,15 @@ from app.modules.social.models import (
     SavedPost,
     Story,
     UserBlock,
+)
+from app.modules.social.models_v2 import (
+    CrewSprint,
+    CrewSprintScore,
+    InboxMessageReaction,
+    ModerationAppeal,
+    SocialInvite,
+    StoryView,
+    UserMute,
 )
 from app.modules.verification.models import (
     ActivityEvidence,

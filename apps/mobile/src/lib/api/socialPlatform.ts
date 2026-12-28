@@ -1,8 +1,10 @@
 import { VitalHttpTransport } from "@/src/lib/api/httpClient";
 import { createSocialPlatformPhase5Methods } from "@/src/lib/api/socialPlatformPhase5";
+import { createSocialPlatformPhase6Methods } from "@/src/lib/api/socialPlatformPhase6";
 import type {
+  ChallengeItemV2,
+  CreateBattleInput,
   FeatureFlagsResponse,
-  FeedPost,
   InboxConversation,
   InboxMessage,
   SocialUserProfile,
@@ -32,21 +34,25 @@ export function createSocialPlatformMethods(transport: VitalHttpTransport) {
     },
 
     getChallenges() {
-      return transport.request<
-        {
-          id: string;
-          title: string;
-          category: string;
-          challenge_type: string;
-          participants: { user_id: string; score: number }[];
-        }[]
-      >("/gamification/challenges");
+      return transport.request<ChallengeItemV2[]>("/gamification/challenges");
     },
 
-    createChallenge(title: string) {
-      return transport.request("/gamification/challenges", {
+    createChallenge(title: string, options?: Omit<CreateBattleInput, "title">) {
+      const payload = options
+        ? {
+            title,
+            category: options.category ?? "consistency",
+            visibility: options.visibility ?? "private",
+            handicap_mode: options.handicap_mode ?? "improvement",
+            duration_days: options.duration_days ?? 7,
+            ...(options.invitee_user_ids && options.invitee_user_ids.length > 0
+              ? { invitee_user_ids: options.invitee_user_ids }
+              : {}),
+          }
+        : { title, category: "consistency" };
+      return transport.request<ChallengeItemV2>("/gamification/challenges", {
         method: "POST",
-        body: JSON.stringify({ title, category: "consistency" }),
+        body: JSON.stringify(payload),
       });
     },
 
@@ -54,43 +60,10 @@ export function createSocialPlatformMethods(transport: VitalHttpTransport) {
       return transport.request(`/gamification/challenges/${id}/join`, { method: "POST" });
     },
 
-    getLeaderboard(category = "consistency") {
-      return transport.request<{
-        entries: { rank: number; display_name: string; level: number; score: number }[];
-      }>(`/gamification/leaderboards?category=${encodeURIComponent(category)}`);
-    },
-
     getAchievements() {
       return transport.request<{ id: string; code: string; name: string; description: string; xp_bonus: number; unlocked: boolean }[]>(
         "/gamification/achievements"
       );
-    },
-
-    getFeed(tab: "for_you" | "following" | "clips" = "for_you") {
-      return transport.request<{ items: FeedPost[]; tab: string }>(`/social/feed?tab=${tab}`);
-    },
-
-    getStories() {
-      return transport.request<{ id: string; user_id: string; author_name: string; title: string; card_payload: Record<string, unknown> }[]>(
-        "/social/stories"
-      );
-    },
-
-    createStory(title: string, visibility: "friends" | "public" | "private" = "friends") {
-      return transport.request("/social/stories", {
-        method: "POST",
-        body: JSON.stringify({ title, visibility }),
-      });
-    },
-
-    createPost(payload: {
-      post_type: "flex" | "workout" | "meal" | "milestone" | "clip";
-      caption: string;
-      visibility: "friends" | "public" | "private";
-      achievement_card?: { title: string; metric: string; template?: string };
-      clip_metadata?: { duration_sec: number; category: string; title: string };
-    }) {
-      return transport.request("/social/posts", { method: "POST", body: JSON.stringify(payload) });
     },
 
     reactToPost(postId: string, reactionType = "fire") {
@@ -107,22 +80,15 @@ export function createSocialPlatformMethods(transport: VitalHttpTransport) {
     },
 
     getPostComments(postId: string) {
-      return transport.request<{ items: { id: string; author_name: string; content: string; created_at: string }[] }>(
-        `/social/posts/${postId}/comments`
-      );
+      return transport.request<{
+        items: { id: string; user_id?: string; author_name: string; content: string; created_at: string }[];
+      }>(`/social/posts/${postId}/comments`);
     },
 
     addPostComment(postId: string, content: string) {
       return transport.request(`/social/posts/${postId}/comment`, {
         method: "POST",
         body: JSON.stringify({ content }),
-      });
-    },
-
-    reportContent(target_type: "post" | "comment" | "user", target_id: string, reason: string) {
-      return transport.request("/social/reports", {
-        method: "POST",
-        body: JSON.stringify({ target_type, target_id, reason }),
       });
     },
 
@@ -149,7 +115,10 @@ export function createSocialPlatformMethods(transport: VitalHttpTransport) {
     },
 
     followUser(targetUserId: string) {
-      return transport.request(`/social/follow/${targetUserId}`, { method: "POST" });
+      return transport.request<{ target_user_id: string; chasing: boolean; status: string }>(
+        `/social/follow/${targetUserId}`,
+        { method: "POST" }
+      );
     },
 
     unfollowUser(targetUserId: string) {
@@ -200,6 +169,7 @@ export function createSocialPlatformMethods(transport: VitalHttpTransport) {
     },
 
     ...createSocialPlatformPhase5Methods(transport),
+    ...createSocialPlatformPhase6Methods(transport),
 
     getNotifications() {
       return transport.request<{ id: string; category: string; title: string; body: string; is_read: boolean; delivered_at: string }[]>(

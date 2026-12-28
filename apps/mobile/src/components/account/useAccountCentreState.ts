@@ -29,6 +29,8 @@ export function useAccountCentreState() {
   } = useTheme();
   const [privateAcct, setPrivateAcct] = useState(false);
   const [leaderboards, setLeaderboards] = useState(false);
+  const [defaultPostVisibility, setDefaultPostVisibility] = useState("friends");
+  const [allowMessagesFrom, setAllowMessagesFrom] = useState("chasers");
   const [noNumbersMode, setNoNumbersMode] = useState(false);
   const [hideWeightTrends, setHideWeightTrends] = useState(false);
   const [healthConsent, setHealthConsent] = useState(false);
@@ -64,6 +66,8 @@ export function useAccountCentreState() {
       });
       setPrivateAcct(ac.settings.is_private_account);
       setLeaderboards(ac.settings.show_on_leaderboards);
+      setDefaultPostVisibility(ac.settings.default_post_visibility || "friends");
+      setAllowMessagesFrom(ac.settings.allow_messages_from || "chasers");
       setNoNumbersMode(Boolean(ac.settings.no_numbers_mode));
       setHideWeightTrends(Boolean(ac.settings.hide_weight_trends));
       setTwoFA(ac.settings.two_factor_enabled);
@@ -110,6 +114,16 @@ export function useAccountCentreState() {
   function toggleHideWeightTrends(enabled: boolean): void {
     setHideWeightTrends(enabled);
     void updateSetting({ hide_weight_trends: enabled });
+  }
+
+  function selectPostVisibility(visibility: string): void {
+    setDefaultPostVisibility(visibility);
+    void updateSetting({ default_post_visibility: visibility });
+  }
+
+  function selectAllowMessagesFrom(allowFrom: string): void {
+    setAllowMessagesFrom(allowFrom);
+    void updateSetting({ allow_messages_from: allowFrom });
   }
 
   async function toggleHealthConsent(granted: boolean): Promise<void> {
@@ -194,53 +208,15 @@ export function useAccountCentreState() {
   }
 
   return {
-    signOut,
-    themeMode: modePreference,
-    selectThemeMode,
-    reducedMotion,
-    toggleReducedMotion,
-    hapticsEnabled,
-    toggleHaptics,
-    noNumbersMode,
-    toggleNoNumbersMode,
-    hideWeightTrends,
-    toggleHideWeightTrends,
-    privateAcct,
-    setPrivateAcct,
-    leaderboards,
-    setLeaderboards,
-    healthConsent,
-    twoFA,
-    setTwoFA,
-    activeSessions,
-    subPlan,
-    refs,
-    showRefs,
-    setShowRefs,
-    showPwdSheet,
-    setShowPwdSheet,
-    updatingPwd,
-    pwdError,
-    setPwdError,
-    showDeleteConfirm,
-    setShowDeleteConfirm,
-    deleting,
-    deleteError,
-    setDeleteError,
-    curPwd,
-    setCurPwd,
-    newPwd,
-    setNewPwd,
-    statusMsg,
-    setStatusMsg,
-    errorMsg,
-    exportSummary,
-    loadAccount,
-    updateSetting,
-    toggleHealthConsent,
-    handleExportData,
-    handleUpdatePassword,
-    confirmDeleteAccount,
+    signOut, themeMode: modePreference, selectThemeMode, reducedMotion, toggleReducedMotion,
+    hapticsEnabled, toggleHaptics, noNumbersMode, toggleNoNumbersMode, hideWeightTrends,
+    toggleHideWeightTrends, privateAcct, setPrivateAcct, leaderboards, setLeaderboards,
+    defaultPostVisibility, selectPostVisibility, allowMessagesFrom, selectAllowMessagesFrom,
+    healthConsent, twoFA, setTwoFA, activeSessions, subPlan, refs, showRefs, setShowRefs,
+    showPwdSheet, setShowPwdSheet, updatingPwd, pwdError, setPwdError, showDeleteConfirm,
+    setShowDeleteConfirm, deleting, deleteError, setDeleteError, curPwd, setCurPwd, newPwd,
+    setNewPwd, statusMsg, setStatusMsg, errorMsg, exportSummary, loadAccount, updateSetting,
+    toggleHealthConsent, handleExportData, handleUpdatePassword, confirmDeleteAccount,
     handleLogoutAllSessions,
   };
 }

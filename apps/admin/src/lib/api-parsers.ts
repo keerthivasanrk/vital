@@ -1,5 +1,9 @@
+import type { ModerationReportItem } from "./apiParsersModeration";
 import { parseVitaAiTelemetry, type VitaAiTelemetry } from "./apiParsersVita";
 import { isRecord } from "./problem";
+
+export * from "./apiParsersModeration";
+export type ModerationReport = ModerationReportItem;
 
 export type AdminRole = "admin" | "moderator" | "user" | string;
 
@@ -75,15 +79,6 @@ export interface EvidenceDetail {
   readonly provider_name: string;
   readonly leaderboard_verified: boolean;
   readonly quality_metrics: EvidenceQualityMetrics;
-}
-
-export interface ModerationReport {
-  readonly id: string;
-  readonly target_type: string;
-  readonly target_id: string;
-  readonly reason: string;
-  readonly status: string;
-  readonly created_at: string;
 }
 
 export interface FeatureFlagItem {
@@ -205,19 +200,6 @@ export function parseEvidenceDetail(raw: Record<string, unknown>): EvidenceDetai
     leaderboard_verified: readBoolean(raw, "leaderboard_verified", false),
     quality_metrics: parseQualityMetrics(raw.quality_metrics),
   };
-}
-
-export function parseModerationReports(
-  rows: readonly Record<string, unknown>[]
-): readonly ModerationReport[] {
-  return rows.map((row) => ({
-    id: readString(row, "id"),
-    target_type: readString(row, "target_type"),
-    target_id: readString(row, "target_id"),
-    reason: readString(row, "reason"),
-    status: readString(row, "status"),
-    created_at: readString(row, "created_at"),
-  }));
 }
 
 export function parseFeatureFlags(raw: Record<string, unknown>): readonly FeatureFlagItem[] {

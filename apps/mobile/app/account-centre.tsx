@@ -60,6 +60,11 @@ export default function AccountCentreScreen() {
           state.setLeaderboards(v);
           void state.updateSetting({ show_on_leaderboards: v });
         }}
+        defaultPostVisibility={state.defaultPostVisibility}
+        onSelectDefaultPostVisibility={state.selectPostVisibility}
+        allowMessagesFrom={state.allowMessagesFrom}
+        onSelectAllowMessagesFrom={state.selectAllowMessagesFrom}
+        onOpenModerationStatus={() => router.push("/moderation-status")}
         twoFA={state.twoFA}
         onToggleTwoFA={(v) => {
           state.setTwoFA(v);

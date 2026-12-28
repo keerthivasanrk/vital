@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  getAdminOverview,
   getCurrentUser,
   getEvidenceDetails,
-  hideReportedPost,
   loginWithPassword,
   moderateCustomFood,
   resolveFoodErrorReport,
@@ -22,6 +22,7 @@ import {
   type ActionDescriptor,
   type WorkspaceData,
 } from "./adminDashboardTypes";
+import { useAdminModeration } from "./useAdminModeration";
 
 export function useAdminDashboard() {
   const [token, setToken] = useState<string | null>(null);
@@ -33,6 +34,23 @@ export function useAdminDashboard() {
   const [error, setError] = useState<string | null>(null);
   const sessionSeqRef = useRef(0);
 
+  const refreshOverviewAfterModeration = useCallback(
+    async (activeToken: string) => {
+      if (sessionUser?.role !== "admin") return;
+      const seq = sessionSeqRef.current;
+      try {
+        const overview = await getAdminOverview(activeToken);
+        if (sessionSeqRef.current === seq) setWorkspace((prev) => ({ ...prev, overview }));
+      } catch (err) {
+        if (err instanceof Error) reportAdminError(err, { action: "refreshOverviewAfterModeration" });
+      }
+    },
+    [sessionUser?.role]
+  );
+
+  const moderation = useAdminModeration({ token, onAfterMutation: refreshOverviewAfterModeration });
+  const { loadModerationQueues, resetModeration } = moderation;
+
   useEffect(() => {
     initAdminTelemetry();
   }, []);
@@ -41,28 +59,32 @@ export function useAdminDashboard() {
     setToken(null);
     setSessionUser(null);
     setWorkspace(EMPTY_WORKSPACE);
-  }, []);
+    resetModeration();
+  }, [resetModeration]);
 
-  const loadRoleData = useCallback(async (activeToken: string, role: string, seq: number) => {
-    if (role !== "admin" && role !== "moderator") {
-      setWorkspace(EMPTY_WORKSPACE);
-      setError(`Role "${role}" is not permitted to access operations tooling.`);
-      return;
-    }
-    setIsLoading(true);
-    setError(null);
-    try {
-      const next = await fetchRoleWorkspace(activeToken, role);
-      if (sessionSeqRef.current !== seq) return;
-      setWorkspace((prev) => ({ ...prev, ...next }));
-    } catch (err) {
-      if (sessionSeqRef.current !== seq) return;
-      reportAdminError(err, { action: "loadRoleData", role });
-      setError(formatAdminError(err instanceof Error ? err : null, "Failed to load operations dashboard."));
-    } finally {
-      if (sessionSeqRef.current === seq) setIsLoading(false);
-    }
-  }, []);
+  const loadRoleData = useCallback(
+    async (activeToken: string, role: string, seq: number) => {
+      if (role !== "admin" && role !== "moderator") {
+        setWorkspace(EMPTY_WORKSPACE);
+        resetModeration();
+        setError(`Role "${role}" is not permitted to access operations tooling.`);
+        return;
+      }
+      setIsLoading(true);
+      setError(null);
+      try {
+        const [next] = await Promise.all([fetchRoleWorkspace(activeToken, role), loadModerationQueues(activeToken)]);
+        if (sessionSeqRef.current === seq) setWorkspace((prev) => ({ ...prev, ...next }));
+      } catch (err) {
+        if (sessionSeqRef.current !== seq) return;
+        reportAdminError(err, { action: "loadRoleData", role });
+        setError(formatAdminError(err instanceof Error ? err : null, "Failed to load operations dashboard."));
+      } finally {
+        if (sessionSeqRef.current === seq) setIsLoading(false);
+      }
+    },
+    [loadModerationQueues, resetModeration]
+  );
 
   const handleLoadWithJwt = useCallback(
     async (candidateToken: string) => {
@@ -100,8 +122,7 @@ export function useAdminDashboard() {
     setError(null);
     try {
       const pair = await loginWithPassword(email, password);
-      if (sessionSeqRef.current !== nextSeq) return;
-      await handleLoadWithJwt(pair.access_token);
+      if (sessionSeqRef.current === nextSeq) await handleLoadWithJwt(pair.access_token);
     } catch (err) {
       if (sessionSeqRef.current !== nextSeq) return;
       reportAdminError(err, { action: "loginWithPassword" });
@@ -124,10 +145,7 @@ export function useAdminDashboard() {
     setError(null);
   }
 
-  async function runPendingAction(
-    descriptor: ActionDescriptor,
-    work: (activeToken: string) => Promise<void>
-  ) {
+  async function runPendingAction(descriptor: ActionDescriptor, work: (activeToken: string) => Promise<void>) {
     if (!token || pendingActionKey !== null) return;
     if (descriptor.requiresRoleSession && !sessionUser) return;
     setError(null);
@@ -147,97 +165,60 @@ export function useAdminDashboard() {
 
   async function handleLoadPreview(evidenceId: string) {
     await runPendingAction(
-      {
-        pendingKey: `preview:${evidenceId}`,
-        context: { action: "loadPreview", evidenceId },
-        fallbackError: "Could not load signed evidence preview.",
-      },
+      { pendingKey: `preview:${evidenceId}`, context: { action: "loadPreview", evidenceId }, fallbackError: "Could not load signed evidence preview." },
       async (activeToken) => {
         const detail = await getEvidenceDetails(activeToken, evidenceId);
-        setWorkspace((prev) => ({
-          ...prev,
-          detailsById: { ...prev.detailsById, [evidenceId]: detail },
-        }));
+        setWorkspace((prev) => ({ ...prev, detailsById: { ...prev.detailsById, [evidenceId]: detail } }));
       }
     );
   }
 
-  async function handleDecideEvidence(
-    evidenceId: string,
-    decision: "evidence_accepted" | "rejected",
-    reason: string
-  ) {
+  async function handleDecideEvidence(evidenceId: string, decision: "evidence_accepted" | "rejected", reason: string) {
     await runPendingAction(
-      {
-        pendingKey: `review:${evidenceId}:${decision}`,
-        context: { action: "reviewEvidence", evidenceId, decision },
-        fallbackError: "Could not submit verification review.",
-        requiresRoleSession: true,
-      },
+      { pendingKey: `review:${evidenceId}:${decision}`, context: { action: "reviewEvidence", evidenceId, decision }, fallbackError: "Could not submit verification review.", requiresRoleSession: true },
       (activeToken) => reviewEvidence(activeToken, evidenceId, decision, reason)
-    );
-  }
-
-  async function handleHideReport(reportId: string) {
-    await runPendingAction(
-      {
-        pendingKey: `hide:${reportId}`,
-        context: { action: "hideReportedPost", reportId },
-        fallbackError: "Could not hide reported content.",
-        requiresRoleSession: true,
-      },
-      (activeToken) => hideReportedPost(activeToken, reportId)
     );
   }
 
   async function handleToggleFlag(key: string, nextEnabled: boolean, description: string) {
     if (sessionUser?.role !== "admin") return;
     await runPendingAction(
-      {
-        pendingKey: `flag:${key}`,
-        context: { action: "updateFeatureFlag", key },
-        fallbackError: `Could not update feature flag ${key}.`,
-        requiresRoleSession: true,
-      },
+      { pendingKey: `flag:${key}`, context: { action: "updateFeatureFlag", key }, fallbackError: `Could not update feature flag ${key}.`, requiresRoleSession: true },
       (activeToken) => updateFeatureFlag(activeToken, key, nextEnabled, description)
     );
   }
 
   async function handleResolveFoodReport(reportId: string, payload: ResolveFoodReportPayload) {
     await runPendingAction(
-      {
-        pendingKey: `foodReport:${reportId}:${payload.action}`,
-        context: { action: "resolveFoodErrorReport", reportId, decision: payload.action },
-        fallbackError: "Could not resolve food error report.",
-        requiresRoleSession: true,
-      },
+      { pendingKey: `foodReport:${reportId}:${payload.action}`, context: { action: "resolveFoodErrorReport", reportId, decision: payload.action }, fallbackError: "Could not resolve food error report.", requiresRoleSession: true },
       (activeToken) => resolveFoodErrorReport(activeToken, reportId, payload)
     );
   }
 
   async function handleModerateFood(foodId: string, payload: ModerateFoodPayload) {
     await runPendingAction(
-      {
-        pendingKey: `foodModerate:${foodId}:${payload.decision}`,
-        context: { action: "moderateCustomFood", foodId, decision: payload.decision },
-        fallbackError: "Could not moderate custom food.",
-        requiresRoleSession: true,
-      },
+      { pendingKey: `foodModerate:${foodId}:${payload.decision}`, context: { action: "moderateCustomFood", foodId, decision: payload.decision }, fallbackError: "Could not moderate custom food.", requiresRoleSession: true },
       (activeToken) => moderateCustomFood(activeToken, foodId, payload)
     );
   }
 
   return {
     ...workspace,
+    ...moderation,
     sessionUser,
     isAdmin: sessionUser?.role === "admin",
     isAuthenticating,
     isLoading,
-    pendingActionKey,
+    pendingActionKey: moderation.pendingKey ?? pendingActionKey,
     error,
     handleLoginWithPassword, handleLoadWithJwt, handleRefresh, handleSignOut,
-    handleLoadPreview, handleDecideEvidence, handleHideReport, handleToggleFlag,
-    handleResolveFoodReport, handleModerateFood,
+    handleLoadPreview, handleDecideEvidence, handleToggleFlag, handleResolveFoodReport, handleModerateFood,
+    handlePriorityFilterChange: moderation.setPriorityFilter,
+    handleStatusFilterChange: moderation.setStatusFilter,
+    handleAppealStatusFilterChange: moderation.setAppealStatusFilter,
+    handleActionReport: moderation.actionReportHandler,
+    handleHideReport: moderation.hideReportHandler,
+    handleResolveAppeal: moderation.resolveAppealHandler,
   } as const;
 }
 

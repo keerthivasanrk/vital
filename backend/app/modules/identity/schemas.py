@@ -8,6 +8,13 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from app.core.database import validate_iana_timezone
 
 
+class MissingIdentifierError(ValueError):
+    """Raised when registration provides neither email nor phone."""
+
+    def __init__(self) -> None:
+        super().__init__("Either email or phone must be provided.")
+
+
 class RegisterRequest(BaseModel):
     email: str | None = Field(default=None, max_length=255)
     phone: str | None = Field(default=None, max_length=32)
@@ -28,7 +35,7 @@ class RegisterRequest(BaseModel):
     @model_validator(mode="after")
     def validate_identifier(self) -> "RegisterRequest":
         if not self.email and not self.phone:
-            raise ValueError("Either email or phone must be provided.")
+            raise MissingIdentifierError()
         return self
 
 
@@ -80,7 +87,7 @@ class UserSettingsUpdate(BaseModel):
     show_on_leaderboards: bool | None = None
     units_system: Literal["metric", "imperial"] | None = None
     is_private_account: bool | None = None
-    allow_messages_from: Literal["everyone", "chasers", "friends"] | None = None
+    allow_messages_from: Literal["everyone", "chasers", "friends", "none"] | None = None
     theme_preference: Literal["system", "dark", "light"] | None = None
     two_factor_enabled: bool | None = None
     reduced_motion: bool | None = None

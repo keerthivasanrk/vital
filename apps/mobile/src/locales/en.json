@@ -319,5 +319,84 @@
       "reviewProgress": "Review my progress",
       "noEggs": "I don't want eggs"
     }
+  },
+  "pulse": {
+    "title": "PULSE",
+    "tabForYou": "For You",
+    "tabFollowing": "Following",
+    "tabClips": "Clips",
+    "tabSaved": "Saved",
+    "sampleBadge": "Sample",
+    "vitalTeamBadge": "VITAL Team",
+    "coachBadge": "Verified Coach",
+    "macrosHiddenNotice": "Macros Hidden by Default",
+    "tapToUnblur": "Tap to Unblur",
+    "hideAgain": "Hide Again",
+    "privatePreview": "Private Progress Preview",
+    "dataSaver": "Save Data",
+    "dataSaverOn": "Data Saver On",
+    "loadClip": "Load Clip",
+    "captionsReady": "Captions (VTT) Ready",
+    "shareToInbox": "Share to Inbox",
+    "storyCreateTitle": "Create Pulse Story",
+    "storyStickers": "Add Stickers",
+    "storyViewsCount": "{{count}} view(s)"
+  },
+  "inbox": {
+    "title": "Inbox",
+    "tabPrimary": "Primary",
+    "tabRequests": "Requests",
+    "accept": "Accept",
+    "decline": "Decline",
+    "block": "Block",
+    "coachBadge": "Verified Coach",
+    "linkWarningTitle": "Unverified External Link",
+    "linkWarningBody": "Verify external URLs carefully before opening outside VITAL.",
+    "typing": "Typing...",
+    "requestPendingNotice": "Accept this message request above before replying.",
+    "muteThread": "Mute conversation",
+    "unmuteThread": "Unmute conversation"
+  },
+  "you": {
+    "showcaseTab": "Showcase",
+    "qrShareTitle": "Profile QR & Invite",
+    "createInviteLink": "Create Invite Link",
+    "shareProfile": "Share Profile",
+    "requestsAndMutes": "Requests & Mutes",
+    "followRequestsTitle": "Follow Requests",
+    "mutedUsersTitle": "Muted Users",
+    "suggestedChasersTitle": "Suggested Chasers",
+    "removeChaser": "Remove",
+    "unmute": "Unmute",
+    "privateMeasurementsNotice": "Body weight, waist measurements, and personal nutrition calories are private by default."
+  },
+  "battles": {
+    "title": "7-Day Battles",
+    "newBattle": "New Battle",
+    "joinByCode": "Join with Code",
+    "pendingInvites": "Battle Invites",
+    "standingsTitle": "Battle Standings",
+    "finalizeBattle": "Complete & Record Results",
+    "verifiedOnly": "Verified Only",
+    "viewCrewSprints": "View Crew Sprints"
+  },
+  "crews": {
+    "title": "Crews & Weekly Sprints",
+    "officialBadge": "Official",
+    "joinByCode": "Join by Invite Code",
+    "activeSprint": "Weekly Crew Sprint",
+    "viewPulseFeed": "View Crew Feed in Pulse"
+  },
+  "moderation": {
+    "title": "Trust, Appeals & Grievance Officer",
+    "grievanceOfficer": "Statutory Grievance Officer (India IT Rules 2021)",
+    "myReports": "Submitted Reports",
+    "myAppeals": "My Appeals",
+    "submitAppeal": "Submit Appeal"
+  },
+  "accountPrivacy": {
+    "defaultPostVisibility": "Default Post Visibility",
+    "allowMessagesFrom": "Allow Messages From",
+    "trustAppealsLink": "Trust, Appeals & Grievance Officer"
   }
 }

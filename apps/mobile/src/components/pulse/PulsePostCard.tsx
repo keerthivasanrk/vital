@@ -2,39 +2,48 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
   Bookmark,
+  EyeOff,
   Flag,
   Flame,
   MessageSquare,
   Send,
-  Video,
-  Volume2,
-  VolumeX,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
 } from "lucide-react-native";
+import { PulseClipMedia } from "@/src/components/pulse/PulseClipMedia";
 import { AchievementCard } from "@/src/components/ui/AchievementCard";
+import { Badge } from "@/src/components/ui/Badge";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useTheme } from "@/src/context/ThemeContext";
 import type { FeedPost } from "@/src/lib/api";
-import { formatExerciseCategory, formatPostType, formatVisibility } from "@/src/lib/copy";
+import { formatPostType, formatVisibility } from "@/src/lib/copy";
 import { formatNumber } from "@/src/lib/format";
-import { RADII, SPACING, TYPE } from "@/src/theme/tokens";
+import { SPACING, TYPE } from "@/src/theme/tokens";
 
 interface PulsePostCardProps {
   readonly post: FeedPost;
+  readonly currentUserId: string | null;
+  readonly dataSaver: boolean;
   readonly mutedClips: boolean;
   readonly onToggleMute: () => void;
   readonly onPressAuthor: (userId: string) => void;
+  readonly onDelete: (postId: string) => void;
   readonly onReport: (postId: string) => void;
-  readonly onReact: (postId: string) => void;
+  readonly onReact: (post: FeedPost) => void;
   readonly onOpenComments: (post: FeedPost) => void;
-  readonly onShareToInbox: () => void;
+  readonly onShareToInbox: (post: FeedPost) => void;
   readonly onToggleSave: (postId: string) => void;
 }
 
 export function PulsePostCard({
   post,
+  currentUserId,
+  dataSaver,
   mutedClips,
   onToggleMute,
   onPressAuthor,
+  onDelete,
   onReport,
   onReact,
   onOpenComments,
@@ -42,6 +51,8 @@ export function PulsePostCard({
   onToggleSave,
 }: PulsePostCardProps) {
   const { palette } = useTheme();
+  const isOwner = Boolean(currentUserId && post.user_id === currentUserId);
+  const isMealHiddenMacros = post.post_type === "meal" && !post.macros_visible;
 
   return (
     <VitalSurface style={{ gap: SPACING.md }}>
@@ -65,40 +76,64 @@ export function PulsePostCard({
             </Text>
           </View>
         </Pressable>
-        <Pressable
-          onPress={() => onReport(post.id)}
-          accessibilityRole="button"
-          accessibilityLabel="Report post"
-          style={styles.reportBtn}
-        >
-          <Flag size={16} color={palette.textMuted} />
-        </Pressable>
+
+        {isOwner ? (
+          <Pressable
+            testID={`delete-post-${post.id}`}
+            onPress={() => onDelete(post.id)}
+            accessibilityRole="button"
+            accessibilityLabel="Delete post"
+            style={styles.reportBtn}
+          >
+            <Trash2 size={16} color={palette.errorText} />
+          </Pressable>
+        ) : (
+          <Pressable
+            testID={`report-post-${post.id}`}
+            onPress={() => onReport(post.id)}
+            accessibilityRole="button"
+            accessibilityLabel="Report post"
+            style={styles.reportBtn}
+          >
+            <Flag size={16} color={palette.textMuted} />
+          </Pressable>
+        )}
       </View>
 
-      {post.post_type === "clip" ? (
-        <View style={[styles.clipBox, { backgroundColor: palette.surfaceElevated }]}>
-          <Video size={32} color={palette.accentAI} />
-          <Text style={[TYPE.h3, { color: palette.textPrimary, textAlign: "center" }]}>
-            {post.clip_metadata?.title || post.caption}
-          </Text>
-          <Text style={[TYPE.caption, styles.tabular, { color: palette.textSecondary }]}>
-            {formatNumber(post.clip_metadata?.duration_sec ?? 15)}s Clip ·{" "}
-            {formatExerciseCategory(post.clip_metadata?.category ?? "training")}
-          </Text>
-          <Pressable
-            onPress={onToggleMute}
-            accessibilityRole="button"
-            accessibilityLabel={mutedClips ? "Unmute clip" : "Mute clip"}
-            style={[styles.muteBtn, { backgroundColor: palette.surface }]}
-          >
-            {mutedClips ? (
-              <VolumeX size={16} color={palette.textSecondary} />
-            ) : (
-              <Volume2 size={16} color={palette.accentLimeText} />
-            )}
-          </Pressable>
+      {post.is_sample || post.is_coach || isMealHiddenMacros ? (
+        <View style={styles.badgeRow}>
+          {post.is_sample ? (
+            <Badge
+              testID={`sample-badge-${post.id}`}
+              tone="cyan"
+              label={post.author_username === "vital_team" ? "Sample · VITAL Team" : "Sample"}
+              icon={<Sparkles size={12} color={palette.accentCyan} />}
+            />
+          ) : null}
+          {post.is_coach ? (
+            <Badge
+              tone="ai"
+              label="Verified Coach"
+              icon={<ShieldCheck size={12} color={palette.accentAIText} />}
+            />
+          ) : null}
+          {isMealHiddenMacros ? (
+            <Badge
+              testID={`macros-hidden-${post.id}`}
+              tone="neutral"
+              label="Macros Hidden by Default"
+              icon={<EyeOff size={12} color={palette.textSecondary} />}
+            />
+          ) : null}
         </View>
       ) : null}
+
+      <PulseClipMedia
+        post={post}
+        dataSaver={dataSaver}
+        mutedClips={mutedClips}
+        onToggleMute={onToggleMute}
+      />
 
       {post.achievement_card ? (
         <AchievementCard
@@ -112,9 +147,14 @@ export function PulsePostCard({
 
       <View style={styles.actionsBar}>
         <Pressable
-          onPress={() => onReact(post.id)}
+          testID={`react-post-${post.id}`}
+          onPress={() => onReact(post)}
           accessibilityRole="button"
-          accessibilityLabel={`React to ${post.author_name} post`}
+          accessibilityLabel={
+            post.user_reaction
+              ? `Remove Cheer from ${post.author_name} post`
+              : `Cheer ${post.author_name} post`
+          }
           style={styles.actionBtn}
         >
           <Flame
@@ -126,6 +166,7 @@ export function PulsePostCard({
           </Text>
         </Pressable>
         <Pressable
+          testID={`comment-post-${post.id}`}
           onPress={() => onOpenComments(post)}
           accessibilityRole="button"
           accessibilityLabel={`Comments on ${post.author_name} post`}
@@ -137,14 +178,16 @@ export function PulsePostCard({
           </Text>
         </Pressable>
         <Pressable
-          onPress={onShareToInbox}
+          testID={`share-post-${post.id}`}
+          onPress={() => onShareToInbox(post)}
           accessibilityRole="button"
-          accessibilityLabel="Share to inbox"
+          accessibilityLabel="Share to Inbox"
           style={styles.actionBtn}
         >
           <Send size={17} color={palette.textSecondary} />
         </Pressable>
         <Pressable
+          testID={`save-post-${post.id}`}
           onPress={() => onToggleSave(post.id)}
           accessibilityRole="button"
           accessibilityLabel={post.is_saved ? "Unsave post" : "Save post"}
@@ -170,25 +213,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   reportBtn: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
-  clipBox: {
-    minHeight: 200,
-    borderRadius: RADII.lg,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 20,
-    gap: 10,
-  },
-  muteBtn: {
-    position: "absolute",
-    bottom: 12,
-    right: 12,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   actionsBar: { flexDirection: "row", alignItems: "center", gap: 12, paddingTop: 4 },
   actionBtn: {
     flexDirection: "row",

@@ -105,6 +105,10 @@ class Challenge(Base):
     start_date: Mapped[date] = mapped_column(Date, nullable=False)
     end_date: Mapped[date] = mapped_column(Date, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    visibility: Mapped[str] = mapped_column(String(20), nullable=False, default="private")
+    invite_code: Mapped[str | None] = mapped_column(String(24), unique=True, nullable=True)
+    handicap_mode: Mapped[str] = mapped_column(String(24), nullable=False, default="improvement")
+    is_template: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     rules: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
 
 
@@ -155,4 +159,29 @@ class Reward(Base):
     reward_type: Mapped[str] = mapped_column(String(32), nullable=False)  # frame, badge, voucher
     required_level: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     is_competitive_advantage: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+
+class ChallengeInvite(Base):
+    """Consensual invitation to join a private or crew-scoped 7-day Battle."""
+
+    __tablename__ = "challenge_invites"
+    __table_args__ = (
+        UniqueConstraint("challenge_id", "invitee_user_id", name="uq_challenge_invite_pair"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    challenge_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("challenges.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    inviter_user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    invitee_user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow
+    )
+    responded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 

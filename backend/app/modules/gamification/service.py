@@ -1,10 +1,19 @@
-"""Gamification service facade for XP, streaks, profiles, leaderboards, and challenges."""
+"""Gamification service facade for XP, streaks, profiles, leaderboards, and battles."""
 
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.modules.gamification.battles_service import (
+    create_battle,
+    finalize_challenge,
+    get_battle_standings,
+    join_challenge_by_id_or_code,
+    list_challenge_invites,
+    list_visible_challenges,
+    respond_challenge_invite,
+)
 from app.modules.gamification.leaderboards import (
     create_challenge,
     get_category_leaderboard,
@@ -31,10 +40,17 @@ __all__ = [
     "award_t0_self_report_xp",
     "award_xp_server_side",
     "compute_level_and_title",
+    "create_battle",
     "create_challenge",
+    "finalize_challenge",
+    "get_battle_standings",
     "get_category_leaderboard",
     "get_gamification_profile",
     "join_challenge",
+    "join_challenge_by_id_or_code",
+    "list_challenge_invites",
+    "list_visible_challenges",
+    "respond_challenge_invite",
     "seed_gamification_catalog",
 ]
 

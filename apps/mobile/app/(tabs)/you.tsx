@@ -1,18 +1,19 @@
-import React, { useCallback, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text } from "react-native";
+import React, { useCallback } from "react";
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
+import { useYouProfileState } from "@/src/components/you/useYouProfileState";
 import { YouProfileHeader } from "@/src/components/you/YouProfileHeader";
-import { type FollowListUser, YouSheets } from "@/src/components/you/YouSheets";
+import { YouSheets } from "@/src/components/you/YouSheets";
 import { type YouTabId, YouTabContent } from "@/src/components/you/YouTabContent";
 import { useAuth } from "@/src/context/AuthContext";
 import { useTheme } from "@/src/context/ThemeContext";
-import { type SocialUserProfile, vitalClient } from "@/src/lib/api";
 import { useTabContentPadding } from "@/src/lib/layout";
 import { SPACING, TYPE } from "@/src/theme/tokens";
 
 const YOU_TABS: readonly { readonly id: YouTabId; readonly label: string }[] = [
+  { id: "showcase", label: "Showcase" },
   { id: "posts", label: "Posts" },
   { id: "achievements", label: "Achievements" },
   { id: "workouts", label: "Workouts" },
@@ -24,36 +25,8 @@ export default function YouProfileScreen() {
   const { userId, me, refreshMe } = useAuth();
   const { palette } = useTheme();
   const tabContentPadding = useTabContentPadding();
-
-  const [refreshing, setRefreshing] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [sheetError, setSheetError] = useState<string | null>(null);
-  const [profile, setProfile] = useState<SocialUserProfile | null>(null);
-  const [tab, setTab] = useState<YouTabId>("posts");
-  const [showEdit, setShowEdit] = useState(false);
-  const [savingProfile, setSavingProfile] = useState(false);
-  const [editBio, setEditBio] = useState("");
-  const [editUsername, setEditUsername] = useState("");
-  const [editCity, setEditCity] = useState("");
-  const [followSheet, setFollowSheet] = useState<"chasers" | "chasing" | null>(null);
-  const [followList, setFollowList] = useState<FollowListUser[]>([]);
-
-  const loadYou = useCallback(async () => {
-    if (!userId) return;
-    setRefreshing(true);
-    setErrorMsg(null);
-    try {
-      const p = await vitalClient.getSocialProfile(userId);
-      setProfile(p);
-      setEditBio(p.bio ?? "");
-      setEditUsername(p.username ?? "");
-      setEditCity(p.location_city ?? "");
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Could not load your profile.");
-    } finally {
-      setRefreshing(false);
-    }
-  }, [userId]);
+  const state = useYouProfileState(userId, refreshMe);
+  const { loadYou } = state;
 
   useFocusEffect(
     useCallback(() => {
@@ -61,41 +34,8 @@ export default function YouProfileScreen() {
     }, [loadYou])
   );
 
-  async function openFollowList(kind: "chasers" | "chasing"): Promise<void> {
-    if (!userId) return;
-    setSheetError(null);
-    setFollowSheet(kind);
-    try {
-      const res =
-        kind === "chasers"
-          ? await vitalClient.getChasers(userId)
-          : await vitalClient.getChasing(userId);
-      setFollowList(res.items);
-    } catch (err) {
-      setFollowList([]);
-      setSheetError(err instanceof Error ? err.message : `Could not load ${kind}.`);
-    }
-  }
-
-  async function handleSaveProfile(): Promise<void> {
-    if (savingProfile) return;
-    setSavingProfile(true);
-    setSheetError(null);
-    try {
-      await vitalClient.updateProfile({
-        username: editUsername.trim() || undefined,
-        bio: editBio.trim(),
-        location_city: editCity.trim() || undefined,
-      });
-      await refreshMe();
-      setShowEdit(false);
-      await loadYou();
-    } catch (err) {
-      setSheetError(err instanceof Error ? err.message : "Could not save profile changes.");
-    } finally {
-      setSavingProfile(false);
-    }
-  }
+  const username = state.profile?.username ?? me?.username ?? "vital";
+  const displayName = state.profile?.display_name ?? me?.display_name ?? "VITAL Athlete";
 
   return (
     <SafeAreaView edges={["top"]} style={[styles.safe, { backgroundColor: palette.background }]}>
@@ -103,29 +43,37 @@ export default function YouProfileScreen() {
         contentContainerStyle={[styles.scroll, { paddingBottom: tabContentPadding }]}
         refreshControl={
           <RefreshControl
-            refreshing={refreshing}
-            onRefresh={() => void loadYou()}
+            refreshing={state.refreshing}
+            onRefresh={() => void state.loadYou()}
             tintColor={palette.accentLimeText}
           />
         }
       >
-        {errorMsg ? <ErrorBanner message={errorMsg} onRetry={loadYou} /> : null}
+        {state.errorMsg ? <ErrorBanner message={state.errorMsg} onRetry={state.loadYou} /> : null}
 
         <YouProfileHeader
-          username={profile?.username ?? me?.username ?? "vital"}
-          displayName={profile?.display_name ?? me?.display_name ?? "VITAL Athlete"}
-          profile={profile}
+          username={username}
+          displayName={displayName}
+          profile={state.profile}
+          pendingRequestsCount={state.followRequests.length}
           onOpenAccountCentre={() => router.push("/account-centre")}
-          onOpenFollowList={(kind) => void openFollowList(kind)}
+          onOpenFollowList={(kind) => void state.openFollowList(kind)}
           onEditProfile={() => {
-            setSheetError(null);
-            setShowEdit(true);
+            state.setSheetError(null);
+            state.setShowEdit(true);
           }}
-          onShareProfile={() =>
-            void Share.share({
-              message: `Follow @${profile?.username ?? "vital"} on VITAL — Rank ${profile?.level ?? 1} (${profile?.rank_title ?? "Beginner"}).`,
-            })
-          }
+          onShareProfile={() => {
+            state.setSheetError(null);
+            state.setShowQrSheet(true);
+          }}
+          onInviteFriends={() => {
+            state.setSheetError(null);
+            state.setShowQrSheet(true);
+          }}
+          onOpenManageRequests={() => {
+            state.setSheetError(null);
+            state.setShowRequestsSheet(true);
+          }}
         />
 
         <ScrollView
@@ -135,11 +83,12 @@ export default function YouProfileScreen() {
           contentContainerStyle={styles.tabRow}
         >
           {YOU_TABS.map((t) => {
-            const active = tab === t.id;
+            const active = state.tab === t.id;
             return (
               <Pressable
                 key={t.id}
-                onPress={() => setTab(t.id)}
+                testID={`you-tab-${t.id}`}
+                onPress={() => state.setTab(t.id)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
                 style={[
@@ -161,8 +110,9 @@ export default function YouProfileScreen() {
         </ScrollView>
 
         <YouTabContent
-          tab={tab}
-          profile={profile}
+          tab={state.tab}
+          profile={state.profile}
+          showcase={state.showcase}
           onOpenPulse={() => router.push("/(tabs)/pulse")}
           onOpenTrain={() => router.push("/train")}
           onOpenFuel={() => router.push("/fuel")}
@@ -170,24 +120,45 @@ export default function YouProfileScreen() {
       </ScrollView>
 
       <YouSheets
-        showEdit={showEdit}
-        onCloseEdit={() => setShowEdit(false)}
-        editUsername={editUsername}
-        onChangeEditUsername={setEditUsername}
-        editBio={editBio}
-        onChangeEditBio={setEditBio}
-        editCity={editCity}
-        onChangeEditCity={setEditCity}
-        savingProfile={savingProfile}
-        onSaveProfile={() => void handleSaveProfile()}
-        followSheet={followSheet}
-        onCloseFollowSheet={() => setFollowSheet(null)}
-        followList={followList}
-        sheetError={sheetError}
+        showEdit={state.showEdit}
+        onCloseEdit={() => state.setShowEdit(false)}
+        editUsername={state.editUsername}
+        onChangeEditUsername={state.setEditUsername}
+        editBio={state.editBio}
+        onChangeEditBio={state.setEditBio}
+        editCity={state.editCity}
+        onChangeEditCity={state.setEditCity}
+        savingProfile={state.savingProfile}
+        onSaveProfile={() => void state.handleSaveProfile()}
+        followSheet={state.followSheet}
+        onCloseFollowSheet={() => state.setFollowSheet(null)}
+        followList={state.followList}
+        sheetError={state.sheetError}
         onSelectUser={(uid) => {
-          setFollowSheet(null);
+          state.setFollowSheet(null);
+          state.setShowRequestsSheet(false);
           router.push({ pathname: "/social-profile", params: { userId: uid } });
         }}
+        showQrSheet={state.showQrSheet}
+        onCloseQrSheet={() => state.setShowQrSheet(false)}
+        qrIdentity={{
+          username,
+          displayName,
+          level: state.profile?.level ?? 1,
+          rankTitle: state.profile?.rank_title ?? "Beginner",
+        }}
+        showRequestsSheet={state.showRequestsSheet}
+        onCloseRequestsSheet={() => state.setShowRequestsSheet(false)}
+        busyId={state.busyId}
+        followRequests={state.followRequests}
+        mutedUsers={state.mutedUsers}
+        chasers={state.chasers}
+        suggestedChasers={state.suggestedChasers}
+        chaseStatuses={state.chaseStatuses}
+        onRespondRequest={(reqId, action) => void state.handleRespondRequest(reqId, action)}
+        onUnmuteUser={(uid) => void state.handleUnmuteUser(uid)}
+        onRemoveChaser={(uid) => void state.handleRemoveChaser(uid)}
+        onChaseSuggested={(uid) => void state.handleChaseSuggested(uid)}
       />
     </SafeAreaView>
   );
