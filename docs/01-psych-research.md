@@ -371,3 +371,44 @@ Users arrive at VITAL with fundamentally different expectations:
 - **Zero Variable-Ratio Gambling / FOMO:** Never ship loot-box countdowns, streak-saver upsells, or infinite daily spin traps.
 - **Zero Cold-Launch Permission Ambush or Ignored-Alert Spam:** Never demand OS push permission before value delivery, and never exceed `daily_cap` or breach quiet hours.
 - **Zero Diet-Culture / Body-Shaming Copy:** CI-linted ban on weight/calorie guilt strings across mobile, backend copy, and notification templates.
+
+---
+
+## 12. Phase 8 Discovery (@user-psychologist & Research Persona) — Memberships & Ethical Coach Marketplace
+
+**Prepared by:** `@user-psychologist` + `Research Persona`  
+**Phase Scope:** `Memberships & Ethical Coach Marketplace` (non-coercive `Free / Plus / Pro` memberships, multi-rail `BillingProvider` routing, verified human Coach Discovery & structured Offers, Coach Pass scoped `ConsentGrant` with 1-tap revocation, verified-client reviews, VITA Coach Assist attribution, double-entry paise ledger, India Sec 194-O / CGST Sec 52 tax withholding defaults, and DPDP financial anonymization).  
+**Ethical Constraint:** Strictly excludes sales funnels, urgency countdowns, health-essential paywalls, coerced data sharing, supplement affiliate pitches, unverified review shills, and undisclosed AI ghostwriting.
+
+### 12.1 Non-Coercive Membership Ethics & Zero Health Paywalls
+1. **Dignified Capability Expansion vs Manipulative Upsells:**
+   - Wellness apps frequently trap users inside "free trial cliff" paywalls, block basic calorie/hydration targets, or trigger popups after vulnerable weigh-ins and missed workouts.
+   - **Resolution:** VITAL's `Free` tier permanently preserves core health logging (`FUEL`, `FLOW`, `TRAIN`, `REST`), clinical safety floors, Conservative Mode, deterministic targets, Momentum/Rhythm, and all DPDP privacy rights. Paid tiers (`Plus`, `Pro`, `Plus Annual`) expand convenience capacity (higher daily AI meal scan quotas, expanded analytics, unlimited VITA personalization) with **zero paywall banners in core flows, zero countdown timers, and zero cancellation friction** (`cancel_at_period_end` in 1 tap, plus calm `grace_period_end` handling before tier downgrade).
+
+### 12.2 Coach Pass Trust Architecture (`ConsentGrant` & 1-Tap Revocation)
+1. **Granular Opt-In Sharing (`coach_data_sharing = False` Default):**
+   - Users seeking human coaching often hesitate because they fear exposing every meal photo, scale weight, or personal mood check-in permanently.
+   - **Resolution:** VITAL defaults `coach_data_sharing` DPDP consent to **unticked (`False`)**, and models every coaching relationship through an explicit time-bounded **`ConsentGrant`** (`allowed_scopes_json`, `include_body_metrics = False` default, `expires_at`). Users choose exactly which pillars a coach can view (e.g., `workouts` and `hydration` without scale weight or meal logs).
+2. **Immediate 1-Tap Revocation Without Social Friction:**
+   - Revoking access (`revoked_at`, `status = "revoked"`) executes immediately client-side/server-side with **zero "confirm with your coach first" blockers**, preserving user psychological safety and DPDP sovereignty.
+
+### 12.3 Authentic Client Reviews & Anti-Shill Guardrails
+1. **Verified-Client Binding (`Enrollment` -> `Review`):**
+   - Unverified marketplace ratings breed astroturfing and inflated expectations. Every `Review` requires an active or completed `Enrollment` owned by the author (`is_verified_client = True`, `uq_review_enrollment_author`), preventing anonymous promo padding, paid review rings, and dramatic before/after body-shaming marketing.
+
+### 12.4 Consumer Protection (E-Commerce) Rules 2020 & Zero Supplement Pitches
+1. **Mandatory Seller & Credential Transparency:**
+   - Under India's **Consumer Protection (E-Commerce) Rules, 2020**, marketplace listings must disclose legal seller identity (`legal_name`, `country`, city/languages), verifiable qualification status (`CoachCredential` verified vs unverified self-claims), explicit deliverables (`deliverables_json`), transparent upfront pricing (`OfferPrice`), clear refund/cancellation terms (`refund_policy_summary`), and Grievance Officer routing.
+2. **Zero Supplement Pitches & Non-Clinical Boundaries:**
+   - Coaches on VITAL are strictly prohibited from pitching affiliate supplements, fat-burners, unverified powders, off-platform cash transfers, or diagnostic/curative medical prescriptions inside marketplace offers or Coach Hub messaging. Safety filters flag prohibited supplement/medical keywords in `CoachMessageMeta` (`safety_filtered = True`).
+
+### 12.5 Explicit AI Attribution on VITA Coach Assist Drafts
+1. **Human Accountability First:**
+   - When coaches use VITA to summarize weekly client adherence or draft a gentle check-in note, clients deserve clarity on what was drafted by software versus authored directly by their coach.
+   - **Resolution:** `CoachMessageMeta` tracks `ai_drafted`, `ai_attribution_label`, and `coach_edited`, ensuring VITA-assisted proposals are never sent silently and carry explicit **"Drafted with VITA Assist — reviewed by your coach"** attribution.
+
+### 12.6 Explicitly Banned Patterns in Phase 8
+- **Zero Core Health Paywalls or Retention Dark Patterns:** Never gate safety guardrails, basic tracking, or DPDP exports behind `Plus`/`Pro`, and never obstruct `cancel_at_period_end`.
+- **Zero Pre-Ticked Coach Data Grants:** `coach_data_sharing` and `include_body_metrics` default `False`; revocation takes 1 tap.
+- **Zero Supplement / Miracle-Cure Monetization:** Never host affiliate supplement funnels or unverified transformation claims.
+- **Zero Unattributed AI Coach Messages:** Every VITA-assisted draft carries explicit provenance in `CoachMessageMeta`.

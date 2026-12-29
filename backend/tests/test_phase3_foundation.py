@@ -54,6 +54,9 @@ def test_phase3_config_and_feature_flags(test_db_session, monkeypatch):
         revenuecat_webhook_auth="rc_live_secret_123",
         cors_origins=["https://app.vital.in"],
         food_provider="usda_curated",
+        billing_provider="razorpay",
+        razorpay_key_id="rzp_live_key_123",
+        razorpay_key_secret="rzp_live_key_sec_123",
         database_url="postgresql+psycopg://u:p@db.example.com:5432/vital",
     )
     assert prod.ifct_commercial_license_verified is False

@@ -1,27 +1,13 @@
 import { createAuthHealthMethods } from "@/src/lib/api/authHealth";
 import { createFitnessNutritionMethods } from "@/src/lib/api/fitnessNutrition";
-import {
-  type AuthLifecycleHandlers,
-  VitalHttpTransport,
-} from "@/src/lib/api/httpClient";
-import { createSocialPlatformMethods } from "@/src/lib/api/socialPlatform";
+import { VitalPhase8ClientBase } from "@/src/lib/api/phase8ClientBase";
 
 export * from "@/src/lib/api/errors";
 export * from "@/src/lib/api/types";
 
-export class VitalClient {
-  private readonly transport = new VitalHttpTransport();
-
+export class VitalClient extends VitalPhase8ClientBase {
   private readonly authHealth = createAuthHealthMethods(this.transport);
   private readonly fitnessNutrition = createFitnessNutritionMethods(this.transport);
-  private readonly socialPlatform = createSocialPlatformMethods(this.transport);
-
-  getBaseUrl = () => this.transport.getBaseUrl();
-  setBaseUrl = (url: string) => this.transport.setBaseUrl(url);
-  setToken = (token: string | null) => this.transport.setToken(token);
-  setRefreshToken = (token: string | null) => this.transport.setRefreshToken(token);
-  setAuthHandlers = (handlers: AuthLifecycleHandlers) => this.transport.setAuthHandlers(handlers);
-  request = <T>(path: string, init?: RequestInit) => this.transport.request<T>(path, init);
 
   register = this.authHealth.register;
   login = this.authHealth.login;
@@ -215,8 +201,6 @@ export class VitalClient {
   getFlexCards = this.socialPlatform.getFlexCards;
   createFlexCard = this.socialPlatform.createFlexCard;
   getWidgetSnapshot = this.socialPlatform.getWidgetSnapshot;
-  getSubscription = this.socialPlatform.getSubscription;
-  getPlans = this.socialPlatform.getPlans;
   getFeatureFlags = this.socialPlatform.getFeatureFlags;
   exportMyData = this.socialPlatform.exportMyData;
   deleteMyAccount = this.socialPlatform.deleteMyAccount;

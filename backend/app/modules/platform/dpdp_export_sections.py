@@ -21,6 +21,9 @@ from app.modules.platform.dpdp_export_fitness import build_fitness_recovery_expo
 from app.modules.platform.dpdp_export_gamification import (
     build_gamification_and_notifications_export_sections,
 )
+from app.modules.platform.dpdp_export_marketplace import (
+    build_marketplace_and_billing_export_sections,
+)
 from app.modules.platform.dpdp_export_social import build_social_export_sections
 from app.modules.platform.models import Subscription
 
@@ -184,8 +187,14 @@ def build_secondary_export_sections(db: Session, user_id: str) -> dict[str, Any]
             {
                 "plan_code": sub.plan_code,
                 "provider": sub.provider,
+                "provider_subscription_id": sub.provider_subscription_id,
+                "billing_period": sub.billing_period,
                 "status": sub.status,
                 "price_inr": sub.price_inr,
+                "cancel_at_period_end": sub.cancel_at_period_end,
+                "started_at": format_utc_iso(sub.started_at),
+                "trial_end": format_utc_iso(sub.trial_end),
+                "grace_period_end": format_utc_iso(sub.grace_period_end),
                 "current_period_end": format_utc_iso(sub.current_period_end),
             }
             if sub
@@ -196,4 +205,5 @@ def build_secondary_export_sections(db: Session, user_id: str) -> dict[str, Any]
         **build_fitness_recovery_export_sections(db, user_id),
         **build_social_export_sections(db, user_id),
         **build_gamification_and_notifications_export_sections(db, user_id),
+        **build_marketplace_and_billing_export_sections(db, user_id),
     }

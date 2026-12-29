@@ -21,6 +21,246 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/commerce/coaches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Coaches
+         * @description List Coach Marketplace KYC applications and verification status.
+         */
+        get: operations["list_coaches_api_v1_admin_commerce_coaches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/commerce/coaches/{coach_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Coach
+         * @description Verify, reject, or suspend a coach KYC profile and approve pending credentials.
+         */
+        post: operations["review_coach_api_v1_admin_commerce_coaches__coach_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/commerce/enrollments/{enrollment_id}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refund Enrollment
+         * @description Refund a settled enrollment, reversing ledger balances and voiding pending payouts.
+         */
+        post: operations["refund_enrollment_api_v1_admin_commerce_enrollments__enrollment_id__refund_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/commerce/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Invoices
+         * @description List GST invoices (SAC 999293) issued for coaching enrollments.
+         */
+        get: operations["list_invoices_api_v1_admin_commerce_invoices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/commerce/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ledger
+         * @description Inspect double-entry integer-paise ledger entries and global balance invariant.
+         */
+        get: operations["list_ledger_api_v1_admin_commerce_ledger_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/commerce/ledger/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Ledger Csv Route
+         * @description Export double-entry ledger entries as formula-injection-sanitized CSV.
+         */
+        get: operations["export_ledger_csv_route_api_v1_admin_commerce_ledger_export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/commerce/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Offers
+         * @description List marketplace coaching offers for admin moderation.
+         */
+        get: operations["list_offers_api_v1_admin_commerce_offers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/commerce/offers/{offer_id}/moderate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Moderate Offer
+         * @description Approve, flag, or suspend a marketplace offer.
+         */
+        post: operations["moderate_offer_api_v1_admin_commerce_offers__offer_id__moderate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/commerce/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Payouts
+         * @description List staged T+7 and settled coach payouts.
+         */
+        get: operations["list_payouts_api_v1_admin_commerce_payouts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/commerce/payouts/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Payouts Csv Route
+         * @description Export coach payouts as formula-injection-sanitized CSV.
+         */
+        get: operations["export_payouts_csv_route_api_v1_admin_commerce_payouts_export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/commerce/payouts/{payout_id}/action": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Action Payout
+         * @description Release (settling balanced ledger entries) or hold a pending coach payout.
+         */
+        post: operations["action_payout_api_v1_admin_commerce_payouts__payout_id__action_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/commerce/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ledger Reconciliation
+         * @description Run double-entry ledger, enrollment, payment transaction, and payout reconciliation.
+         */
+        get: operations["ledger_reconciliation_api_v1_admin_commerce_reconciliation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/feature-flags/{key}": {
         parameters: {
             query?: never;
@@ -355,6 +595,126 @@ export interface paths {
         put?: never;
         /** Register */
         post: operations["register_api_v1_auth_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coach-hub/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Clients
+         * @description List coach's enrolled clients and active ConsentGrant scopes (never ungranted health data).
+         */
+        get: operations["list_clients_api_v1_coach_hub_clients_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coach-hub/clients/{enrollment_id}/message-meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Message Meta
+         * @description Record explicit AI attribution and safety-filter metadata for a coaching message.
+         */
+        post: operations["create_message_meta_api_v1_coach_hub_clients__enrollment_id__message_meta_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coach-hub/clients/{enrollment_id}/push-program": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Push Program
+         * @description Push a structured coaching program to an enrolled client and emit COACH_PROGRAM_PUSHED.
+         */
+        post: operations["push_program_api_v1_coach_hub_clients__enrollment_id__push_program_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coach-hub/clients/{enrollment_id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Client Summary
+         * @description Return ONLY consented client sections (403 consent_grant_required if ungranted).
+         */
+        get: operations["client_summary_api_v1_coach_hub_clients__enrollment_id__summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coach-hub/clients/{enrollment_id}/vita-assist-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Vita Assist Draft
+         * @description Generate a VITA Coach Assist check-in draft over consented scopes with explicit AI attribution.
+         */
+        post: operations["vita_assist_draft_api_v1_coach_hub_clients__enrollment_id__vita_assist_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coach-hub/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Coach Earnings
+         * @description Return verified coach earnings summary, India tax withholdings, payouts, and GST invoices.
+         */
+        get: operations["coach_earnings_api_v1_coach_hub_earnings_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1246,6 +1606,250 @@ export interface paths {
         put?: never;
         /** Reset Targets */
         post: operations["reset_targets_api_v1_health_targets_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/coaches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Coaches
+         * @description List verified coaches for ethical marketplace discovery.
+         */
+        get: operations["list_coaches_api_v1_marketplace_coaches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/coaches/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply As Coach
+         * @description Submit or update Coach Marketplace KYC application with masked PAN and Seller Disclosures.
+         */
+        post: operations["apply_as_coach_api_v1_marketplace_coaches_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/coaches/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Credential
+         * @description Upload credential proof (multipart file or base64 JSON) into private evidence storage.
+         */
+        post: operations["upload_credential_api_v1_marketplace_coaches_credentials_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/coaches/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Coach Application
+         * @description Return authenticated user's coach KYC application and credentials.
+         */
+        get: operations["my_coach_application_api_v1_marketplace_coaches_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/coaches/{coach_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Coach Detail
+         * @description Return verified coach storefront, seller disclosures, active offers, and verified reviews.
+         */
+        get: operations["coach_detail_api_v1_marketplace_coaches__coach_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/consents/{grant_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke Consent
+         * @description Immediately revoke a Coach Pass ConsentGrant in one tap.
+         */
+        post: operations["revoke_consent_api_v1_marketplace_consents__grant_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/enrollments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Enrollment
+         * @description Enroll an 18+ adult user in a coaching offer idempotently with unticked default ConsentGrant.
+         */
+        post: operations["create_enrollment_api_v1_marketplace_enrollments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/enrollments/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Enrollments
+         * @description List current user's coaching enrollments and Coach Pass consent states.
+         */
+        get: operations["get_my_enrollments_api_v1_marketplace_enrollments_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/enrollments/{enrollment_id}/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Enrollment Consent
+         * @description Grant or update time-bound, scope-limited Coach Pass data consent.
+         */
+        put: operations["update_enrollment_consent_api_v1_marketplace_enrollments__enrollment_id__consent_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Offers
+         * @description Search active marketplace offers with verified coach and zero-supplement guarantees.
+         */
+        get: operations["list_offers_api_v1_marketplace_offers_get"];
+        put?: never;
+        /**
+         * Publish Offer
+         * @description Publish a structured coaching offer (requires verified coach and MNT dietitian gate if applicable).
+         */
+        post: operations["publish_offer_api_v1_marketplace_offers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Review
+         * @description Submit a verified-client rating and review tied to an active/completed enrollment.
+         */
+        post: operations["submit_review_api_v1_marketplace_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/marketplace/seed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Seed Marketplace Demo
+         * @description Idempotently seed clearly labeled demo coaches & offers outside production.
+         */
+        post: operations["seed_marketplace_demo_api_v1_marketplace_seed_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3048,8 +3652,91 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Activate Plan */
+        /**
+         * Activate Plan
+         * @description Explicitly gated dev-test self-serve plan activation.
+         */
         post: operations["activate_plan_api_v1_subscriptions_activate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel My Subscription
+         * @description Calm 2-tap cancellation preserving access through current_period_end.
+         */
+        post: operations["cancel_my_subscription_api_v1_subscriptions_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Checkout Subscription
+         * @description Initiate multi-rail subscription checkout idempotently (gated by billing_checkout flag).
+         */
+        post: operations["checkout_subscription_api_v1_subscriptions_checkout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/checkout/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Subscription Checkout
+         * @description Confirm and settle a sandbox or Razorpay checkout session idempotently.
+         */
+        post: operations["confirm_subscription_checkout_api_v1_subscriptions_checkout_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/entitlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Entitlements
+         * @description Return canonical server-resolved entitlements and active DB Entitlement records.
+         */
+        get: operations["my_entitlements_api_v1_subscriptions_entitlements_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3063,7 +3750,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** My Subscription */
+        /**
+         * My Subscription
+         * @description Return active subscription state, server entitlements, grace period, and billing rail.
+         */
         get: operations["my_subscription_api_v1_subscriptions_me_get"];
         put?: never;
         post?: never;
@@ -3080,10 +3770,33 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Plans */
+        /**
+         * List Plans
+         * @description Return DB-seeded Plan list and backward-compatible plans dictionary.
+         */
         get: operations["list_plans_api_v1_subscriptions_plans_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore My Subscription
+         * @description Idempotently restore an active non-expired paid subscription and sync entitlements.
+         */
+        post: operations["restore_my_subscription_api_v1_subscriptions_restore_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3323,7 +4036,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Razorpay Webhook */
+        /**
+         * Razorpay Webhook
+         * @description Verify and process Razorpay webhook events idempotently.
+         */
         post: operations["razorpay_webhook_api_v1_webhooks_razorpay_post"];
         delete?: never;
         options?: never;
@@ -3340,7 +4056,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Revenuecat Webhook */
+        /**
+         * Revenuecat Webhook
+         * @description Verify and process RevenueCat webhook events idempotently.
+         */
         post: operations["revenuecat_webhook_api_v1_webhooks_revenuecat_post"];
         delete?: never;
         options?: never;
@@ -3828,6 +4547,16 @@ export interface components {
              */
             utensil_preset: string;
         };
+        /** CancelSubscriptionRequest */
+        CancelSubscriptionRequest: {
+            /**
+             * Confirm
+             * @default true
+             */
+            confirm: boolean;
+            /** Reason */
+            reason?: string | null;
+        };
         /** CaptureSessionCreateRequest */
         CaptureSessionCreateRequest: {
             /** Activity Type */
@@ -3891,6 +4620,51 @@ export interface components {
             /** New Password */
             new_password: string;
         };
+        /** CheckoutConfirmRequest */
+        CheckoutConfirmRequest: {
+            /** Confirm Token */
+            confirm_token?: string | null;
+            /**
+             * Discount Tier
+             * @default none
+             * @enum {string}
+             */
+            discount_tier: "none" | "student";
+            /** Order Id */
+            order_id: string;
+            /** Payment Id */
+            payment_id?: string | null;
+            /**
+             * Plan Code
+             * @enum {string}
+             */
+            plan_code: "plus" | "pro" | "plus_annual";
+            /** Provider */
+            provider?: ("sandbox" | "razorpay") | null;
+            /** Signature */
+            signature?: string | null;
+        };
+        /** CheckoutRequest */
+        CheckoutRequest: {
+            /**
+             * Complete Sandbox Now
+             * @default false
+             */
+            complete_sandbox_now: boolean;
+            /**
+             * Discount Tier
+             * @default none
+             * @enum {string}
+             */
+            discount_tier: "none" | "student";
+            /**
+             * Plan Code
+             * @enum {string}
+             */
+            plan_code: "free" | "plus" | "pro" | "plus_annual";
+            /** Provider */
+            provider?: ("sandbox" | "razorpay" | "revenuecat") | null;
+        };
         /** CleanPlateLogRequest */
         CleanPlateLogRequest: {
             /**
@@ -3911,6 +4685,85 @@ export interface components {
             payload?: {
                 [key: string]: unknown;
             };
+        };
+        /** CoachApplyRequest */
+        CoachApplyRequest: {
+            /**
+             * Bio
+             * @default
+             */
+            bio: string;
+            /** City */
+            city?: string | null;
+            /**
+             * Country
+             * @default IN
+             */
+            country: string;
+            /** Credentials */
+            credentials?: components["schemas"]["CoachCredentialInput"][];
+            /** Display Name */
+            display_name: string;
+            /** Grievance Contact Email */
+            grievance_contact_email?: string | null;
+            /** Gstin */
+            gstin?: string | null;
+            /**
+             * Headline
+             * @default
+             */
+            headline: string;
+            /**
+             * Is Accepting Clients
+             * @default true
+             */
+            is_accepting_clients: boolean;
+            /** Languages */
+            languages?: string[];
+            /** Legal Name */
+            legal_name: string;
+            /** Pan Number */
+            pan_number?: string | null;
+            /**
+             * Scope Acknowledged
+             * @default true
+             */
+            scope_acknowledged: boolean;
+            /** Slug */
+            slug?: string | null;
+            /** Specialties */
+            specialties?: string[];
+            /**
+             * Zero Supplements Pledge
+             * @default true
+             */
+            zero_supplements_pledge: boolean;
+        };
+        /** CoachCheckInDraftRequest */
+        CoachCheckInDraftRequest: {
+            /** Coach Prompt */
+            coach_prompt?: string | null;
+            /**
+             * Focus Area
+             * @default overall
+             * @enum {string}
+             */
+            focus_area: "overall" | "workouts" | "meals" | "recovery";
+        };
+        /** CoachCredentialInput */
+        CoachCredentialInput: {
+            /** Credential Number */
+            credential_number?: string | null;
+            /** Credential Type */
+            credential_type: string;
+            /** Document Storage Key */
+            document_storage_key?: string | null;
+            /** Issued Year */
+            issued_year?: number | null;
+            /** Issuer */
+            issuer: string;
+            /** Title */
+            title: string;
         };
         /** CoachFeedbackRequest */
         CoachFeedbackRequest: {
@@ -3936,6 +4789,33 @@ export interface components {
             /** Memory Value */
             memory_value: string;
         };
+        /** CoachMessageMetaRequest */
+        CoachMessageMetaRequest: {
+            /**
+             * Coach Edited
+             * @default false
+             */
+            coach_edited: boolean;
+            /** Content */
+            content: string;
+            /** Inbox Message Id */
+            inbox_message_id?: string | null;
+            /**
+             * Is Ai Assisted
+             * @default false
+             */
+            is_ai_assisted: boolean;
+            /**
+             * Message Kind
+             * @default check_in
+             * @enum {string}
+             */
+            message_kind: "check_in" | "program_push" | "vita_assist_draft" | "feedback";
+            /** Metadata */
+            metadata?: {
+                [key: string]: unknown;
+            };
+        };
         /** CoachMessageRequest */
         CoachMessageRequest: {
             /** Message */
@@ -3952,6 +4832,51 @@ export interface components {
             /** Vita Tone */
             vita_tone?: ("gentle" | "coach" | "hype" | "minimalist" | "direct" | "quiet") | null;
         };
+        /** CoachProgramPushRequest */
+        CoachProgramPushRequest: {
+            /**
+             * Is Ai Assisted
+             * @default false
+             */
+            is_ai_assisted: boolean;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Plan Kind
+             * @default workout
+             * @enum {string}
+             */
+            plan_kind: "workout" | "meal" | "habit" | "hybrid";
+            /** Plan Payload */
+            plan_payload?: {
+                [key: string]: unknown;
+            };
+            /** Title */
+            title: string;
+        };
+        /** CoachReviewRequest */
+        CoachReviewRequest: {
+            /**
+             * Approve Credentials
+             * @default true
+             */
+            approve_credentials: boolean;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "verified" | "rejected" | "suspended";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Pan Verified */
+            pan_verified?: boolean | null;
+        };
         /** CoachStreamRequest */
         CoachStreamRequest: {
             /** Message */
@@ -3963,6 +4888,20 @@ export interface components {
         CommentRequest: {
             /** Content */
             content: string;
+        };
+        /** ConsentGrantUpdateRequest */
+        ConsentGrantUpdateRequest: {
+            /**
+             * Duration Days
+             * @default 30
+             */
+            duration_days: number;
+            /** Granted */
+            granted: boolean;
+            /** Include Body Metrics */
+            include_body_metrics?: boolean | null;
+            /** Scopes */
+            scopes?: ("meals" | "workouts" | "measurements" | "checkins")[];
         };
         /** ConsentUpdateRequest */
         ConsentUpdateRequest: {
@@ -4098,6 +5037,30 @@ export interface components {
             platform: "ios" | "android" | "web";
             /** Push Token */
             push_token: string;
+        };
+        /** EnrollmentCheckoutRequest */
+        EnrollmentCheckoutRequest: {
+            /** Billing Rail */
+            billing_rail?: ("revenuecat_iap" | "razorpay_route" | "razorpay_subscriptions" | "google_play_ucb") | null;
+            /** Complete Now */
+            complete_now?: boolean | null;
+            /** Complete Sandbox Now */
+            complete_sandbox_now?: boolean | null;
+            /** Intake Answers */
+            intake_answers?: {
+                [key: string]: unknown;
+            };
+            /** Offer Id */
+            offer_id: string;
+            /** Offer Price Id */
+            offer_price_id?: string | null;
+            /** Provider */
+            provider?: ("sandbox" | "razorpay" | "revenuecat") | null;
+        };
+        /** EnrollmentRefundRequest */
+        EnrollmentRefundRequest: {
+            /** Reason */
+            reason: string;
         };
         /** EvidenceReviewRequest */
         EvidenceReviewRequest: {
@@ -4797,6 +5760,91 @@ export interface components {
             /** Workout Reminders */
             workout_reminders?: boolean | null;
         };
+        /** OfferCreateRequest */
+        OfferCreateRequest: {
+            /** Billing Rail */
+            billing_rail?: ("revenuecat_iap" | "razorpay_route" | "razorpay_subscriptions" | "google_play_ucb") | null;
+            /** Category */
+            category?: string | null;
+            /** Deliverables */
+            deliverables?: string[];
+            /**
+             * Duration Weeks
+             * @default 4
+             */
+            duration_weeks: number;
+            /**
+             * Max Active Clients
+             * @default 20
+             */
+            max_active_clients: number;
+            /**
+             * Modality
+             * @default hybrid
+             */
+            modality: string;
+            /**
+             * Offer Type
+             * @default coach_pass
+             * @enum {string}
+             */
+            offer_type: "coach_pass" | "crew" | "blueprint" | "sprint" | "session";
+            /** Prices */
+            prices: components["schemas"]["OfferPriceInput"][];
+            /**
+             * Refund Policy Summary
+             * @default 7-day transparent cancellation before first check-in
+             */
+            refund_policy_summary: string;
+            /**
+             * Specialty
+             * @default general_fitness
+             */
+            specialty: string;
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+            /** Tags */
+            tags?: string[];
+            /** Title */
+            title: string;
+        };
+        /** OfferModerateRequest */
+        OfferModerateRequest: {
+            /**
+             * Moderation Status
+             * @enum {string}
+             */
+            moderation_status: "approved" | "flagged" | "suspended";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** OfferPriceInput */
+        OfferPriceInput: {
+            /** Amount Paise */
+            amount_paise: number;
+            /**
+             * Billing Period
+             * @default monthly
+             * @enum {string}
+             */
+            billing_period: "one_time" | "weekly" | "monthly" | "program" | "annual";
+            /**
+             * Currency
+             * @default INR
+             */
+            currency: string;
+            /**
+             * Tax Inclusive
+             * @default true
+             */
+            tax_inclusive: boolean;
+        };
         /** OnboardingStageRequest */
         OnboardingStageRequest: {
             /** Data */
@@ -4814,6 +5862,19 @@ export interface components {
             stage: number;
             /** Step Key */
             step_key?: string | null;
+        };
+        /** PayoutActionRequest */
+        PayoutActionRequest: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "release" | "hold";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
         /** PlannedRecoveryDayRequest */
         PlannedRecoveryDayRequest: {
@@ -5044,6 +6105,18 @@ export interface components {
             protein_g_per_100g?: number | null;
             /** Resolution Note */
             resolution_note?: string | null;
+        };
+        /** ReviewCreateRequest */
+        ReviewCreateRequest: {
+            /**
+             * Comment
+             * @default
+             */
+            comment: string;
+            /** Enrollment Id */
+            enrollment_id: string;
+            /** Rating */
+            rating: number;
         };
         /** RhythmGoalUpdateRequest */
         RhythmGoalUpdateRequest: {
@@ -5592,6 +6665,392 @@ export interface components {
 export type $defs = Record<string, never>;
 export interface operations {
     ai_monitoring_metrics_api_v1_admin_ai_metrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    list_coaches_api_v1_admin_commerce_coaches_get: {
+        parameters: {
+            query?: {
+                verification_status?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_coach_api_v1_admin_commerce_coaches__coach_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                coach_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoachReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refund_enrollment_api_v1_admin_commerce_enrollments__enrollment_id__refund_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollmentRefundRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_invoices_api_v1_admin_commerce_invoices_get: {
+        parameters: {
+            query?: {
+                coach_id?: string | null;
+                status?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ledger_api_v1_admin_commerce_ledger_get: {
+        parameters: {
+            query?: {
+                account_code?: string | null;
+                journal_id?: string | null;
+                enrollment_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_ledger_csv_route_api_v1_admin_commerce_ledger_export_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    list_offers_api_v1_admin_commerce_offers_get: {
+        parameters: {
+            query?: {
+                moderation_status?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    moderate_offer_api_v1_admin_commerce_offers__offer_id__moderate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                offer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferModerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_payouts_api_v1_admin_commerce_payouts_get: {
+        parameters: {
+            query?: {
+                coach_id?: string | null;
+                status?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_payouts_csv_route_api_v1_admin_commerce_payouts_export_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    action_payout_api_v1_admin_commerce_payouts__payout_id__action_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payout_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ledger_reconciliation_api_v1_admin_commerce_reconciliation_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6258,6 +7717,194 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_clients_api_v1_coach_hub_clients_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    create_message_meta_api_v1_coach_hub_clients__enrollment_id__message_meta_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoachMessageMetaRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    push_program_api_v1_coach_hub_clients__enrollment_id__push_program_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoachProgramPushRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    client_summary_api_v1_coach_hub_clients__enrollment_id__summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    vita_assist_draft_api_v1_coach_hub_clients__enrollment_id__vita_assist_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CoachCheckInDraftRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    coach_earnings_api_v1_coach_hub_earnings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -7948,6 +9595,415 @@ export interface operations {
         };
     };
     reset_targets_api_v1_health_targets_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    list_coaches_api_v1_marketplace_coaches_get: {
+        parameters: {
+            query?: {
+                query?: string | null;
+                specialty?: string | null;
+                language?: string | null;
+                include_demo?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_as_coach_api_v1_marketplace_coaches_apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoachApplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_credential_api_v1_marketplace_coaches_credentials_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    my_coach_application_api_v1_marketplace_coaches_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    coach_detail_api_v1_marketplace_coaches__coach_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                coach_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_consent_api_v1_marketplace_consents__grant_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_enrollment_api_v1_marketplace_enrollments_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollmentCheckoutRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_enrollments_api_v1_marketplace_enrollments_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    update_enrollment_consent_api_v1_marketplace_enrollments__enrollment_id__consent_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentGrantUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_offers_api_v1_marketplace_offers_get: {
+        parameters: {
+            query?: {
+                query?: string | null;
+                category?: string | null;
+                offer_type?: string | null;
+                language?: string | null;
+                modality?: string | null;
+                max_price_inr?: number | null;
+                verified_only?: boolean;
+                include_demo?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_offer_api_v1_marketplace_offers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_review_api_v1_marketplace_reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seed_marketplace_demo_api_v1_marketplace_seed_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -11887,6 +13943,139 @@ export interface operations {
             };
         };
     };
+    cancel_my_subscription_api_v1_subscriptions_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CancelSubscriptionRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    checkout_subscription_api_v1_subscriptions_checkout_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_subscription_checkout_api_v1_subscriptions_checkout_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_entitlements_api_v1_subscriptions_entitlements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     my_subscription_api_v1_subscriptions_me_get: {
         parameters: {
             query?: never;
@@ -11927,6 +14116,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    restore_my_subscription_api_v1_subscriptions_restore_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

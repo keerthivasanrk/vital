@@ -12,10 +12,12 @@ from app.modules.identity.models import User
 from app.modules.identity.service import register_onboarding_stage_handler
 from app.modules.nutrition.models import Meal
 from app.modules.platform.admin_moderation_service import hide_reported_post_admin
+from app.modules.platform.billing_plans import PLANS_CATALOG, normalize_monthly_mrr_inr
 from app.modules.platform.billing_service import (
-    PLANS_CATALOG,
     activate_subscription,
     get_or_create_subscription,
+)
+from app.modules.platform.billing_webhooks import (
     process_razorpay_webhook,
     process_revenuecat_webhook,
 )
@@ -39,7 +41,7 @@ __all__ = [
 
 
 def get_admin_overview(db: Session) -> dict[str, Any]:
-    """Compile admin metrics across users, engagement, moderation, and commercial subscriptions."""
+    """Compile admin metrics across users, engagement, moderation, and normalized commercial MRR."""
     total_users = db.scalar(select(func.count(User.id))) or 0
     active_users = db.scalar(select(func.count(User.id)).where(User.is_active.is_(True))) or 0
     total_meals = db.scalar(select(func.count(Meal.id))) or 0
@@ -54,21 +56,16 @@ def get_admin_overview(db: Session) -> dict[str, Any]:
         )
         or 0
     )
-    paid_subs = (
-        db.scalar(
-            select(func.count(Subscription.id)).where(
-                Subscription.plan_code != "free", Subscription.status == "active"
-            )
+    active_rows = db.execute(
+        select(Subscription.plan_code, Subscription.billing_period, Subscription.price_inr).where(
+            Subscription.plan_code != "free",
+            Subscription.status.in_(("active", "grace_period")),
         )
-        or 0
-    )
-    total_mrr_inr = (
-        db.scalar(
-            select(func.coalesce(func.sum(Subscription.price_inr), 0)).where(
-                Subscription.status == "active"
-            )
-        )
-        or 0
+    ).all()
+    paid_subs = len(active_rows)
+    total_mrr_inr = sum(
+        normalize_monthly_mrr_inr(plan_code=row[0], billing_period=row[1], price_inr=row[2])
+        for row in active_rows
     )
 
     return {

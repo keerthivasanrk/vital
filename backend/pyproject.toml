@@ -37,3 +37,9 @@ name = "Prevent circular identity <-> health coupling"
 type = "forbidden"
 source_modules = ["app.modules.identity"]
 forbidden_modules = ["app.modules.health"]
+
+[[tool.importlinter.contracts]]
+name = "Keep platform -> marketplace strictly one-way for DPDP"
+type = "forbidden"
+source_modules = ["app.modules.marketplace"]
+forbidden_modules = ["app.modules.platform"]

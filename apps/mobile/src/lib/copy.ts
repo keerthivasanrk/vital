@@ -229,3 +229,4 @@ export const formatPreviewStatus = createEnumFormatter(PREVIEW_STATUS_LABELS);
 export const formatProviderMode = createEnumFormatter(PROVIDER_MODE_LABELS);
 export * from "@/src/lib/copyLabelsPhase6";
 export * from "@/src/lib/copyLabelsPhase7";
+export * from "@/src/lib/copyLabelsPhase8";

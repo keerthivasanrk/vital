@@ -7,6 +7,7 @@ import { FeatureFlagsCard } from "@/components/FeatureFlagsCard";
 import { FoodModerationCard } from "@/components/FoodModerationCard";
 import { OverviewCards } from "@/components/OverviewCards";
 import { Phase7OpsSection } from "@/components/Phase7OpsSection";
+import { Phase8CommerceSection } from "@/components/Phase8CommerceSection";
 import { SocialModerationSection } from "@/components/SocialModerationSection";
 import { useAdminDashboard } from "@/hooks/useAdminDashboard";
 
@@ -38,6 +39,7 @@ export default function AdminDashboardPage() {
     fraudSignalTypeFilter,
     phase7Error,
     isLoadingPhase7,
+    phase8,
     isAuthenticating,
     isLoading,
     pendingActionKey,
@@ -68,7 +70,7 @@ export default function AdminDashboardPage() {
         <div>
           <h1 className="page-title">VITAL Admin Operations</h1>
           <p className="page-subtitle">
-            Verification Review · Content Moderation · AI Monitoring · Feature Governance
+            Verification Review · Content Moderation · Coach KYC &amp; Commerce · Feature Governance
           </p>
         </div>
         {sessionUser && (
@@ -108,7 +110,7 @@ export default function AdminDashboardPage() {
           {!isAdmin && (
             <div className="card" style={{ marginBottom: 18 }}>
               <span className="card-meta">
-                Moderator scope active: overview KPIs, AI metrics, notification ops, and feature flag kill-switches are restricted to admin accounts.
+                Moderator scope active: overview KPIs, AI metrics, notification ops, coach/finance commerce ops, and feature flag kill-switches are restricted to admin accounts.
               </span>
             </div>
           )}
@@ -160,6 +162,13 @@ export default function AdminDashboardPage() {
             onAcknowledgeFraudSignal={handleAcknowledgeFraudSignal}
             onChangeFraudFilter={handleFraudFilterChange}
             onChangeFraudTypeFilter={handleFraudSignalTypeChange}
+          />
+
+          <Phase8CommerceSection
+            isAdmin={isAdmin}
+            isLoading={isLoading}
+            pendingKey={pendingActionKey}
+            phase8={phase8}
           />
 
           <SocialModerationSection

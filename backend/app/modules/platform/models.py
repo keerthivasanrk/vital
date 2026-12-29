@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, JSONVariant, new_uuid, utcnow
 from app.core.feature_flags import FeatureFlag  # noqa: F401 - re-export FeatureFlag model
+from app.modules.platform.models_billing import Entitlement, PaymentEvent, Plan  # noqa: F401
 from app.modules.platform.models_notifications import NotificationDeliveryLog  # noqa: F401
 
 
@@ -81,9 +82,20 @@ class Subscription(Base):
     )
     plan_code: Mapped[str] = mapped_column(String(32), nullable=False, default="free")
     provider: Mapped[str] = mapped_column(String(32), nullable=False, default="internal")
+    provider_subscription_id: Mapped[str | None] = mapped_column(
+        String(128), nullable=True, index=True
+    )
+    provider_customer_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    billing_period: Mapped[str] = mapped_column(String(24), nullable=False, default="monthly")
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="active")
     price_inr: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     entitlements: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
+    cancel_at_period_end: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    trial_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    grace_period_end: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     current_period_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow
@@ -97,8 +109,16 @@ class PaymentTransaction(Base):
     user_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     provider: Mapped[str] = mapped_column(String(32), nullable=False)
     provider_payment_id: Mapped[str] = mapped_column(String(128), unique=True, nullable=False)
+    order_id: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
     plan_code: Mapped[str] = mapped_column(String(32), nullable=False)
     amount_inr: Mapped[int] = mapped_column(Integer, nullable=False)
+    currency: Mapped[str] = mapped_column(String(8), nullable=False, default="INR")
+    gross_amount_paise: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    tax_amount_paise: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    net_amount_paise: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    reference_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    reference_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    meta_json: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
     status: Mapped[str] = mapped_column(String(24), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 

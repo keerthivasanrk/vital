@@ -86,6 +86,52 @@ export function formatPortionRange(lowG: number, estG: number, highG: number): s
   return `~${Math.round(safeLow)}–${Math.round(safeHigh)} g`;
 }
 
+export interface Gst18Breakdown {
+  readonly subtotalPaise: number;
+  readonly gstPaise: number;
+  readonly totalPaise: number;
+  readonly taxInclusive: boolean;
+}
+
+export function formatInrFromPaise(
+  paise: number,
+  options?: { readonly showDecimals?: boolean }
+): string {
+  const safePaise = Math.round(finiteOr(paise, 0));
+  const rupees = Math.abs(safePaise) / 100;
+  const hasFraction = safePaise % 100 !== 0;
+  const decimals = options?.showDecimals ? 2 : hasFraction ? 2 : 0;
+  const formatted = new Intl.NumberFormat("en-IN", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(rupees);
+  return safePaise < 0 ? `-₹${formatted}` : `₹${formatted}`;
+}
+
+export function computeGst18Breakdown(
+  amountPaise: number,
+  taxInclusive = true
+): Gst18Breakdown {
+  const gstRateBps = 1800;
+  const safePaise = Math.max(0, Math.round(finiteOr(amountPaise, 0)));
+  if (taxInclusive) {
+    const subtotalPaise = Math.round((safePaise * 10_000) / (10_000 + gstRateBps));
+    return {
+      subtotalPaise,
+      gstPaise: safePaise - subtotalPaise,
+      totalPaise: safePaise,
+      taxInclusive: true,
+    };
+  }
+  const gstPaise = Math.floor((safePaise * gstRateBps) / 10_000);
+  return {
+    subtotalPaise: safePaise,
+    gstPaise,
+    totalPaise: safePaise + gstPaise,
+    taxInclusive: false,
+  };
+}
+
 export function scalePortionCandidate(
   candidate: PortionCandidate,
   deltaG: number

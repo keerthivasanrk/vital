@@ -580,6 +580,29 @@
         "title": "BowlEstimateRequest",
         "type": "object"
       },
+      "CancelSubscriptionRequest": {
+        "properties": {
+          "confirm": {
+            "default": true,
+            "title": "Confirm",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 240,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "CancelSubscriptionRequest",
+        "type": "object"
+      },
       "CaptureSessionCreateRequest": {
         "properties": {
           "activity_type": {
@@ -732,6 +755,140 @@
         "title": "ChangePasswordRequest",
         "type": "object"
       },
+      "CheckoutConfirmRequest": {
+        "properties": {
+          "confirm_token": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirm Token"
+          },
+          "discount_tier": {
+            "default": "none",
+            "enum": [
+              "none",
+              "student"
+            ],
+            "title": "Discount Tier",
+            "type": "string"
+          },
+          "order_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Order Id",
+            "type": "string"
+          },
+          "payment_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Id"
+          },
+          "plan_code": {
+            "enum": [
+              "plus",
+              "pro",
+              "plus_annual"
+            ],
+            "title": "Plan Code",
+            "type": "string"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sandbox",
+                  "razorpay"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "signature": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature"
+          }
+        },
+        "required": [
+          "order_id",
+          "plan_code"
+        ],
+        "title": "CheckoutConfirmRequest",
+        "type": "object"
+      },
+      "CheckoutRequest": {
+        "properties": {
+          "complete_sandbox_now": {
+            "default": false,
+            "title": "Complete Sandbox Now",
+            "type": "boolean"
+          },
+          "discount_tier": {
+            "default": "none",
+            "enum": [
+              "none",
+              "student"
+            ],
+            "title": "Discount Tier",
+            "type": "string"
+          },
+          "plan_code": {
+            "enum": [
+              "free",
+              "plus",
+              "pro",
+              "plus_annual"
+            ],
+            "title": "Plan Code",
+            "type": "string"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sandbox",
+                  "razorpay",
+                  "revenuecat"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          }
+        },
+        "required": [
+          "plan_code"
+        ],
+        "title": "CheckoutRequest",
+        "type": "object"
+      },
       "CleanPlateLogRequest": {
         "properties": {
           "completed": {
@@ -783,6 +940,243 @@
           "action_type"
         ],
         "title": "CoachActionExecuteRequest",
+        "type": "object"
+      },
+      "CoachApplyRequest": {
+        "properties": {
+          "bio": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Bio",
+            "type": "string"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country": {
+            "default": "IN",
+            "maxLength": 8,
+            "minLength": 2,
+            "title": "Country",
+            "type": "string"
+          },
+          "credentials": {
+            "items": {
+              "$ref": "#/components/schemas/CoachCredentialInput"
+            },
+            "maxItems": 10,
+            "title": "Credentials",
+            "type": "array"
+          },
+          "display_name": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "grievance_contact_email": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grievance Contact Email"
+          },
+          "gstin": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gstin"
+          },
+          "headline": {
+            "default": "",
+            "maxLength": 180,
+            "title": "Headline",
+            "type": "string"
+          },
+          "is_accepting_clients": {
+            "default": true,
+            "title": "Is Accepting Clients",
+            "type": "boolean"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Languages",
+            "type": "array"
+          },
+          "legal_name": {
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Legal Name",
+            "type": "string"
+          },
+          "pan_number": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "minLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pan Number"
+          },
+          "scope_acknowledged": {
+            "default": true,
+            "title": "Scope Acknowledged",
+            "type": "boolean"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "specialties": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Specialties",
+            "type": "array"
+          },
+          "zero_supplements_pledge": {
+            "default": true,
+            "title": "Zero Supplements Pledge",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "display_name",
+          "legal_name"
+        ],
+        "title": "CoachApplyRequest",
+        "type": "object"
+      },
+      "CoachCheckInDraftRequest": {
+        "properties": {
+          "coach_prompt": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coach Prompt"
+          },
+          "focus_area": {
+            "default": "overall",
+            "enum": [
+              "overall",
+              "workouts",
+              "meals",
+              "recovery"
+            ],
+            "title": "Focus Area",
+            "type": "string"
+          }
+        },
+        "title": "CoachCheckInDraftRequest",
+        "type": "object"
+      },
+      "CoachCredentialInput": {
+        "properties": {
+          "credential_number": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Number"
+          },
+          "credential_type": {
+            "maxLength": 48,
+            "minLength": 2,
+            "title": "Credential Type",
+            "type": "string"
+          },
+          "document_storage_key": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Storage Key"
+          },
+          "issued_year": {
+            "anyOf": [
+              {
+                "maximum": 2035.0,
+                "minimum": 1960.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued Year"
+          },
+          "issuer": {
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Issuer",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "credential_type",
+          "title",
+          "issuer"
+        ],
+        "title": "CoachCredentialInput",
         "type": "object"
       },
       "CoachFeedbackRequest": {
@@ -855,6 +1249,58 @@
           "memory_value"
         ],
         "title": "CoachMemoryUpdateRequest",
+        "type": "object"
+      },
+      "CoachMessageMetaRequest": {
+        "properties": {
+          "coach_edited": {
+            "default": false,
+            "title": "Coach Edited",
+            "type": "boolean"
+          },
+          "content": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "inbox_message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inbox Message Id"
+          },
+          "is_ai_assisted": {
+            "default": false,
+            "title": "Is Ai Assisted",
+            "type": "boolean"
+          },
+          "message_kind": {
+            "default": "check_in",
+            "enum": [
+              "check_in",
+              "program_push",
+              "vita_assist_draft",
+              "feedback"
+            ],
+            "title": "Message Kind",
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "title": "Metadata",
+            "type": "object"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "title": "CoachMessageMetaRequest",
         "type": "object"
       },
       "CoachMessageRequest": {
@@ -938,6 +1384,88 @@
         "title": "CoachPreferencesUpdateRequest",
         "type": "object"
       },
+      "CoachProgramPushRequest": {
+        "properties": {
+          "is_ai_assisted": {
+            "default": false,
+            "title": "Is Ai Assisted",
+            "type": "boolean"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Note",
+            "type": "string"
+          },
+          "plan_kind": {
+            "default": "workout",
+            "enum": [
+              "workout",
+              "meal",
+              "habit",
+              "hybrid"
+            ],
+            "title": "Plan Kind",
+            "type": "string"
+          },
+          "plan_payload": {
+            "additionalProperties": true,
+            "title": "Plan Payload",
+            "type": "object"
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "CoachProgramPushRequest",
+        "type": "object"
+      },
+      "CoachReviewRequest": {
+        "properties": {
+          "approve_credentials": {
+            "default": true,
+            "title": "Approve Credentials",
+            "type": "boolean"
+          },
+          "decision": {
+            "enum": [
+              "verified",
+              "rejected",
+              "suspended"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Note",
+            "type": "string"
+          },
+          "pan_verified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pan Verified"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "CoachReviewRequest",
+        "type": "object"
+      },
       "CoachStreamRequest": {
         "properties": {
           "message": {
@@ -977,6 +1505,51 @@
           "content"
         ],
         "title": "CommentRequest",
+        "type": "object"
+      },
+      "ConsentGrantUpdateRequest": {
+        "properties": {
+          "duration_days": {
+            "default": 30,
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Duration Days",
+            "type": "integer"
+          },
+          "granted": {
+            "title": "Granted",
+            "type": "boolean"
+          },
+          "include_body_metrics": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include Body Metrics"
+          },
+          "scopes": {
+            "items": {
+              "enum": [
+                "meals",
+                "workouts",
+                "measurements",
+                "checkins"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Scopes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "granted"
+        ],
+        "title": "ConsentGrantUpdateRequest",
         "type": "object"
       },
       "ConsentUpdateRequest": {
@@ -1390,6 +1963,108 @@
           "push_token"
         ],
         "title": "DeviceRegisterRequest",
+        "type": "object"
+      },
+      "EnrollmentCheckoutRequest": {
+        "properties": {
+          "billing_rail": {
+            "anyOf": [
+              {
+                "enum": [
+                  "revenuecat_iap",
+                  "razorpay_route",
+                  "razorpay_subscriptions",
+                  "google_play_ucb"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billing Rail"
+          },
+          "complete_now": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complete Now"
+          },
+          "complete_sandbox_now": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complete Sandbox Now"
+          },
+          "intake_answers": {
+            "additionalProperties": true,
+            "title": "Intake Answers",
+            "type": "object"
+          },
+          "offer_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Offer Id",
+            "type": "string"
+          },
+          "offer_price_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Price Id"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sandbox",
+                  "razorpay",
+                  "revenuecat"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          }
+        },
+        "required": [
+          "offer_id"
+        ],
+        "title": "EnrollmentCheckoutRequest",
+        "type": "object"
+      },
+      "EnrollmentRefundRequest": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "EnrollmentRefundRequest",
         "type": "object"
       },
       "EvidenceReviewRequest": {
@@ -3542,6 +4217,190 @@
         "title": "NotificationPrefUpdateV2",
         "type": "object"
       },
+      "OfferCreateRequest": {
+        "properties": {
+          "billing_rail": {
+            "anyOf": [
+              {
+                "enum": [
+                  "revenuecat_iap",
+                  "razorpay_route",
+                  "razorpay_subscriptions",
+                  "google_play_ucb"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billing Rail"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "deliverables": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Deliverables",
+            "type": "array"
+          },
+          "duration_weeks": {
+            "default": 4,
+            "maximum": 52.0,
+            "minimum": 1.0,
+            "title": "Duration Weeks",
+            "type": "integer"
+          },
+          "max_active_clients": {
+            "default": 20,
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Max Active Clients",
+            "type": "integer"
+          },
+          "modality": {
+            "default": "hybrid",
+            "maxLength": 32,
+            "title": "Modality",
+            "type": "string"
+          },
+          "offer_type": {
+            "default": "coach_pass",
+            "enum": [
+              "coach_pass",
+              "crew",
+              "blueprint",
+              "sprint",
+              "session"
+            ],
+            "title": "Offer Type",
+            "type": "string"
+          },
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/OfferPriceInput"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Prices",
+            "type": "array"
+          },
+          "refund_policy_summary": {
+            "default": "7-day transparent cancellation before first check-in",
+            "maxLength": 320,
+            "minLength": 5,
+            "title": "Refund Policy Summary",
+            "type": "string"
+          },
+          "specialty": {
+            "default": "general_fitness",
+            "maxLength": 48,
+            "title": "Specialty",
+            "type": "string"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Summary",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "prices"
+        ],
+        "title": "OfferCreateRequest",
+        "type": "object"
+      },
+      "OfferModerateRequest": {
+        "properties": {
+          "moderation_status": {
+            "enum": [
+              "approved",
+              "flagged",
+              "suspended"
+            ],
+            "title": "Moderation Status",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "moderation_status"
+        ],
+        "title": "OfferModerateRequest",
+        "type": "object"
+      },
+      "OfferPriceInput": {
+        "properties": {
+          "amount_paise": {
+            "maximum": 50000000.0,
+            "minimum": 100.0,
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "billing_period": {
+            "default": "monthly",
+            "enum": [
+              "one_time",
+              "weekly",
+              "monthly",
+              "program",
+              "annual"
+            ],
+            "title": "Billing Period",
+            "type": "string"
+          },
+          "currency": {
+            "default": "INR",
+            "maxLength": 8,
+            "minLength": 3,
+            "title": "Currency",
+            "type": "string"
+          },
+          "tax_inclusive": {
+            "default": true,
+            "title": "Tax Inclusive",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "amount_paise"
+        ],
+        "title": "OfferPriceInput",
+        "type": "object"
+      },
       "OnboardingStageRequest": {
         "properties": {
           "data": {
@@ -3588,6 +4447,29 @@
           "stage"
         ],
         "title": "OnboardingStageRequest",
+        "type": "object"
+      },
+      "PayoutActionRequest": {
+        "properties": {
+          "action": {
+            "enum": [
+              "release",
+              "hold"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "PayoutActionRequest",
         "type": "object"
       },
       "PlannedRecoveryDayRequest": {
@@ -4302,6 +5184,34 @@
           "action"
         ],
         "title": "ResolveFoodReportRequest",
+        "type": "object"
+      },
+      "ReviewCreateRequest": {
+        "properties": {
+          "comment": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Comment",
+            "type": "string"
+          },
+          "enrollment_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Enrollment Id",
+            "type": "string"
+          },
+          "rating": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Rating",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enrollment_id",
+          "rating"
+        ],
+        "title": "ReviewCreateRequest",
         "type": "object"
       },
       "RhythmGoalUpdateRequest": {
@@ -6225,6 +7135,759 @@
         ]
       }
     },
+    "/api/v1/admin/commerce/coaches": {
+      "get": {
+        "description": "List Coach Marketplace KYC applications and verification status.",
+        "operationId": "list_coaches_api_v1_admin_commerce_coaches_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "verification_status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 24,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verification Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Coaches Api V1 Admin Commerce Coaches Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Coaches",
+        "tags": [
+          "admin-commerce"
+        ]
+      }
+    },
+    "/api/v1/admin/commerce/coaches/{coach_id}/review": {
+      "post": {
+        "description": "Verify, reject, or suspend a coach KYC profile and approve pending credentials.",
+        "operationId": "review_coach_api_v1_admin_commerce_coaches__coach_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "coach_id",
+            "required": true,
+            "schema": {
+              "title": "Coach Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoachReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Review Coach Api V1 Admin Commerce Coaches  Coach Id  Review Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review Coach",
+        "tags": [
+          "admin-commerce"
+        ]
+      }
+    },
+    "/api/v1/admin/commerce/enrollments/{enrollment_id}/refund": {
+      "post": {
+        "description": "Refund a settled enrollment, reversing ledger balances and voiding pending payouts.",
+        "operationId": "refund_enrollment_api_v1_admin_commerce_enrollments__enrollment_id__refund_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "enrollment_id",
+            "required": true,
+            "schema": {
+              "title": "Enrollment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentRefundRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Refund Enrollment Api V1 Admin Commerce Enrollments  Enrollment Id  Refund Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Refund Enrollment",
+        "tags": [
+          "admin-commerce"
+        ]
+      }
+    },
+    "/api/v1/admin/commerce/invoices": {
+      "get": {
+        "description": "List GST invoices (SAC 999293) issued for coaching enrollments.",
+        "operationId": "list_invoices_api_v1_admin_commerce_invoices_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "coach_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Coach Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 24,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Invoices Api V1 Admin Commerce Invoices Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Invoices",
+        "tags": [
+          "admin-commerce"
+        ]
+      }
+    },
+    "/api/v1/admin/commerce/ledger": {
+      "get": {
+        "description": "Inspect double-entry integer-paise ledger entries and global balance invariant.",
+        "operationId": "list_ledger_api_v1_admin_commerce_ledger_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "account_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Account Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "journal_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Journal Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "enrollment_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Enrollment Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Ledger Api V1 Admin Commerce Ledger Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Ledger",
+        "tags": [
+          "admin-commerce"
+        ]
+      }
+    },
+    "/api/v1/admin/commerce/ledger/export.csv": {
+      "get": {
+        "description": "Export double-entry ledger entries as formula-injection-sanitized CSV.",
+        "operationId": "export_ledger_csv_route_api_v1_admin_commerce_ledger_export_csv_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Ledger Csv Route",
+        "tags": [
+          "admin-commerce"
+        ]
+      }
+    },
+    "/api/v1/admin/commerce/offers": {
+      "get": {
+        "description": "List marketplace coaching offers for admin moderation.",
+        "operationId": "list_offers_api_v1_admin_commerce_offers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "moderation_status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 24,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Moderation Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Offers Api V1 Admin Commerce Offers Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Offers",
+        "tags": [
+          "admin-commerce"
+        ]
+      }
+    },
+    "/api/v1/admin/commerce/offers/{offer_id}/moderate": {
+      "post": {
+        "description": "Approve, flag, or suspend a marketplace offer.",
+        "operationId": "moderate_offer_api_v1_admin_commerce_offers__offer_id__moderate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offer_id",
+            "required": true,
+            "schema": {
+              "title": "Offer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfferModerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Moderate Offer Api V1 Admin Commerce Offers  Offer Id  Moderate Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Moderate Offer",
+        "tags": [
+          "admin-commerce"
+        ]
+      }
+    },
+    "/api/v1/admin/commerce/payouts": {
+      "get": {
+        "description": "List staged T+7 and settled coach payouts.",
+        "operationId": "list_payouts_api_v1_admin_commerce_payouts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "coach_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Coach Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 24,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Payouts Api V1 Admin Commerce Payouts Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Payouts",
+        "tags": [
+          "admin-commerce"
+        ]
+      }
+    },
+    "/api/v1/admin/commerce/payouts/export.csv": {
+      "get": {
+        "description": "Export coach payouts as formula-injection-sanitized CSV.",
+        "operationId": "export_payouts_csv_route_api_v1_admin_commerce_payouts_export_csv_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Payouts Csv Route",
+        "tags": [
+          "admin-commerce"
+        ]
+      }
+    },
+    "/api/v1/admin/commerce/payouts/{payout_id}/action": {
+      "post": {
+        "description": "Release (settling balanced ledger entries) or hold a pending coach payout.",
+        "operationId": "action_payout_api_v1_admin_commerce_payouts__payout_id__action_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payout_id",
+            "required": true,
+            "schema": {
+              "title": "Payout Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayoutActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Action Payout Api V1 Admin Commerce Payouts  Payout Id  Action Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Action Payout",
+        "tags": [
+          "admin-commerce"
+        ]
+      }
+    },
+    "/api/v1/admin/commerce/reconciliation": {
+      "get": {
+        "description": "Run double-entry ledger, enrollment, payment transaction, and payout reconciliation.",
+        "operationId": "ledger_reconciliation_api_v1_admin_commerce_reconciliation_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ledger Reconciliation Api V1 Admin Commerce Reconciliation Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ledger Reconciliation",
+        "tags": [
+          "admin-commerce"
+        ]
+      }
+    },
     "/api/v1/admin/feature-flags/{key}": {
       "put": {
         "operationId": "update_feature_flag_api_v1_admin_feature_flags__key__put",
@@ -7272,6 +8935,301 @@
         "summary": "Register",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/coach-hub/clients": {
+      "get": {
+        "description": "List coach's enrolled clients and active ConsentGrant scopes (never ungranted health data).",
+        "operationId": "list_clients_api_v1_coach_hub_clients_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Clients Api V1 Coach Hub Clients Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Clients",
+        "tags": [
+          "coach-hub"
+        ]
+      }
+    },
+    "/api/v1/coach-hub/clients/{enrollment_id}/message-meta": {
+      "post": {
+        "description": "Record explicit AI attribution and safety-filter metadata for a coaching message.",
+        "operationId": "create_message_meta_api_v1_coach_hub_clients__enrollment_id__message_meta_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "enrollment_id",
+            "required": true,
+            "schema": {
+              "title": "Enrollment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoachMessageMetaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Message Meta Api V1 Coach Hub Clients  Enrollment Id  Message Meta Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Message Meta",
+        "tags": [
+          "coach-hub"
+        ]
+      }
+    },
+    "/api/v1/coach-hub/clients/{enrollment_id}/push-program": {
+      "post": {
+        "description": "Push a structured coaching program to an enrolled client and emit COACH_PROGRAM_PUSHED.",
+        "operationId": "push_program_api_v1_coach_hub_clients__enrollment_id__push_program_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "enrollment_id",
+            "required": true,
+            "schema": {
+              "title": "Enrollment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoachProgramPushRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Push Program Api V1 Coach Hub Clients  Enrollment Id  Push Program Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Push Program",
+        "tags": [
+          "coach-hub"
+        ]
+      }
+    },
+    "/api/v1/coach-hub/clients/{enrollment_id}/summary": {
+      "get": {
+        "description": "Return ONLY consented client sections (403 consent_grant_required if ungranted).",
+        "operationId": "client_summary_api_v1_coach_hub_clients__enrollment_id__summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "enrollment_id",
+            "required": true,
+            "schema": {
+              "title": "Enrollment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Client Summary Api V1 Coach Hub Clients  Enrollment Id  Summary Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Client Summary",
+        "tags": [
+          "coach-hub"
+        ]
+      }
+    },
+    "/api/v1/coach-hub/clients/{enrollment_id}/vita-assist-draft": {
+      "post": {
+        "description": "Generate a VITA Coach Assist check-in draft over consented scopes with explicit AI attribution.",
+        "operationId": "vita_assist_draft_api_v1_coach_hub_clients__enrollment_id__vita_assist_draft_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "enrollment_id",
+            "required": true,
+            "schema": {
+              "title": "Enrollment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CoachCheckInDraftRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Vita Assist Draft Api V1 Coach Hub Clients  Enrollment Id  Vita Assist Draft Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Vita Assist Draft",
+        "tags": [
+          "coach-hub"
+        ]
+      }
+    },
+    "/api/v1/coach-hub/earnings": {
+      "get": {
+        "description": "Return verified coach earnings summary, India tax withholdings, payouts, and GST invoices.",
+        "operationId": "coach_earnings_api_v1_coach_hub_earnings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Coach Earnings Api V1 Coach Hub Earnings Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Coach Earnings",
+        "tags": [
+          "coach-hub"
         ]
       }
     },
@@ -9689,6 +11647,745 @@
         "summary": "Reset Targets",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/marketplace/coaches": {
+      "get": {
+        "description": "List verified coaches for ethical marketplace discovery.",
+        "operationId": "list_coaches_api_v1_marketplace_coaches_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Query"
+            }
+          },
+          {
+            "in": "query",
+            "name": "specialty",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Specialty"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_demo",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Include Demo",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Coaches Api V1 Marketplace Coaches Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Coaches",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
+    "/api/v1/marketplace/coaches/apply": {
+      "post": {
+        "description": "Submit or update Coach Marketplace KYC application with masked PAN and Seller Disclosures.",
+        "operationId": "apply_as_coach_api_v1_marketplace_coaches_apply_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoachApplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Apply As Coach Api V1 Marketplace Coaches Apply Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply As Coach",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
+    "/api/v1/marketplace/coaches/credentials": {
+      "post": {
+        "description": "Upload credential proof (multipart file or base64 JSON) into private evidence storage.",
+        "operationId": "upload_credential_api_v1_marketplace_coaches_credentials_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Upload Credential Api V1 Marketplace Coaches Credentials Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Credential",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
+    "/api/v1/marketplace/coaches/me": {
+      "get": {
+        "description": "Return authenticated user's coach KYC application and credentials.",
+        "operationId": "my_coach_application_api_v1_marketplace_coaches_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response My Coach Application Api V1 Marketplace Coaches Me Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Coach Application",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
+    "/api/v1/marketplace/coaches/{coach_id}": {
+      "get": {
+        "description": "Return verified coach storefront, seller disclosures, active offers, and verified reviews.",
+        "operationId": "coach_detail_api_v1_marketplace_coaches__coach_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "coach_id",
+            "required": true,
+            "schema": {
+              "title": "Coach Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Coach Detail Api V1 Marketplace Coaches  Coach Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Coach Detail",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
+    "/api/v1/marketplace/consents/{grant_id}/revoke": {
+      "post": {
+        "description": "Immediately revoke a Coach Pass ConsentGrant in one tap.",
+        "operationId": "revoke_consent_api_v1_marketplace_consents__grant_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grant_id",
+            "required": true,
+            "schema": {
+              "title": "Grant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Revoke Consent Api V1 Marketplace Consents  Grant Id  Revoke Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke Consent",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
+    "/api/v1/marketplace/enrollments": {
+      "post": {
+        "description": "Enroll an 18+ adult user in a coaching offer idempotently with unticked default ConsentGrant.",
+        "operationId": "create_enrollment_api_v1_marketplace_enrollments_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentCheckoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Enrollment Api V1 Marketplace Enrollments Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Enrollment",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
+    "/api/v1/marketplace/enrollments/me": {
+      "get": {
+        "description": "List current user's coaching enrollments and Coach Pass consent states.",
+        "operationId": "get_my_enrollments_api_v1_marketplace_enrollments_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get My Enrollments Api V1 Marketplace Enrollments Me Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get My Enrollments",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
+    "/api/v1/marketplace/enrollments/{enrollment_id}/consent": {
+      "put": {
+        "description": "Grant or update time-bound, scope-limited Coach Pass data consent.",
+        "operationId": "update_enrollment_consent_api_v1_marketplace_enrollments__enrollment_id__consent_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "enrollment_id",
+            "required": true,
+            "schema": {
+              "title": "Enrollment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentGrantUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Update Enrollment Consent Api V1 Marketplace Enrollments  Enrollment Id  Consent Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Enrollment Consent",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
+    "/api/v1/marketplace/offers": {
+      "get": {
+        "description": "Search active marketplace offers with verified coach and zero-supplement guarantees.",
+        "operationId": "list_offers_api_v1_marketplace_offers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Query"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 48,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offer_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Offer Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          },
+          {
+            "in": "query",
+            "name": "modality",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Modality"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_price_inr",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 500000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Price Inr"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verified_only",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Verified Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_demo",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Include Demo",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Offers Api V1 Marketplace Offers Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Offers",
+        "tags": [
+          "marketplace"
+        ]
+      },
+      "post": {
+        "description": "Publish a structured coaching offer (requires verified coach and MNT dietitian gate if applicable).",
+        "operationId": "publish_offer_api_v1_marketplace_offers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfferCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Publish Offer Api V1 Marketplace Offers Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Publish Offer",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
+    "/api/v1/marketplace/reviews": {
+      "post": {
+        "description": "Submit a verified-client rating and review tied to an active/completed enrollment.",
+        "operationId": "submit_review_api_v1_marketplace_reviews_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Submit Review Api V1 Marketplace Reviews Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Review",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
+    "/api/v1/marketplace/seed": {
+      "post": {
+        "description": "Idempotently seed clearly labeled demo coaches & offers outside production.",
+        "operationId": "seed_marketplace_demo_api_v1_marketplace_seed_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Seed Marketplace Demo Api V1 Marketplace Seed Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Seed Marketplace Demo",
+        "tags": [
+          "marketplace"
         ]
       }
     },
@@ -15580,6 +18277,7 @@
     },
     "/api/v1/subscriptions/activate": {
       "post": {
+        "description": "Explicitly gated dev-test self-serve plan activation.",
         "operationId": "activate_plan_api_v1_subscriptions_activate_post",
         "parameters": [
           {
@@ -15644,8 +18342,246 @@
         ]
       }
     },
+    "/api/v1/subscriptions/cancel": {
+      "post": {
+        "description": "Calm 2-tap cancellation preserving access through current_period_end.",
+        "operationId": "cancel_my_subscription_api_v1_subscriptions_cancel_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CancelSubscriptionRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Cancel My Subscription Api V1 Subscriptions Cancel Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel My Subscription",
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/checkout": {
+      "post": {
+        "description": "Initiate multi-rail subscription checkout idempotently (gated by billing_checkout flag).",
+        "operationId": "checkout_subscription_api_v1_subscriptions_checkout_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Checkout Subscription Api V1 Subscriptions Checkout Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Checkout Subscription",
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/checkout/confirm": {
+      "post": {
+        "description": "Confirm and settle a sandbox or Razorpay checkout session idempotently.",
+        "operationId": "confirm_subscription_checkout_api_v1_subscriptions_checkout_confirm_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Confirm Subscription Checkout Api V1 Subscriptions Checkout Confirm Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm Subscription Checkout",
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/entitlements": {
+      "get": {
+        "description": "Return canonical server-resolved entitlements and active DB Entitlement records.",
+        "operationId": "my_entitlements_api_v1_subscriptions_entitlements_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response My Entitlements Api V1 Subscriptions Entitlements Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Entitlements",
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
     "/api/v1/subscriptions/me": {
       "get": {
+        "description": "Return active subscription state, server entitlements, grace period, and billing rail.",
         "operationId": "my_subscription_api_v1_subscriptions_me_get",
         "responses": {
           "200": {
@@ -15674,6 +18610,7 @@
     },
     "/api/v1/subscriptions/plans": {
       "get": {
+        "description": "Return DB-seeded Plan list and backward-compatible plans dictionary.",
         "operationId": "list_plans_api_v1_subscriptions_plans_get",
         "responses": {
           "200": {
@@ -15690,6 +18627,63 @@
           }
         },
         "summary": "List Plans",
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/restore": {
+      "post": {
+        "description": "Idempotently restore an active non-expired paid subscription and sync entitlements.",
+        "operationId": "restore_my_subscription_api_v1_subscriptions_restore_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Restore My Subscription Api V1 Subscriptions Restore Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Restore My Subscription",
         "tags": [
           "subscriptions"
         ]
@@ -16372,6 +19366,7 @@
     },
     "/api/v1/webhooks/razorpay": {
       "post": {
+        "description": "Verify and process Razorpay webhook events idempotently.",
         "operationId": "razorpay_webhook_api_v1_webhooks_razorpay_post",
         "parameters": [
           {
@@ -16419,6 +19414,7 @@
     },
     "/api/v1/webhooks/revenuecat": {
       "post": {
+        "description": "Verify and process RevenueCat webhook events idempotently.",
         "operationId": "revenuecat_webhook_api_v1_webhooks_revenuecat_post",
         "parameters": [
           {

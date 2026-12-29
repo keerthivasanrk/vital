@@ -69,6 +69,17 @@ from app.modules.identity.models import (
     UserProfile,
     UserSettings,
 )
+from app.modules.marketplace.models import (
+    CoachCredential,
+    CoachMessageMeta,
+    CoachProfile,
+    ConsentGrant,
+    Enrollment,
+    Offer,
+    OfferPrice,
+    Review,
+)
+from app.modules.marketplace.models_ledger import Invoice, LedgerEntry, Payout
 from app.modules.nutrition.models import (
     CookingYieldFactor,
     Food,
@@ -97,6 +108,7 @@ from app.modules.platform.models import (
     Subscription,
     WebhookEvent,
 )
+from app.modules.platform.models_billing import Entitlement, PaymentEvent, Plan
 from app.modules.platform.models_notifications import NotificationDeliveryLog
 from app.modules.social.models import (
     Comment,

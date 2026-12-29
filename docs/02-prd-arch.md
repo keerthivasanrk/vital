@@ -790,4 +790,118 @@ As an opt-in mobile user, a calm summary snapshot supports home-screen Widgets /
 **Phase 7 CI Verification Gates:**
 - `scripts/ci/check_tone_copy_lint.py` — Fails CI if shame/guilt/streak-loss/diet-culture strings (`"you lost your streak"`, `"cheat meal"`, `"earned your food"`, `"guilty pleasure"`, `"don't break your streak"`) appear in user-facing copy or templates.
 - `scripts/ci/simulate_xp_economy.py` — Deterministic simulation verifying 6-level progression pacing, daily XP cap bounds, T0/T1/T2 verification tier ratios, and Daily Drop 1/day limits.
+
+---
+
+## 9. Phase 8 Product Requirements & Architecture (`US-8.1`–`US-8.9`)
+
+**Source:** [01-psych-research.md](file:///c:/Users/keert/Documents/vital/docs/01-psych-research.md) (§12)  
+**Target Schema Revision:** Alembic `b7d3e9a1c405` (from `a8c4e7f2b904`)  
+**Feature Flags:** `billing_checkout` (`True`), `coach_marketplace` (`True`), `coach_hub` (`True`), `coach_payouts` (`True`)  
+**Runtime Config (`VITAL_*`):** `billing_provider = "sandbox"` (`sandbox | razorpay | revenuecat | dual`), `razorpay_key_id`, `razorpay_key_secret`, `revenuecat_api_key`, `platform_commission_bps = 1500`, `gst_on_commission_bps = 1800`, `gst_tcs_bps = 50`, `tds_194o_bps = 10`, `tds_194o_non_pan_bps = 500`, `tds_194o_annual_exemption_paise = 50000000`, `payout_settlement_days = 7`  
+**Policy:** Non-coercive `Free / Plus / Pro` tiers, zero health paywalls, unticked `coach_data_sharing` DPDP consent & scoped `ConsentGrant`, Consumer Protection (E-Commerce) Rules 2020 seller disclosure, zero supplement pitches, explicit VITA Coach Assist attribution, integer-paise double-entry ledger, DPDP erasure w/ statutory tax retention anonymization (`"deleted_user"` / `NULL` FKs), and `<= 250` LOC per `.py` module.
+
+### 9.1 User Stories & Acceptance Criteria (`US-8.1` – `US-8.9`)
+
+#### `US-8.1` — Non-Coercive Memberships, Normalized `Plan` Catalog & `Entitlement` Resolution
+As a VITAL user, I can inspect transparent membership plans (`Free`, `Plus`, `Pro`, `Plus Annual`) and see exactly which convenience entitlements apply to my account without losing free access to core health tracking or safety guardrails.
+- **AC:**
+  - `plans` stores canonical pricing in integer `price_paise`, `billing_period`, `provider_product_id`, and `entitlements_json`.
+  - `entitlements` normalizes active feature grants per `(user_id, feature_key)` (`uq_entitlement_user_feature`), while `subscriptions` extends billing lifecycle fields (`provider_subscription_id`, `provider_customer_id`, `billing_period`, `cancel_at_period_end`, `trial_end`, `grace_period_end`, `started_at`).
+
+#### `US-8.2` — Multi-Rail `BillingProvider` Checkout & Idempotent `PaymentEvent` Processing
+As a user on Android, iOS, or Web, subscription and marketplace checkouts route cleanly through `BillingProvider` (`sandbox`, `razorpay`, `revenuecat`, `dual`) with idempotent webhook processing and explicit grace-period recovery.
+- **AC:**
+  - `payment_transactions` records `currency`, `order_id`, `gross_amount_paise`, `tax_amount_paise`, `net_amount_paise`, `reference_type`, `reference_id`, and `meta_json`.
+  - `payment_events` enforces unique `external_event_id` deduplication across providers while keeping `user_id` nullable (`SET NULL`) for DPDP erasure retention.
+  - `Settings` fails closed in `production` if `billing_provider == "sandbox"`, if Razorpay/RevenueCat keys are missing for the active rail, or if fee/tax basis-point bounds are invalid (`ADR-034`).
+
+#### `US-8.3` — Coach Onboarding, Credential Verification & E-Commerce Rules 2020 Disclosure
+As a verified coach, I can publish my `CoachProfile` with legal disclosure details (`legal_name`, country, languages, specialties, refund terms) and submit verifiable `CoachCredential` documents for Admin review.
+- **AC:**
+  - `coach_profiles` stores `slug` (unique), `legal_name`, `verification_status`, `disclosure_json`, `gstin`, `pan_verified`, `pan_last4`, `avg_rating`, and `review_count`.
+  - `coach_credentials` links uploaded private-bucket evidence keys (`document_storage_key`) to admin review metadata (`reviewed_by_user_id`, `review_note`, `reviewed_at`).
+
+#### `US-8.4` — Coach Discovery & Structured `Offer` / `OfferPrice` Plans
+As a user looking for guidance, I can browse verified coaches, inspect credentials and verified client ratings, and compare transparent `Offer` deliverables and `OfferPrice` tiers (`one_time | monthly | quarterly`).
+- **AC:**
+  - `/api/v1/marketplace/*` exposes coach search, offer discovery, and seller/refund disclosures gated by `coach_marketplace` (`True` default).
+
+#### `US-8.5` — Idempotent Client `Enrollment` & Checkout Settlement
+As a client enrolling with a coach, my purchase is protected by `idempotency_key` uniqueness (`uq_enrollments_idempotency_key`), linked to `PaymentTransaction`, and governed by explicit refund/cancellation windows.
+- **AC:**
+  - `enrollments` tracks `status` (`pending_payment | active | paused | completed | cancelled | refunded`), `payment_provider`, `gross_amount_paise`, `intake_answers_json`, `starts_at`, `ends_at`, and `cancelled_at`.
+
+#### `US-8.6` — Scoped `ConsentGrant` (Coach Pass) & 1-Tap Revocation
+As a client working with a coach, my health data remains private until I explicitly enable `coach_data_sharing` (`False` default) and grant a scoped `ConsentGrant` (`allowed_scopes_json`, `include_body_metrics = False` default), which I can revoke in 1 tap.
+- **AC:**
+  - `OPTIONAL_DPDP_CONSENT_TYPES` includes `"coach_data_sharing"` (`granted=False` default).
+  - `consent_grants` tracks `allowed_scopes_json`, `include_body_metrics`, `status` (`active | revoked | expired`), `expires_at`, and `revoked_at`.
+
+#### `US-8.7` — Coach Hub Workspace & VITA Coach Assist Attribution
+As a coach or client in `/api/v1/coach-hub/*` (gated by `coach_hub`, coach endpoints protected by `require_coach_role`), check-ins and AI-assisted drafts preserve immutable `CoachMessageMeta` attribution and filter prohibited supplement/diagnostic pitches.
+- **AC:**
+  - `coach_messages_meta` tracks `enrollment_id`, `sender_user_id`, `recipient_user_id`, `inbox_message_id`, `message_kind`, `ai_drafted`, `ai_attribution_label`, `coach_edited`, and `safety_filtered`.
+
+#### `US-8.8` — Verified-Client `Review` Integrity
+As a prospective client, I see only authentic ratings submitted by users with verified `Enrollment` records (`uq_review_enrollment_author`), moderated for supplement pitches or abusive claims.
+- **AC:**
+  - `reviews` enforces unique `(enrollment_id, author_user_id)` and `is_verified_client = True`.
+
+#### `US-8.9` — Double-Entry Ledger, India Sec 194-O / Sec 52 Tax Defaults, Payouts, Invoices & DPDP Financial Retention
+As a platform operator and coach, all marketplace payments settle via an immutable double-entry `LedgerEntry` journal, withhold configurable India platform commission, GST on commission, CGST Sec 52 TCS, and Sec 194-O TDS pending CA sign-off, generate `Invoice` records, and retain statutory tax rows anonymously on DPDP erasure.
+- **AC:**
+  - `ledger_entries` enforces `journal_id`, `account_code`, `direction` (`debit | credit`), `amount_paise`, and unique `idempotency_key`.
+  - `payouts` records `gross_amount_paise`, `platform_commission_paise`, `gst_on_commission_paise`, `gst_tcs_paise`, `tds_194o_paise`, `net_payout_paise`, `tax_breakdown_json`, `eligible_at`, and `settled_at`.
+  - `invoices` records unique `invoice_number`, `subtotal_paise`, `tax_paise`, `total_paise`, and `tax_details_json`.
+  - `/api/v1/coach-hub/*` and `/api/v1/admin/commerce/*` expose coach payout summaries and admin commerce/ledger/tax controls (`coach_payouts` flag).
+  - `dpdp_export_marketplace.py` exports all user billing/marketplace sections; `dpdp_erasure_marketplace.py` deletes `Entitlement`, `ConsentGrant`, `Enrollment` personal `intake_answers_json`, `CoachMessageMeta`, `Review`, and personal `CoachCredential` docs while preserving `PaymentTransaction`, `PaymentEvent`, `LedgerEntry`, `Payout`, and `Invoice` with PII scrubbed (`"deleted_user"`, `NULL` nullable FKs) and disclosing the statutory financial retention notice.
+
+---
+
+### 9.2 Phase 8 Architectural Decision Records (`ADR-034`–`ADR-036`)
+
+- **`ADR-034` (`BillingProvider` Multi-Rail Routing & Fail-Closed Production Guards)**:
+  - `Settings.billing_provider` supports `sandbox | razorpay | revenuecat | dual` (`sandbox` default in non-production). `dual` routes web/INR/Coach Marketplace checkouts over Razorpay while normalizing iOS/Android IAP subscriptions via RevenueCat.
+  - Production validation (`core/billing_defaults.py`) fails closed whenever `billing_provider == "sandbox"`, required `razorpay_key_id` / `razorpay_key_secret` (`razorpay` / `dual`) or `revenuecat_api_key` (`revenuecat` / `dual`) are empty, or fee/tax basis points fall outside `[0, 10000]`.
+- **`ADR-035` (India Sec 194-O `0.10%`/`5.00%` & CGST Sec 52 `0.50%` Tax Basis-Point Defaults Pending CA Sign-Off)**:
+  - All marketplace tax math uses deterministic integer-paise basis-point arithmetic driven by config: `platform_commission_bps = 1500` (`15.00%`), `gst_on_commission_bps = 1800` (`18.00%`), `gst_tcs_bps = 50` (`0.50%` CGST Sec 52 / IGST Sec 20(iv) e-commerce TCS), `tds_194o_bps = 10` (`0.10%` Sec 194-O with PAN) vs `tds_194o_non_pan_bps = 500` (`5.00%` Sec 206AA without verified PAN), `tds_194o_annual_exemption_paise = 50000000` (`INR 5,00,000` resident individual/HUF threshold), and `payout_settlement_days = 7`.
+  - These statutory tax parameters remain explicitly flagged as **pending Chartered Accountant (CA) legal/tax sign-off** before enabling live `coach_payouts` in production.
+- **`ADR-036` (Consumer Protection E-Commerce Rules 2020 Disclosure, Zero Supplement Pitches & VITA Coach Assist Attribution)**:
+  - Marketplace listings enforce seller legal disclosure (`CoachProfile.legal_name`, `disclosure_json`, `Offer.refund_policy_summary`), admin-reviewed `CoachCredential` badges, verified-client `Review` gating, zero supplement affiliate pitches, and mandatory `CoachMessageMeta.ai_drafted` attribution on VITA Coach Assist proposals.
+
+---
+
+### 9.3 Phase 8 API Route Surface Overview
+
+| Prefix | Auth / Role | Flag | Core Capabilities |
+|---|---|---|---|
+| `/api/v1/marketplace/*` | Public / JWT | `coach_marketplace` | Coach directory, verified credentials & seller disclosures, `Offer` / `OfferPrice` browsing, idempotent `Enrollment` checkout, `ConsentGrant` management, verified `Review` submission. |
+| `/api/v1/coach-hub/*` | JWT + `require_coach_role` | `coach_hub` | Coach profile & offer management, consented client roster (scoped by active `ConsentGrant`), VITA Coach Assist draft attribution (`CoachMessageMeta`), payout & ledger statements (`coach_payouts`). |
+| `/api/v1/admin/commerce/*` | JWT + `require_admin` | `billing_checkout` / `coach_payouts` | Credential verification queue, offer moderation, double-entry `LedgerEntry` inspection, tax withholding & `Payout` settlement runs, `Invoice` & `PaymentEvent` audit. |
+
+---
+
+### 9.4 Alembic Migration `b7d3e9a1c405` Specification
+
+**Revision:** `b7d3e9a1c405_phase8_memberships_marketplace_ledger.py` (`down_revision = "a8c4e7f2b904"`) — SQLite-safe `batch_alter_table`, `sa.false()` / `sa.true()` defaults, `<= 250` lines total, zero `compare_metadata` drift, and strict one-way `platform -> marketplace` DPDP wiring.
+
+| Table | Change | Key Columns, Constraints & DPDP Behavior |
+|---|---|---|
+| `subscriptions` | **ALTER (`batch`)** | Add `provider_subscription_id` (indexed), `provider_customer_id`, `billing_period` (`'monthly'`), `cancel_at_period_end` (`sa.false()`), `trial_end`, `grace_period_end`, `started_at`. |
+| `payment_transactions` | **ALTER (`batch`)** | Add `currency` (`'INR'`), `order_id` (indexed), `gross_amount_paise` (`0`), `tax_amount_paise` (`0`), `net_amount_paise` (`0`), `reference_type`, `reference_id` (indexed), `meta_json` (`'{}'`). Preserved w/ `user_id="deleted_user"` & scrubbed `meta_json` on erasure. |
+| `plans` | **CREATE** | `code` (`uq_plans_code`), `name`, `description`, `billing_period`, `price_paise`, `currency`, `provider_product_id`, `entitlements_json`, `is_active`, `sort_order`, timestamps. |
+| `entitlements` | **CREATE** | `user_id` (`FK -> users.id CASCADE`), `feature_key`, `value_json`, `source`, `plan_code`, `is_active`, `expires_at`, `uq_entitlement_user_feature`. Deleted on erasure. |
+| `payment_events` | **CREATE** | `user_id` (`FK -> users.id SET NULL`, nullable), `provider`, `external_event_id` (`uq`), `event_type`, `reference_type`, `reference_id`, `amount_paise`, `currency`, `status`, `payload_json`, `processed_at`. Preserved scrubbed (`user_id=None`) on erasure. |
+| `coach_profiles` | **CREATE** | `user_id` (`FK -> users.id CASCADE`, `uq`), `slug` (`uq`), `display_name`, `legal_name`, `headline`, `bio`, `specialties`, `languages`, `country`, `city`, `verification_status`, `is_accepting_clients`, `disclosure_json`, `gstin`, `pan_verified`, `pan_last4`, `avg_rating`, `review_count`, timestamps. |
+| `coach_credentials` | **CREATE** | `coach_id` (`FK -> coach_profiles.id CASCADE`), `user_id` (`FK -> users.id CASCADE`), `credential_type`, `title`, `issuer`, `credential_number`, `issued_year`, `expires_at`, `document_storage_key`, `verification_status`, `reviewed_by_user_id` (`SET NULL`), `review_note`, `reviewed_at`, `created_at`. Docs & rows deleted on erasure. |
+| `offers` | **CREATE** | `coach_id` (`FK -> coach_profiles.id CASCADE`), `title`, `category`, `summary`, `deliverables_json`, `refund_policy_summary`, `duration_weeks`, `max_active_clients`, `is_active`, `moderation_status`, timestamps. |
+| `offer_prices` | **CREATE** | `offer_id` (`FK -> offers.id CASCADE`), `billing_period`, `currency`, `amount_paise`, `tax_inclusive`, `is_active`, `created_at`. |
+| `enrollments` | **CREATE** | `client_user_id` (`FK -> users.id SET NULL`, nullable), `coach_id` (`FK -> coach_profiles.id SET NULL`, nullable), `offer_id` (`FK -> offers.id CASCADE`), `offer_price_id` (`SET NULL`), `status`, `payment_provider`, `payment_transaction_id` (`SET NULL`), `gross_amount_paise`, `currency`, `intake_answers_json`, `idempotency_key` (`uq`), `starts_at`, `ends_at`, `cancelled_at`, timestamps. Personal `intake_answers_json` scrubbed & `client_user_id=None` on erasure. |
+| `consent_grants` | **CREATE** | `client_user_id` (`FK -> users.id CASCADE`), `coach_id` (`FK -> coach_profiles.id CASCADE`), `enrollment_id` (`FK -> enrollments.id CASCADE`, nullable), `allowed_scopes_json`, `include_body_metrics` (`sa.false()`), `status`, `granted_at`, `expires_at`, `revoked_at`, `updated_at`. Deleted on erasure. |
+| `coach_messages_meta` | **CREATE** | `enrollment_id` (`FK -> enrollments.id CASCADE`), `sender_user_id` (`CASCADE`), `recipient_user_id` (`CASCADE`), `inbox_message_id` (`FK -> inbox_messages.id SET NULL`, nullable), `message_kind`, `ai_drafted` (`sa.false()`), `ai_attribution_label`, `coach_edited`, `safety_filtered`, `metadata_json`, `created_at`. Deleted on erasure. |
+| `reviews` | **CREATE** | `coach_id` (`FK -> coach_profiles.id CASCADE`), `enrollment_id` (`FK -> enrollments.id CASCADE`), `author_user_id` (`FK -> users.id CASCADE`), `rating`, `comment`, `is_verified_client` (`sa.true()`), `moderation_status`, timestamps, `uq_review_enrollment_author`. Deleted on erasure. |
+| `ledger_entries` | **CREATE** | `journal_id`, `account_code`, `direction`, `amount_paise`, `currency`, `user_id` (`SET NULL`), `coach_id` (`SET NULL`), `enrollment_id` (`SET NULL`), `payout_id` (`SET NULL`), `reference_type`, `reference_id`, `description`, `idempotency_key` (`uq`), `created_at`. Preserved scrubbed on erasure. |
+| `payouts` | **CREATE** | `coach_id` (`SET NULL`), `coach_user_id` (`SET NULL`), `coach_label`, `currency`, `gross_amount_paise`, `platform_commission_paise`, `gst_on_commission_paise`, `gst_tcs_paise`, `tds_194o_paise`, `net_payout_paise`, `status`, `provider`, `provider_payout_id` (`uq`), `tax_breakdown_json`, `eligible_at`, `settled_at`, `created_at`. Preserved w/ `coach_label="deleted_user"` on erasure. |
+| `invoices` | **CREATE** | `invoice_number` (`uq`), `invoice_kind`, `user_id` (`SET NULL`), `coach_id` (`SET NULL`), `enrollment_id` (`SET NULL`), `payment_transaction_id` (`SET NULL`), `recipient_name`, `recipient_tax_id`, `currency`, `subtotal_paise`, `tax_paise`, `total_paise`, `tax_details_json`, `status`, `issued_at`. Preserved w/ `recipient_name="deleted_user"` & `recipient_tax_id=None` on erasure. |
 ```

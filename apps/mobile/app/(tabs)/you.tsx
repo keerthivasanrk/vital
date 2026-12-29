@@ -3,6 +3,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text } from "react-n
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
+import { YouMarketplaceCard } from "@/src/components/marketplace/YouMarketplaceCard";
 import { useYouProfileState } from "@/src/components/you/useYouProfileState";
 import { YouProfileHeader } from "@/src/components/you/YouProfileHeader";
 import { YouSheets } from "@/src/components/you/YouSheets";
@@ -74,6 +75,13 @@ export default function YouProfileScreen() {
             state.setSheetError(null);
             state.setShowRequestsSheet(true);
           }}
+        />
+
+        <YouMarketplaceCard
+          planCode={state.subPlan}
+          onOpenPlans={() => router.push("/plans")}
+          onOpenCoaches={() => router.push("/coaches")}
+          onOpenCoachHub={() => router.push("/coach-hub")}
         />
 
         <ScrollView

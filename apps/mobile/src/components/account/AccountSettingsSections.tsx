@@ -4,7 +4,6 @@ import { useRouter } from "expo-router";
 import {
   Bell,
   BookOpen,
-  CreditCard,
   Download,
   HeartPulse,
   Layers,
@@ -15,11 +14,11 @@ import {
   Trash2,
 } from "lucide-react-native";
 import { AccountAppearanceSection } from "@/src/components/account/AccountAppearanceSection";
+import { AccountMarketplaceSection } from "@/src/components/account/AccountMarketplaceSection";
 import { AccountSocialPrivacySection } from "@/src/components/account/AccountSocialPrivacySection";
 import { SettingsRow } from "@/src/components/ui/SettingsRow";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useTheme } from "@/src/context/ThemeContext";
-import { formatSubscriptionPlan } from "@/src/lib/copy";
 import { formatNumber } from "@/src/lib/format";
 import { type ThemeMode, TYPE } from "@/src/theme/tokens";
 
@@ -57,7 +56,10 @@ interface AccountSettingsSectionsProps {
   readonly onNotificationsInfo?: () => void;
   readonly onOpenWidgets?: () => void;
   readonly onOpenRefs?: () => void;
-  readonly onSubscriptionInfo: () => void;
+  readonly onOpenPlans?: () => void;
+  readonly onOpenCoaches?: () => void;
+  readonly onOpenCoachHub?: () => void;
+  readonly onSubscriptionInfo?: () => void;
   readonly onExportData: () => void;
   readonly onSignOut: () => void;
   readonly onOpenDeleteConfirm: () => void;
@@ -168,16 +170,12 @@ export function AccountSettingsSections(props: AccountSettingsSectionsProps) {
         />
       </VitalSurface>
 
-      <Text style={[TYPE.caption, { color: palette.textSecondary }]}>MEMBERSHIP</Text>
-      <VitalSurface>
-        <SettingsRow
-          title="Current Plan"
-          subtitle="Plus (₹99/mo) · Pro (₹199/mo) · Annual plans available"
-          icon={<CreditCard size={18} color={palette.accentLimeText} />}
-          valueText={formatSubscriptionPlan(props.subPlan)}
-          onPress={props.onSubscriptionInfo}
-        />
-      </VitalSurface>
+      <AccountMarketplaceSection
+        subPlan={props.subPlan}
+        onOpenPlans={props.onOpenPlans ?? (() => router.push("/plans"))}
+        onOpenCoaches={props.onOpenCoaches ?? (() => router.push("/coaches"))}
+        onOpenCoachHub={props.onOpenCoachHub ?? (() => router.push("/coach-hub"))}
+      />
 
       <Text style={[TYPE.caption, { color: palette.textSecondary }]}>
         DATA &amp; PRIVACY (DPDP)

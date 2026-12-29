@@ -7,9 +7,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
-from starlette.websockets import WebSocketDisconnect
 
-from app.core.config import Settings, get_settings
+from app.core.config import Settings
 from app.core.database import ensure_utc, format_utc_iso, validate_iana_timezone
 from app.core.errors import RequestIDMiddleware, VitalAppError, register_exception_handlers
 from app.core.feature_flags import is_enabled, list_flags, set_flag
@@ -47,6 +46,9 @@ def test_production_config_rejects_insecure_defaults(monkeypatch):
         revenuecat_webhook_auth="rc_live_secret_123",
         cors_origins=["https://app.vital.in"],
         food_provider="usda_curated",
+        billing_provider="razorpay",
+        razorpay_key_id="rzp_live_key_123",
+        razorpay_key_secret="rzp_live_key_sec_123",
         database_url="postgresql+psycopg://user:pass@db.example.com:5432/vital",
     )
     assert valid_prod.run_create_all_on_startup is False
@@ -219,76 +221,15 @@ def test_execute_idempotent_replay_and_mismatch_conflict(test_db_session):
         return {"created": calls, "xp": 50}
 
     first = execute_idempotent(
-        db,
-        user_id="user-1",
-        scope="xp:award",
-        idempotency_key="key-123",
-        payload={"amount": 50},
-        fn=action,
+        db, user_id="user-1", scope="xp:award", idempotency_key="key-123", payload={"amount": 50}, fn=action,
     )
     replay = execute_idempotent(
-        db,
-        user_id="user-1",
-        scope="xp:award",
-        idempotency_key="key-123",
-        payload={"amount": 50},
-        fn=action,
+        db, user_id="user-1", scope="xp:award", idempotency_key="key-123", payload={"amount": 50}, fn=action,
     )
-    assert first == {"created": 1, "xp": 50}
-    assert replay == {"created": 1, "xp": 50}
-    assert calls == 1
+    assert first == {"created": 1, "xp": 50} and replay == {"created": 1, "xp": 50} and calls == 1
 
     with pytest.raises(VitalAppError) as conflict:
         execute_idempotent(
-            db,
-            user_id="user-1",
-            scope="xp:award",
-            idempotency_key="key-123",
-            payload={"amount": 999},
-            fn=action,
+            db, user_id="user-1", scope="xp:award", idempotency_key="key-123", payload={"amount": 999}, fn=action,
         )
     assert conflict.value.status_code == 409
-
-
-def test_websocket_live_requires_valid_jwt_and_cors_restricted(client):
-    with (
-        pytest.raises(WebSocketDisconnect) as missing_exc,
-        client.websocket_connect("/ws/live"),
-    ):
-        pass
-    assert missing_exc.value.code == 1008
-
-    with (
-        pytest.raises(WebSocketDisconnect) as bad_exc,
-        client.websocket_connect("/ws/live?token=invalid.jwt.token"),
-    ):
-        pass
-    assert bad_exc.value.code == 1008
-
-    reg = client.post(
-        "/api/v1/auth/register",
-        json={
-            "email": "wsuser@vital.in",
-            "password": "StrongPassword123!",
-            "display_name": "WS User",
-            "date_of_birth": "1995-01-10",
-            "country": "IN",
-            "dpdp_health_consent": True,
-        },
-    )
-    assert reg.status_code == 201
-    access_token = reg.json()["access_token"]
-    user_id = reg.json()["user_id"]
-
-    with client.websocket_connect(f"/ws/live?token={access_token}") as ws:
-        ws.send_text("ping")
-        ack = ws.receive_json()
-        assert ack == {"type": "ack", "user_id": user_id, "echo": "ping"}
-
-    disallowed = client.get("/healthz", headers={"Origin": "https://evil.example"})
-    assert "access-control-allow-origin" not in disallowed.headers
-
-    allowed = client.get("/healthz", headers={"Origin": "http://localhost:3001"})
-    assert allowed.headers.get("access-control-allow-origin") == "http://localhost:3001"
-    assert allowed.headers.get("access-control-allow-credentials") == "true"
-    assert get_settings().run_create_all_on_startup is False

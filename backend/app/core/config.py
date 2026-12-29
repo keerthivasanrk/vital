@@ -7,6 +7,21 @@ from typing import Annotated, Final
 from pydantic import ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
+from app.core.billing_defaults import (
+    BILLING_PROVIDER_CHOICES,
+    DEFAULT_BILLING_PROVIDER,
+    DEFAULT_GST_ON_COMMISSION_BPS,
+    DEFAULT_GST_TCS_BPS,
+    DEFAULT_PAYOUT_SETTLEMENT_DAYS,
+    DEFAULT_PLATFORM_COMMISSION_BPS,
+    DEFAULT_TDS_194O_ANNUAL_EXEMPTION_PAISE,
+    DEFAULT_TDS_194O_BPS,
+    DEFAULT_TDS_194O_NON_PAN_BPS,
+    BillingSettingsSnapshot,
+    collect_billing_bounds_violations,
+    collect_billing_production_violations,
+)
+
 _DEFAULT_SECRET_KEY: Final[str] = "dev-secret-change-in-production-min-32-chars"
 _DEFAULT_RAZORPAY_SECRET: Final[str] = "dev-razorpay-webhook-secret"
 _DEFAULT_REVENUECAT_AUTH: Final[str] = "dev-revenuecat-auth"
@@ -20,6 +35,7 @@ _PROVIDER_CHOICES: Final[dict[str, tuple[str, ...]]] = {
     "chat_provider": ("inhouse_ws", "stream_chat"),
     "moderation_provider": ("deterministic", "hybrid", "openai", "perspective"),
     "push_provider": ("local_log", "expo_push", "onesignal"),
+    "billing_provider": BILLING_PROVIDER_CHOICES,
 }
 
 
@@ -96,12 +112,25 @@ class Settings(BaseSettings):
     onesignal_api_key: str = ""
     notifications_daily_cap_hard_limit: int = 8
 
+    billing_provider: str = DEFAULT_BILLING_PROVIDER
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    revenuecat_api_key: str = ""
+    platform_commission_bps: int = DEFAULT_PLATFORM_COMMISSION_BPS
+    gst_on_commission_bps: int = DEFAULT_GST_ON_COMMISSION_BPS
+    gst_tcs_bps: int = DEFAULT_GST_TCS_BPS
+    tds_194o_bps: int = DEFAULT_TDS_194O_BPS
+    tds_194o_non_pan_bps: int = DEFAULT_TDS_194O_NON_PAN_BPS
+    tds_194o_annual_exemption_paise: int = DEFAULT_TDS_194O_ANNUAL_EXEMPTION_PAISE
+    payout_settlement_days: int = DEFAULT_PAYOUT_SETTLEMENT_DAYS
+
     @field_validator(
         "llm_provider",
         "clip_provider",
         "chat_provider",
         "moderation_provider",
         "push_provider",
+        "billing_provider",
         mode="before",
     )
     @classmethod
@@ -129,10 +158,29 @@ class Settings(BaseSettings):
                 return [str(item).strip() for item in parsed if str(item).strip()]
         return [item.strip() for item in stripped.split(",") if item.strip()]
 
+    def _billing_snapshot(self) -> BillingSettingsSnapshot:
+        return BillingSettingsSnapshot(
+            billing_provider=self.billing_provider,
+            razorpay_key_id=self.razorpay_key_id,
+            razorpay_key_secret=self.razorpay_key_secret,
+            revenuecat_api_key=self.revenuecat_api_key,
+            platform_commission_bps=self.platform_commission_bps,
+            gst_on_commission_bps=self.gst_on_commission_bps,
+            gst_tcs_bps=self.gst_tcs_bps,
+            tds_194o_bps=self.tds_194o_bps,
+            tds_194o_non_pan_bps=self.tds_194o_non_pan_bps,
+            tds_194o_annual_exemption_paise=self.tds_194o_annual_exemption_paise,
+            payout_settlement_days=self.payout_settlement_days,
+        )
+
     @model_validator(mode="after")
     def validate_production_safety(self) -> "Settings":
-        """Fail closed when unsafe dev defaults are present in production."""
+        """Fail closed when billing bounds or unsafe dev defaults are present in production."""
+        billing_cfg = self._billing_snapshot()
+        bounds_errors = collect_billing_bounds_violations(billing_cfg)
         if self.environment.strip().lower() != "production":
+            if bounds_errors:
+                raise ValueError("Invalid billing configuration: " + "; ".join(bounds_errors))
             return self
 
         violations: list[str] = []
@@ -176,6 +224,7 @@ class Settings(BaseSettings):
             violations.append("OneSignal app_id and api_key are required when push_provider='onesignal'")
         if self.notifications_daily_cap_hard_limit < 1:
             violations.append("notifications_daily_cap_hard_limit must be >= 1 in production")
+        violations.extend(collect_billing_production_violations(billing_cfg))
 
         if violations:
             raise ValueError(

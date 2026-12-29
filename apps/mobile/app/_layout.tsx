@@ -105,6 +105,10 @@ function RootNavigator({ fontsReady }: { readonly fontsReady: boolean }) {
         <Stack.Screen name="crews/index" options={{ headerShown: false }} />
         <Stack.Screen name="moderation-status" options={{ headerShown: false }} />
         <Stack.Screen name="account-centre" options={{ title: "Account Centre" }} />
+        <Stack.Screen name="plans" options={{ headerShown: false }} />
+        <Stack.Screen name="coaches/index" options={{ headerShown: false }} />
+        <Stack.Screen name="coaches/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="coach-hub/index" options={{ headerShown: false }} />
         <Stack.Screen name="social-profile" options={{ title: "Athlete Profile" }} />
         <Stack.Screen
           name="vita/index"

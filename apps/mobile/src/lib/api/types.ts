@@ -11,3 +11,5 @@ export * from "@/src/lib/api/socialPlatformPhase5Types";
 export * from "@/src/lib/api/socialPlatformPhase6Types";
 export * from "@/src/lib/api/gamificationPhase7Types";
 export * from "@/src/lib/api/notificationsPhase7Types";
+export * from "@/src/lib/api/membershipsPhase8Types";
+export * from "@/src/lib/api/marketplacePhase8Types";

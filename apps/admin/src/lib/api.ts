@@ -13,6 +13,20 @@ import {
   toggleNotificationKillSwitch,
 } from "./apiNotificationsAdmin";
 import {
+  actionPayout,
+  exportLedgerCsvText,
+  exportPayoutsCsvText,
+  getReconciliation,
+  listCoachesForReview,
+  listInvoices,
+  listLedger,
+  listOffersForModeration,
+  listPayouts,
+  moderateOffer,
+  refundEnrollment,
+  reviewCoachKyc,
+} from "./apiCommerceAdmin";
+import {
   parseAIMetrics,
   parseAdminOverview,
   parseEvidenceDetail,
@@ -36,11 +50,14 @@ export {
   listModerationAppeals,
   resolveModerationAppeal,
 };
+export * from "./apiCommerceAdmin";
 export * from "./apiNotificationsAdmin";
 export * from "./apiNutrition";
 export * from "./apiParsersModeration";
 export * from "./apiParsersPhase7";
+export * from "./apiParsersPhase8";
 export * from "./phase7AdminTypes";
+export * from "./phase8AdminTypes";
 
 export const adminApi = {
   ...moderationAdminApi,
@@ -48,6 +65,18 @@ export const adminApi = {
   toggleNotificationKillSwitch,
   listFraudSignals: listVerificationFraudSignals,
   acknowledgeFraudSignal: acknowledgeVerificationFraudSignal,
+  listCoachesForReview,
+  reviewCoachKyc,
+  listOffersForModeration,
+  moderateOffer,
+  listLedger,
+  exportLedgerCsvText,
+  exportPayoutsCsvText,
+  listInvoices,
+  listPayouts,
+  actionPayout,
+  refundEnrollment,
+  getReconciliation,
 } as const;
 export type {
   AIMetrics,

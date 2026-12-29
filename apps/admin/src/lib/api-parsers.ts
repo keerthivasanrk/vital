@@ -4,7 +4,9 @@ import { isRecord } from "./problem";
 
 export * from "./apiParsersModeration";
 export * from "./apiParsersPhase7";
+export * from "./apiParsersPhase8";
 export * from "./phase7AdminTypes";
+export * from "./phase8AdminTypes";
 export type ModerationReport = ModerationReportItem;
 
 export type AdminRole = "admin" | "moderator" | "user" | string;

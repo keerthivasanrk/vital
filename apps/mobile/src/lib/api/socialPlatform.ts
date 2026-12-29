@@ -1,5 +1,7 @@
 import { createGamificationPhase7Methods } from "@/src/lib/api/gamificationPhase7";
 import { VitalHttpTransport } from "@/src/lib/api/httpClient";
+import { createMarketplacePhase8Methods } from "@/src/lib/api/marketplacePhase8";
+import { createMembershipsPhase8Methods } from "@/src/lib/api/membershipsPhase8";
 import { createNotificationsPhase7Methods } from "@/src/lib/api/notificationsPhase7";
 import type { NotificationItemV2 } from "@/src/lib/api/notificationsPhase7Types";
 import { createSocialPlatformPhase5Methods } from "@/src/lib/api/socialPlatformPhase5";
@@ -175,19 +177,11 @@ export function createSocialPlatformMethods(transport: VitalHttpTransport) {
     ...createSocialPlatformPhase6Methods(transport),
     ...createGamificationPhase7Methods(transport),
     ...createNotificationsPhase7Methods(transport),
+    ...createMembershipsPhase8Methods(transport),
+    ...createMarketplacePhase8Methods(transport),
 
     getNotifications() {
       return transport.request<NotificationItemV2[]>("/notifications");
-    },
-
-    getSubscription() {
-      return transport.request<{ plan_code: string; price_inr: number; status: string }>("/subscriptions/me");
-    },
-
-    getPlans() {
-      return transport.request<{ plans: Record<string, { name: string; price_inr: number; billing_period: string }> }>(
-        "/subscriptions/plans"
-      );
     },
 
     getFeatureFlags() {

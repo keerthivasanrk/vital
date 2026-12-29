@@ -103,3 +103,12 @@ def require_moderator(user: AuthenticatedUser = Depends(get_current_user)) -> Au
             status_code=status.HTTP_403_FORBIDDEN, detail="Moderator privileges required"
         )
     return user
+
+
+def require_coach_role(user: AuthenticatedUser = Depends(get_current_user)) -> AuthenticatedUser:
+    """Require an active verified coach or admin role without importing domain models."""
+    if user.role not in {"coach", "verified_coach", "admin"}:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Coach privileges required"
+        )
+    return user

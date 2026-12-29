@@ -35,20 +35,25 @@ export function useYouProfileState(userId: string | null, refreshMe: () => Promi
   const [chasers, setChasers] = useState<FollowListUser[]>([]);
   const [suggestedChasers, setSuggestedChasers] = useState<SuggestedChaserItem[]>([]);
   const [chaseStatuses, setChaseStatuses] = useState<Record<string, string>>({});
+  const [subPlan, setSubPlan] = useState<string>("free");
 
   const loadAuxData = useCallback(async (uid: string) => {
-    const [scRes, reqRes, muteRes, sugRes, chasersRes] = await Promise.allSettled([
+    const [scRes, reqRes, muteRes, sugRes, chasersRes, subRes] = await Promise.allSettled([
       vitalClient.getUserShowcase(uid),
       vitalClient.getFollowRequests(),
       vitalClient.getMutedUsers(),
       vitalClient.getSuggestedChasers(10),
       vitalClient.getChasers(uid),
+      vitalClient.getSubscription(),
     ]);
     if (scRes.status === "fulfilled") setShowcase(scRes.value);
     if (reqRes.status === "fulfilled") setFollowRequests(reqRes.value.items);
     if (muteRes.status === "fulfilled") setMutedUsers(muteRes.value.items);
     if (sugRes.status === "fulfilled") setSuggestedChasers(sugRes.value.items);
     if (chasersRes.status === "fulfilled") setChasers(chasersRes.value.items);
+    if (subRes.status === "fulfilled" && subRes.value?.plan_code) {
+      setSubPlan(subRes.value.plan_code);
+    }
   }, []);
 
   const loadYou = useCallback(async () => {
@@ -174,7 +179,7 @@ export function useYouProfileState(userId: string | null, refreshMe: () => Promi
     showEdit, setShowEdit, savingProfile, editBio, setEditBio, editUsername, setEditUsername,
     editCity, setEditCity, followSheet, setFollowSheet, followList, showQrSheet, setShowQrSheet,
     showRequestsSheet, setShowRequestsSheet, busyId, followRequests, mutedUsers, chasers,
-    suggestedChasers, chaseStatuses, loadYou, openFollowList, handleSaveProfile,
+    suggestedChasers, chaseStatuses, subPlan, loadYou, openFollowList, handleSaveProfile,
     handleRespondRequest, handleUnmuteUser, handleRemoveChaser, handleChaseSuggested,
   };
 }

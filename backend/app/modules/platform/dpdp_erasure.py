@@ -64,6 +64,9 @@ from app.modules.platform.dpdp_erasure_coach import erase_coach_and_vita_data
 from app.modules.platform.dpdp_erasure_gamification import (
     erase_gamification_and_notifications_v2_data,
 )
+from app.modules.platform.dpdp_erasure_marketplace import (
+    erase_marketplace_and_anonymize_financials,
+)
 from app.modules.platform.dpdp_erasure_social import erase_social_and_gamification_v2_data
 from app.modules.platform.models import (
     AccountDeletionJob,
@@ -167,6 +170,7 @@ def delete_user_account_dpdp(
     erase_coach_and_vita_data(db, user.id)
     erase_social_and_gamification_v2_data(db, user.id)
     erase_gamification_and_notifications_v2_data(db, user.id)
+    retention_notice = erase_marketplace_and_anonymize_financials(db, user.id)
 
     db.expire(user, ["profile", "preferences", "settings"])
     user.is_active = False
@@ -182,7 +186,11 @@ def delete_user_account_dpdp(
         action="DPDP_ACCOUNT_DELETED",
         target_type="user",
         target_id=user.id,
-        details={"reason": reason},
+        details={"reason": reason, "retention_notice": retention_notice},
     )
     db.commit()
-    return {"deletion_job_id": job.id, "status": "completed"}
+    return {
+        "deletion_job_id": job.id,
+        "status": "completed",
+        "retention_notice": retention_notice,
+    }

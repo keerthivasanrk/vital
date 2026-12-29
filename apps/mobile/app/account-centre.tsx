@@ -86,9 +86,9 @@ export default function AccountCentreScreen() {
         onOpenNotifications={() => router.push("/notifications")}
         onOpenWidgets={() => router.push("/widgets-preview")}
         onOpenRefs={() => router.push("/scientific-references")}
-        onSubscriptionInfo={() =>
-          state.setStatusMsg("Manage subscriptions via Google Play / Apple IAP / Razorpay.")
-        }
+        onOpenPlans={() => router.push("/plans")}
+        onOpenCoaches={() => router.push("/coaches")}
+        onOpenCoachHub={() => router.push("/coach-hub")}
         onExportData={() => void state.handleExportData()}
         onSignOut={() => void state.signOut()}
         onOpenDeleteConfirm={() => {

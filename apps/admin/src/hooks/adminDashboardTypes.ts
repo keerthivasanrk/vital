@@ -8,13 +8,20 @@ import {
   getFeatureFlags,
   getNutritionModerationQueue,
   type AIMetrics,
+  type AdminCoachReviewItem,
+  type AdminInvoiceItem,
+  type AdminLedgerListResponse,
+  type AdminOfferModerationItem,
   type AdminOverview,
+  type AdminPayoutItem,
+  type CoachReviewFilter,
   type EvidenceDetail,
   type EvidenceReviewItem,
   type FeatureFlagItem,
   type FraudSignalQuery,
   type NotificationMetricsSummary,
   type NutritionModerationQueue,
+  type ReconciliationReport,
   type VerificationFraudSignalItem,
 } from "@/lib/api";
 
@@ -31,6 +38,15 @@ export interface Phase7WorkspaceData {
   readonly notificationMetrics: NotificationMetricsSummary | null;
   readonly fraudSignals: readonly VerificationFraudSignalItem[];
   readonly fraudSignalsTotal: number;
+}
+
+export interface Phase8WorkspaceData {
+  readonly coaches: readonly AdminCoachReviewItem[];
+  readonly offers: readonly AdminOfferModerationItem[];
+  readonly ledger: AdminLedgerListResponse;
+  readonly invoices: readonly AdminInvoiceItem[];
+  readonly payouts: readonly AdminPayoutItem[];
+  readonly reconciliation: ReconciliationReport | null;
 }
 
 export interface ActionDescriptor {
@@ -53,6 +69,18 @@ export const EMPTY_PHASE7_WORKSPACE: Phase7WorkspaceData = {
   notificationMetrics: null,
   fraudSignals: [],
   fraudSignalsTotal: 0,
+};
+
+export const EMPTY_PHASE8_WORKSPACE: Phase8WorkspaceData = {
+  coaches: [],
+  offers: [],
+  ledger: {
+    items: [],
+    summary: { global_debits_paise: 0, global_credits_paise: 0, balanced: true },
+  },
+  invoices: [],
+  payouts: [],
+  reconciliation: null,
 };
 
 export function formatAdminError(err: Error | null, fallback: string): string {
@@ -87,5 +115,22 @@ export async function fetchPhase7Workspace(
     fraudSignals: fraudResp.items,
     fraudSignalsTotal: fraudResp.total,
   };
+}
+
+export async function fetchPhase8Workspace(
+  activeToken: string,
+  coachFilter: CoachReviewFilter
+): Promise<Phase8WorkspaceData> {
+  const coachQuery =
+    coachFilter === "all" ? { limit: 100 } : { verification_status: coachFilter, limit: 100 };
+  const [coaches, offers, ledger, invoices, payouts, reconciliation] = await Promise.all([
+    adminApi.listCoachesForReview(activeToken, coachQuery),
+    adminApi.listOffersForModeration(activeToken, { limit: 100 }),
+    adminApi.listLedger(activeToken, { limit: 100 }),
+    adminApi.listInvoices(activeToken, { limit: 100 }),
+    adminApi.listPayouts(activeToken, { limit: 100 }),
+    adminApi.getReconciliation(activeToken),
+  ]);
+  return { coaches, offers, ledger, invoices, payouts, reconciliation };
 }
 

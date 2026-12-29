@@ -89,6 +89,22 @@ DEFAULT_FLAG_DEFINITIONS: Final[tuple[FlagDefinition, ...]] = (
         key="widgets_live_activities",
         description="Enable privacy-safe home-screen Widgets and Live Activities summary snapshots",
     ),
+    FlagDefinition(
+        key="billing_checkout",
+        description="Enable multi-rail membership and marketplace checkout workflows",
+    ),
+    FlagDefinition(
+        key="coach_marketplace",
+        description="Enable ethical verified coach discovery, offers, and verified reviews",
+    ),
+    FlagDefinition(
+        key="coach_hub",
+        description="Enable consented coach hub workspace, check-ins, and VITA Coach Assist drafts",
+    ),
+    FlagDefinition(
+        key="coach_payouts",
+        description="Enable double-entry marketplace ledger, India tax withholding, and coach payouts",
+    ),
 )
 
 
@@ -115,5 +131,9 @@ def default_enabled_for_env(key: str, environment: str, fallback: bool = False) 
         "daily_drop_enabled": True,
         "flex_card_skia": True,
         "widgets_live_activities": False,
+        "billing_checkout": True,
+        "coach_marketplace": True,
+        "coach_hub": True,
+        "coach_payouts": True,
     }
     return defaults.get(key, fallback)

@@ -24,6 +24,9 @@ from app.modules.fitness.router_recovery import recovery_router
 from app.modules.gamification.router import gamification_router, onboarding_router
 from app.modules.health.router import goals_router, health_router
 from app.modules.identity.router import auth_router, users_router
+from app.modules.marketplace.router import marketplace_router
+from app.modules.marketplace.router_admin import admin_commerce_router
+from app.modules.marketplace.router_hub import coach_hub_router
 from app.modules.nutrition.router import nutrition_router
 from app.modules.platform.admin_nutrition_routes import admin_nutrition_router
 from app.modules.platform.router import (
@@ -109,12 +112,15 @@ def create_app() -> FastAPI:
         gamification_router,
         onboarding_router,
         coach_router,
+        marketplace_router,
+        coach_hub_router,
         notifications_router,
         platform_router,
         subscriptions_router,
         privacy_router,
         admin_router,
         admin_nutrition_router,
+        admin_commerce_router,
         webhooks_router,
     ):
         app.include_router(router, prefix=prefix)

@@ -18,6 +18,7 @@ OPTIONAL_DPDP_CONSENT_TYPES: Final[tuple[str, ...]] = (
     "sensor_health_sync",
     "analytics_telemetry",
     "marketing_updates",
+    "coach_data_sharing",
 )
 DPDP_CONSENT_CATALOG: Final[tuple[dict[str, Any], ...]] = (
     {
