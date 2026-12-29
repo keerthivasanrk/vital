@@ -1,11 +1,11 @@
 import { createAuthHealthMethods } from "@/src/lib/api/authHealth";
 import { createFitnessNutritionMethods } from "@/src/lib/api/fitnessNutrition";
-import { VitalPhase8ClientBase } from "@/src/lib/api/phase8ClientBase";
+import { VitalPhase9ClientBase } from "@/src/lib/api/phase9ClientBase";
 
 export * from "@/src/lib/api/errors";
 export * from "@/src/lib/api/types";
 
-export class VitalClient extends VitalPhase8ClientBase {
+export class VitalClient extends VitalPhase9ClientBase {
   private readonly authHealth = createAuthHealthMethods(this.transport);
   private readonly fitnessNutrition = createFitnessNutritionMethods(this.transport);
 
@@ -202,8 +202,6 @@ export class VitalClient extends VitalPhase8ClientBase {
   createFlexCard = this.socialPlatform.createFlexCard;
   getWidgetSnapshot = this.socialPlatform.getWidgetSnapshot;
   getFeatureFlags = this.socialPlatform.getFeatureFlags;
-  exportMyData = this.socialPlatform.exportMyData;
-  deleteMyAccount = this.socialPlatform.deleteMyAccount;
 }
 
 export const vitalClient = new VitalClient();

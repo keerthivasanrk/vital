@@ -2,6 +2,7 @@
 
 import logging
 import uuid
+from collections.abc import Mapping
 from contextvars import ContextVar
 from typing import NotRequired, TypedDict
 
@@ -50,12 +51,14 @@ class VitalAppError(Exception):
         title: str,
         detail: str,
         errors: list[ProblemFieldError] | None = None,
+        headers: Mapping[str, str] | None = None,
     ) -> None:
         self.status_code = status_code
         self.error_code = error_code
         self.title = title
         self.detail = detail
         self.errors = errors
+        self.headers = dict(headers) if headers else None
         super().__init__(detail)
 
 
@@ -80,6 +83,7 @@ def build_problem_response(
     title: str,
     detail: str,
     errors: list[ProblemFieldError] | None = None,
+    headers: Mapping[str, str] | None = None,
 ) -> JSONResponse:
     """Build an RFC 7807 application/problem+json response."""
     request_id = get_request_id(request)
@@ -93,11 +97,13 @@ def build_problem_response(
     }
     if errors:
         body["errors"] = errors
+    merged_headers = {**dict(headers)} if headers else {}
+    merged_headers["X-Request-Id"] = request_id
     return JSONResponse(
         status_code=status_code,
         content=body,
         media_type=PROBLEM_MEDIA_TYPE,
-        headers={"X-Request-Id": request_id},
+        headers=merged_headers,
     )
 
 
@@ -167,6 +173,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             title=exc.title,
             detail=exc.detail,
             errors=exc.errors,
+            headers=exc.headers,
         )
 
     @app.exception_handler(HTTPException)

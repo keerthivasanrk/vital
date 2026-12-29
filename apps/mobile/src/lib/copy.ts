@@ -97,7 +97,8 @@ export type ConsentType =
   | "ai_personalization"
   | "sensor_health_sync"
   | "analytics_telemetry"
-  | "marketing_updates";
+  | "marketing_updates"
+  | "coach_data_sharing";
 
 const DIETARY_PATTERN_LABELS: Readonly<Record<DietaryPattern, string>> = {
   vegetarian: "Vegetarian",
@@ -131,6 +132,7 @@ const CONSENT_LABELS: Readonly<Record<ConsentType, string>> = {
   sensor_health_sync: "Health Connect / Sensor Sync",
   analytics_telemetry: "Privacy-Safe Diagnostics",
   marketing_updates: "Product & Community Updates",
+  coach_data_sharing: "Coach Data Sharing (Coach Pass)",
 };
 
 function humanizeFallback(raw: string): string {
@@ -230,3 +232,4 @@ export const formatProviderMode = createEnumFormatter(PROVIDER_MODE_LABELS);
 export * from "@/src/lib/copyLabelsPhase6";
 export * from "@/src/lib/copyLabelsPhase7";
 export * from "@/src/lib/copyLabelsPhase8";
+export * from "@/src/lib/copyLabelsPhase9";

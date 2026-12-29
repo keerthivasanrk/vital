@@ -217,7 +217,7 @@ export function useAccountCentreState() {
     hapticsEnabled, toggleHaptics, noNumbersMode, toggleNoNumbersMode, hideWeightTrends,
     toggleHideWeightTrends, privateAcct, setPrivateAcct, leaderboards, setLeaderboards,
     defaultPostVisibility, selectPostVisibility, allowMessagesFrom, selectAllowMessagesFrom,
-    healthConsent, twoFA, setTwoFA, activeSessions, subPlan, refs, showRefs, setShowRefs,
+    healthConsent, twoFA, activeSessions, subPlan, refs, showRefs, setShowRefs,
     showPwdSheet, setShowPwdSheet, updatingPwd, pwdError, setPwdError, showDeleteConfirm,
     setShowDeleteConfirm, deleting, deleteError, setDeleteError, curPwd, setCurPwd, newPwd,
     setNewPwd, statusMsg, setStatusMsg, errorMsg, quietHoursLabel, exportSummary, loadAccount, updateSetting,

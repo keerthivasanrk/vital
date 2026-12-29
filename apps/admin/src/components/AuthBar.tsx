@@ -1,15 +1,19 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import type { AdminSessionUser } from "@/lib/api";
+import type { AdminSessionUser, PendingMfaChallenge } from "@/lib/api";
+import { AuthMfaForm } from "./AuthMfaForm";
 
 export type AuthMode = "password" | "jwt";
 
 export interface AuthBarProps {
   readonly sessionUser: AdminSessionUser | null;
+  readonly mfaChallenge: PendingMfaChallenge | null;
   readonly isAuthenticating: boolean;
   readonly isRefreshing: boolean;
   readonly onLoginPassword: (email: string, password: string) => Promise<void>;
+  readonly onSubmitMfa: (code: string) => Promise<void>;
+  readonly onCancelMfa: () => void;
   readonly onConnectJwt: (jwt: string) => Promise<void>;
   readonly onRefresh: () => Promise<void>;
   readonly onSignOut: () => void;
@@ -17,9 +21,12 @@ export interface AuthBarProps {
 
 export function AuthBar({
   sessionUser,
+  mfaChallenge,
   isAuthenticating,
   isRefreshing,
   onLoginPassword,
+  onSubmitMfa,
+  onCancelMfa,
   onConnectJwt,
   onRefresh,
   onSignOut,
@@ -113,7 +120,10 @@ export function AuthBar({
             role="tab"
             aria-selected={authMode === "jwt"}
             className={`btn ${authMode === "jwt" ? "btn-primary" : ""}`}
-            onClick={() => setAuthMode("jwt")}
+            onClick={() => {
+              setAuthMode("jwt");
+              if (mfaChallenge) onCancelMfa();
+            }}
             disabled={isAuthenticating}
           >
             Bearer JWT
@@ -122,52 +132,61 @@ export function AuthBar({
       </div>
 
       {authMode === "password" ? (
-        <form onSubmit={(e) => void handlePasswordSubmit(e)} className="grid-kpi" style={{ marginBottom: 0 }}>
-          <div>
-            <label className="field-label" htmlFor="admin-login-email">
-              Work Email
-            </label>
-            <input
-              id="admin-login-email"
-              aria-label="Work Email"
-              type="email"
-              autoComplete="username"
-              required
-              className="input"
-              placeholder="ops@vital.in"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={isAuthenticating}
-            />
-          </div>
-          <div>
-            <label className="field-label" htmlFor="admin-login-password">
-              Password
-            </label>
-            <input
-              id="admin-login-password"
-              aria-label="Password"
-              type="password"
-              autoComplete="current-password"
-              required
-              className="input"
-              placeholder="Enter password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={isAuthenticating}
-            />
-          </div>
-          <div style={{ display: "flex", alignItems: "flex-end" }}>
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={isAuthenticating || !email.trim() || !password}
-              style={{ width: "100%" }}
-            >
-              {isAuthenticating ? "Signing In..." : "Sign In"}
-            </button>
-          </div>
-        </form>
+        mfaChallenge ? (
+          <AuthMfaForm
+            challenge={mfaChallenge}
+            isAuthenticating={isAuthenticating}
+            onSubmitMfa={onSubmitMfa}
+            onCancelMfa={onCancelMfa}
+          />
+        ) : (
+          <form onSubmit={(e) => void handlePasswordSubmit(e)} className="grid-kpi" style={{ marginBottom: 0 }}>
+            <div>
+              <label className="field-label" htmlFor="admin-login-email">
+                Work Email
+              </label>
+              <input
+                id="admin-login-email"
+                aria-label="Work Email"
+                type="email"
+                autoComplete="username"
+                required
+                className="input"
+                placeholder="ops@vital.in"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isAuthenticating}
+              />
+            </div>
+            <div>
+              <label className="field-label" htmlFor="admin-login-password">
+                Password
+              </label>
+              <input
+                id="admin-login-password"
+                aria-label="Password"
+                type="password"
+                autoComplete="current-password"
+                required
+                className="input"
+                placeholder="Enter password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isAuthenticating}
+              />
+            </div>
+            <div style={{ display: "flex", alignItems: "flex-end" }}>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={isAuthenticating || !email.trim() || !password}
+                style={{ width: "100%" }}
+              >
+                {isAuthenticating ? "Signing In..." : "Sign In"}
+              </button>
+            </div>
+          </form>
+        )
       ) : (
         <form onSubmit={(e) => void handleJwtSubmit(e)} className="cluster" style={{ alignItems: "flex-end" }}>
           <div style={{ flex: "1 1 320px" }}>

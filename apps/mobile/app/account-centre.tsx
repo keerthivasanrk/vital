@@ -66,13 +66,11 @@ export default function AccountCentreScreen() {
         onSelectAllowMessagesFrom={state.selectAllowMessagesFrom}
         onOpenModerationStatus={() => router.push("/moderation-status")}
         twoFA={state.twoFA}
-        onToggleTwoFA={(v) => {
-          state.setTwoFA(v);
-          void state.updateSetting({ two_factor_enabled: v });
-        }}
         activeSessions={state.activeSessions}
         subPlan={state.subPlan}
         healthConsent={state.healthConsent}
+        onOpenSecurityCentre={() => router.push("/security-centre")}
+        onOpenPrivacyLedger={() => router.push("/privacy-ledger")}
         onToggleHealthConsent={(v) => void state.toggleHealthConsent(v)}
         onOpenPassword={() => {
           state.setPwdError(null);

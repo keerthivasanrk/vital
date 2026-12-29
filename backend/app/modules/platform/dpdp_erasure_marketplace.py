@@ -5,7 +5,6 @@ from typing import Final
 from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
 
-from app.core.storage import storage
 from app.modules.marketplace.models import (
     CoachCredential,
     CoachMessageMeta,
@@ -72,9 +71,6 @@ def erase_marketplace_and_anonymize_financials(db: Session, user_id: str) -> str
         if coach_id
         else (CoachCredential.user_id == user_id)
     )
-    for cred in db.scalars(select(CoachCredential).where(cred_cond)).all():
-        if cred.document_storage_key:
-            storage.delete_object(bucket=storage.evidence_bucket, key=cred.document_storage_key)
     db.execute(delete(CoachCredential).where(cred_cond))
     db.execute(
         update(CoachCredential)

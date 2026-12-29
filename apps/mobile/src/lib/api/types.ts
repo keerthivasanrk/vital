@@ -13,3 +13,4 @@ export * from "@/src/lib/api/gamificationPhase7Types";
 export * from "@/src/lib/api/notificationsPhase7Types";
 export * from "@/src/lib/api/membershipsPhase8Types";
 export * from "@/src/lib/api/marketplacePhase8Types";
+export * from "@/src/lib/api/securityPhase9Types";

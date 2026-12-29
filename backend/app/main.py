@@ -17,12 +17,14 @@ from app.core.errors import RequestIDMiddleware, register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.observability import init_sentry
 from app.core.permissions import authenticate_access_token
+from app.core.security_headers import SecurityHeadersMiddleware
 from app.core.storage import guess_media_type, storage
 from app.modules.coach.router import coach_router
 from app.modules.fitness.router import fitness_sync_router, planner_router, workouts_router
 from app.modules.fitness.router_recovery import recovery_router
 from app.modules.gamification.router import gamification_router, onboarding_router
 from app.modules.health.router import goals_router, health_router
+from app.modules.identity.auth_routes_v2 import auth_v2_router, users_v2_router
 from app.modules.identity.router import auth_router, users_router
 from app.modules.marketplace.router import marketplace_router
 from app.modules.marketplace.router_admin import admin_commerce_router
@@ -37,6 +39,7 @@ from app.modules.platform.router import (
     subscriptions_router,
     webhooks_router,
 )
+from app.modules.platform.router_security_admin import security_admin_router
 from app.modules.social.chat_ws import handle_chat_websocket
 from app.modules.social.router import social_router
 from app.modules.social.router_v2 import social_v2_router, social_webhooks_router
@@ -53,7 +56,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 def _extract_ws_token(websocket: WebSocket, query_token: str | None) -> str | None:
-    if query_token and query_token.strip():
+    if get_settings().allow_ws_query_token and query_token and query_token.strip():
         return query_token.strip()
     auth_header = websocket.headers.get("authorization")
     if auth_header:
@@ -92,12 +95,15 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(RequestIDMiddleware)
 
     prefix = settings.api_v1_prefix
     for router in (
         auth_router,
+        auth_v2_router,
         users_router,
+        users_v2_router,
         health_router,
         goals_router,
         nutrition_router,
@@ -119,6 +125,7 @@ def create_app() -> FastAPI:
         subscriptions_router,
         privacy_router,
         admin_router,
+        security_admin_router,
         admin_nutrition_router,
         admin_commerce_router,
         webhooks_router,

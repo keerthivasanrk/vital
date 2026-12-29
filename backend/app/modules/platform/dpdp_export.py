@@ -1,18 +1,25 @@
 """DPDP Act 2023 portable data export compilation across all user-owned domains."""
 
+from datetime import timedelta
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.database import format_utc_iso
+from app.core.config import get_settings
+from app.core.database import format_utc_iso, new_uuid, utcnow
 from app.core.outbox import record_audit
+from app.core.storage import storage
 from app.modules.fitness.models import ActivitySession, WorkoutSession
 from app.modules.gamification.models import XpLedger
 from app.modules.health.models import HealthMeasurement, HealthTarget, ProgressRecord, UserGoal
 from app.modules.identity.models import User, UserProfile
 from app.modules.nutrition.models import Meal, Recipe
 from app.modules.platform.dpdp_export_sections import build_secondary_export_sections
+from app.modules.platform.dpdp_export_storage import (
+    build_identity_security_export_section,
+    write_dpdp_export_artifacts,
+)
 from app.modules.platform.models import DataExportJob
 
 
@@ -38,6 +45,7 @@ def export_user_data(db: Session, user: User) -> dict[str, Any]:
             "id": user.id,
             "email": user.email,
             "phone": user.phone,
+            "auth_provider": user.auth_provider,
             "created_at": format_utc_iso(user.created_at),
         },
         "profile": (
@@ -176,13 +184,29 @@ def export_user_data(db: Session, user: User) -> dict[str, Any]:
             for x in xp_rows
         ],
         **build_secondary_export_sections(db, user.id),
+        **build_identity_security_export_section(db, user),
         "measurements_count": len(measurements),
         "meals_count": len(meals),
         "workouts_count": len(workouts),
         "xp_transactions_count": len(xp_rows),
     }
 
-    job = DataExportJob(user_id=user.id, status="completed", export_payload=bundle)
+    now = utcnow()
+    ttl_hours = get_settings().export_download_ttl_hours
+    expires_at = now + timedelta(hours=ttl_hours)
+    job_id = new_uuid()
+    json_key, _ = write_dpdp_export_artifacts(user.id, job_id, bundle)
+
+    job = DataExportJob(
+        id=job_id,
+        user_id=user.id,
+        status="completed",
+        export_format="json_csv",
+        file_storage_key=json_key,
+        download_expires_at=expires_at,
+        completed_at=now,
+        export_payload=bundle,
+    )
     db.add(job)
     record_audit(
         db,
@@ -192,4 +216,17 @@ def export_user_data(db: Session, user: User) -> dict[str, Any]:
         target_id=user.id,
     )
     db.commit()
-    return {"export_job_id": job.id, "status": job.status, "data": bundle}
+    return {
+        "export_job_id": job.id,
+        "status": job.status,
+        "export_format": job.export_format,
+        "file_storage_key": json_key,
+        "download_url": storage.create_signed_url(
+            bucket=storage.evidence_bucket,
+            key=json_key,
+            expires_seconds=ttl_hours * 3600,
+        ),
+        "download_expires_at": format_utc_iso(expires_at),
+        "completed_at": format_utc_iso(now),
+        "data": bundle,
+    }

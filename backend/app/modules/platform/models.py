@@ -140,6 +140,11 @@ class DataExportJob(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     user_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="completed")
+    export_format: Mapped[str] = mapped_column(String(24), nullable=False, default="json_csv")
+    file_storage_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    download_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     export_payload: Mapped[dict[str, Any]] = mapped_column(JSONVariant, nullable=False, default=dict)
     requested_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
@@ -151,5 +156,11 @@ class AccountDeletionJob(Base):
     user_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="completed")
     reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    scheduled_purge_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    purged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    storage_objects_deleted: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    derived_records_purged: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    step_up_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     requested_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 

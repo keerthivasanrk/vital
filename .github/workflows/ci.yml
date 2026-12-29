@@ -40,7 +40,7 @@ jobs:
 
       - name: Lint backend Python with Ruff
         working-directory: backend
-        run: ruff check app tests migrations scripts ../scripts/ci/benchmark_food_pipeline.py ../scripts/ci/eval_vita_safety.py ../scripts/ci/eval_vita_helpers.py ../scripts/ci/eval_vita_checks.py ../scripts/ci/check_tone_copy_lint.py ../scripts/ci/simulate_xp_economy.py ../scripts/ci/simulate_xp_helpers.py
+        run: ruff check app tests migrations scripts ../scripts/ci/check_security_baseline.py ../scripts/ci/benchmark_food_pipeline.py ../scripts/ci/eval_vita_safety.py ../scripts/ci/eval_vita_helpers.py ../scripts/ci/eval_vita_checks.py ../scripts/ci/check_tone_copy_lint.py ../scripts/ci/simulate_xp_economy.py ../scripts/ci/simulate_xp_helpers.py
 
       - name: Enforce architecture boundaries (import-linter)
         working-directory: backend
@@ -199,6 +199,9 @@ jobs:
 
       - name: Check cross-repo env hygiene and private IP literals
         run: python scripts/ci/check_hygiene.py
+
+      - name: Verify OWASP/DPDP security baseline and secret hygiene
+        run: python scripts/ci/check_security_baseline.py
 
       - name: Validate Docker Compose configuration
         run: docker compose -f infra/docker-compose.yml config -q

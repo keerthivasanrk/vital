@@ -139,6 +139,27 @@ jest.mock("expo-sharing", () => ({
   shareAsync: jest.fn(async () => undefined),
 }));
 
+jest.mock("expo-local-authentication", () => ({
+  __esModule: true,
+  AuthenticationType: {
+    FINGERPRINT: 1,
+    FACIAL_RECOGNITION: 2,
+    IRIS: 3,
+  },
+  SecurityLevel: {
+    NONE: 0,
+    SECRET: 1,
+    BIOMETRIC_WEAK: 2,
+    BIOMETRIC_STRONG: 3,
+  },
+  hasHardwareAsync: jest.fn(async () => true),
+  isEnrolledAsync: jest.fn(async () => true),
+  supportedAuthenticationTypesAsync: jest.fn(async () => [1, 2]),
+  getEnrolledLevelAsync: jest.fn(async () => 3),
+  authenticateAsync: jest.fn(async () => ({ success: true })),
+  cancelAuthenticate: jest.fn(async () => undefined),
+}));
+
 jest.mock("expo-notifications", () => ({
   __esModule: true,
   AndroidImportance: { DEFAULT: 3, HIGH: 4, LOW: 2, MIN: 1 },

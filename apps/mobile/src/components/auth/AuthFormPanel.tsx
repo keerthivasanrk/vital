@@ -2,11 +2,13 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ShieldCheck } from "lucide-react-native";
 import { AuthConsentNotice } from "@/src/components/auth/AuthConsentNotice";
+import { GhostButton } from "@/src/components/ui/Button";
 import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
 import { VitalButton } from "@/src/components/ui/VitalButton";
 import { VitalInput } from "@/src/components/ui/VitalInput";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useTheme } from "@/src/context/ThemeContext";
+import { i18n } from "@/src/lib/i18n";
 import { RADII, SPACING, TYPE } from "@/src/theme/tokens";
 
 export interface AuthFormPanelProps {
@@ -25,6 +27,7 @@ export interface AuthFormPanelProps {
   readonly error: string | null;
   readonly loading: boolean;
   readonly onSubmit: () => void;
+  readonly onStartOtpSignIn?: () => void;
   readonly showDevServer: boolean;
   readonly onToggleDevServer: () => void;
   readonly serverUrl: string;
@@ -128,16 +131,26 @@ export function AuthFormPanel(props: AuthFormPanelProps) {
         {props.error ? <ErrorBanner message={props.error} /> : null}
 
         <VitalButton
+          testID="auth-submit-btn"
           label={mode === "register" ? "Continue" : "Sign In"}
           loading={props.loading}
           onPress={props.onSubmit}
         />
 
+        {mode === "login" && props.onStartOtpSignIn ? (
+          <GhostButton
+            testID="auth-otp-mode-btn"
+            compact
+            label={i18n.t("auth.useOtpSignIn")}
+            disabled={props.loading}
+            onPress={props.onStartOtpSignIn}
+          />
+        ) : null}
+
         <View style={styles.privacyNote}>
           <ShieldCheck size={15} color={palette.textSecondary} />
           <Text style={[TYPE.caption, { color: palette.textSecondary, flex: 1 }]}>
-            Health metrics &amp; camera evidence stay private by default. Tokens stored in
-            hardware-backed SecureStore.
+            {i18n.t("auth.apple48Disclosure")}
           </Text>
         </View>
       </VitalSurface>

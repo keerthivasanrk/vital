@@ -26,6 +26,7 @@ import {
   refundEnrollment,
   reviewCoachKyc,
 } from "./apiCommerceAdmin";
+import { loginWithPasswordOrMfa, securityAdminApi } from "./apiSecurityAdmin";
 import {
   parseAIMetrics,
   parseAdminOverview,
@@ -41,6 +42,7 @@ import {
   type LoginTokenPair,
 } from "./api-parsers";
 import { API_ORIGIN, apiClient, authHeaders, runWithTimeout } from "./httpClient";
+import { VitalAdminApiError } from "./problem";
 
 export { API_BASE, API_ORIGIN } from "./httpClient";
 export {
@@ -56,11 +58,15 @@ export * from "./apiNutrition";
 export * from "./apiParsersModeration";
 export * from "./apiParsersPhase7";
 export * from "./apiParsersPhase8";
+export * from "./apiParsersPhase9";
+export * from "./apiSecurityAdmin";
 export * from "./phase7AdminTypes";
 export * from "./phase8AdminTypes";
+export * from "./phase9AdminTypes";
 
 export const adminApi = {
   ...moderationAdminApi,
+  ...securityAdminApi,
   getNotificationMetrics,
   toggleNotificationKillSwitch,
   listFraudSignals: listVerificationFraudSignals,
@@ -98,19 +104,15 @@ export type {
 export { VitalAdminApiError } from "./problem";
 
 export async function loginWithPassword(email: string, password: string): Promise<LoginTokenPair> {
-  const data = await runWithTimeout((signal) =>
-    apiClient.POST("/api/v1/auth/login", {
-      body: { email, password },
-      signal,
-    })
-  );
-  return {
-    access_token: data.access_token,
-    refresh_token: data.refresh_token,
-    token_type: data.token_type,
-    user_id: data.user_id,
-    role: data.role,
-  };
+  const outcome = await loginWithPasswordOrMfa(email, password);
+  if (outcome.status === "mfa_required") {
+    throw new VitalAdminApiError(
+      401,
+      "MFA Required",
+      "Two-factor verification code required for this account."
+    );
+  }
+  return outcome.tokens;
 }
 
 export async function getCurrentUser(token: string): Promise<AdminSessionUser> {

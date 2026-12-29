@@ -21,6 +21,11 @@ class User(Base):
     is_adult_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     onboarding_stage: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     onboarding_completed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    auth_provider: Mapped[str] = mapped_column(String(24), nullable=False, default="local")
+    external_subject_id: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
+    failed_login_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow
@@ -49,6 +54,11 @@ class RefreshToken(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     replaced_by_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    session_label: Mapped[str] = mapped_column(String(80), nullable=False, default="VITAL Session")
+    platform: Mapped[str] = mapped_column(String(24), nullable=False, default="api")
+    ip_prefix: Mapped[str | None] = mapped_column(String(48), nullable=True)
+    user_agent_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
 
@@ -171,5 +181,9 @@ class UserDevice(Base):
     push_token: Mapped[str | None] = mapped_column(String(255), nullable=True)
     health_provider: Mapped[str | None] = mapped_column(String(32), nullable=True)
     integrity_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    device_fingerprint_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    biometric_app_lock_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_revoked: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 

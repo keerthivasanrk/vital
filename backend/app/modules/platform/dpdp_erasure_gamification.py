@@ -12,13 +12,12 @@ from app.modules.gamification.models_v2 import (
 from app.modules.platform.models_notifications import NotificationDeliveryLog
 
 
-def erase_gamification_and_notifications_v2_data(db: Session, user_id: str) -> None:
-    """Cascade-erase all Phase 7 user-owned gamification and notification delivery records."""
-    for model in (
-        UserReward,
-        LeagueStanding,
-        DailyDropClaim,
-        FlexCardExport,
-        NotificationDeliveryLog,
-    ):
+def erase_gamification_and_notifications_v2_data(db: Session, user_id: str) -> int:
+    """Cascade-erase Phase 7 gamification/notification rows and return derived purge count."""
+    derived_purged = 0
+    for model in (UserReward, LeagueStanding, DailyDropClaim):
         db.execute(delete(model).where(model.user_id == user_id))
+    for model in (FlexCardExport, NotificationDeliveryLog):
+        res = db.execute(delete(model).where(model.user_id == user_id))
+        derived_purged += int(res.rowcount or 0)
+    return derived_purged

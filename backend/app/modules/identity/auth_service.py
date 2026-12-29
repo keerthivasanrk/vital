@@ -20,7 +20,9 @@ from app.modules.identity.models import (
 )
 from app.modules.identity.schemas import RegisterRequest, TokenPairResponse
 from app.modules.identity.token_service import (
+    SessionMetadata,
     change_password,
+    extract_session_metadata,
     issue_token_pair,
     login_user,
     logout_all_sessions,
@@ -31,6 +33,7 @@ from app.modules.identity.token_service import (
 __all__ = [
     "calculate_age_years",
     "change_password",
+    "extract_session_metadata",
     "login_user",
     "logout_all_sessions",
     "logout_user",
@@ -56,7 +59,9 @@ def calculate_age_years(
     return ref.year - dob.year - ((ref.month, ref.day) < (dob.month, dob.day))
 
 
-def register_user(db: Session, payload: RegisterRequest) -> TokenPairResponse:
+def register_user(
+    db: Session, payload: RegisterRequest, *, session_meta: SessionMetadata | None = None
+) -> TokenPairResponse:
     """Register an adult user (18+) with explicit DPDP health-processing consent."""
     settings = get_settings()
     if not payload.dpdp_health_consent:
@@ -139,6 +144,6 @@ def register_user(db: Session, payload: RegisterRequest) -> TokenPairResponse:
         target_id=user.id,
         details={"timezone": payload.timezone, "dpdp_health_consent": True},
     )
-    tokens = issue_token_pair(db, user)
+    tokens = issue_token_pair(db, user, session_meta=session_meta)
     db.commit()
     return tokens

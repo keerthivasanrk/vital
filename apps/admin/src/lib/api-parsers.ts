@@ -5,8 +5,10 @@ import { isRecord } from "./problem";
 export * from "./apiParsersModeration";
 export * from "./apiParsersPhase7";
 export * from "./apiParsersPhase8";
+export * from "./apiParsersPhase9";
 export * from "./phase7AdminTypes";
 export * from "./phase8AdminTypes";
+export * from "./phase9AdminTypes";
 export type ModerationReport = ModerationReportItem;
 
 export type AdminRole = "admin" | "moderator" | "user" | string;
@@ -15,14 +17,6 @@ export interface AdminSessionUser {
   readonly id: string;
   readonly email: string | null;
   readonly display_name: string;
-  readonly role: AdminRole;
-}
-
-export interface LoginTokenPair {
-  readonly access_token: string;
-  readonly refresh_token: string;
-  readonly token_type: string;
-  readonly user_id: string;
   readonly role: AdminRole;
 }
 

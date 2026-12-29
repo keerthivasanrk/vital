@@ -8,6 +8,7 @@ import { FoodModerationCard } from "@/components/FoodModerationCard";
 import { OverviewCards } from "@/components/OverviewCards";
 import { Phase7OpsSection } from "@/components/Phase7OpsSection";
 import { Phase8CommerceSection } from "@/components/Phase8CommerceSection";
+import { Phase9SecuritySection } from "@/components/Phase9SecuritySection";
 import { SocialModerationSection } from "@/components/SocialModerationSection";
 import { useAdminDashboard } from "@/hooks/useAdminDashboard";
 
@@ -40,11 +41,15 @@ export default function AdminDashboardPage() {
     phase7Error,
     isLoadingPhase7,
     phase8,
+    phase9,
+    mfaChallenge,
     isAuthenticating,
     isLoading,
     pendingActionKey,
     error,
     handleLoginWithPassword,
+    handleSubmitMfaCode,
+    handleCancelMfa,
     handleLoadWithJwt,
     handleRefresh,
     handleSignOut,
@@ -70,15 +75,18 @@ export default function AdminDashboardPage() {
         <div>
           <h1 className="page-title">VITAL Admin Operations</h1>
           <p className="page-subtitle">
-            Verification Review · Content Moderation · Coach KYC &amp; Commerce · Feature Governance
+            Verification Review · Content Moderation · Coach KYC &amp; Commerce · Security &amp; Audit Governance
           </p>
         </div>
         {sessionUser && (
           <AuthBar
             sessionUser={sessionUser}
+            mfaChallenge={mfaChallenge}
             isAuthenticating={isAuthenticating}
             isRefreshing={isLoading}
             onLoginPassword={handleLoginWithPassword}
+            onSubmitMfa={handleSubmitMfaCode}
+            onCancelMfa={handleCancelMfa}
             onConnectJwt={handleLoadWithJwt}
             onRefresh={handleRefresh}
             onSignOut={handleSignOut}
@@ -96,9 +104,12 @@ export default function AdminDashboardPage() {
       {!sessionUser ? (
         <AuthBar
           sessionUser={null}
+          mfaChallenge={mfaChallenge}
           isAuthenticating={isAuthenticating}
           isRefreshing={isLoading}
           onLoginPassword={handleLoginWithPassword}
+          onSubmitMfa={handleSubmitMfaCode}
+          onCancelMfa={handleCancelMfa}
           onConnectJwt={handleLoadWithJwt}
           onRefresh={handleRefresh}
           onSignOut={handleSignOut}
@@ -110,7 +121,7 @@ export default function AdminDashboardPage() {
           {!isAdmin && (
             <div className="card" style={{ marginBottom: 18 }}>
               <span className="card-meta">
-                Moderator scope active: overview KPIs, AI metrics, notification ops, coach/finance commerce ops, and feature flag kill-switches are restricted to admin accounts.
+                Moderator scope active: overview KPIs, AI metrics, notification ops, coach/finance commerce ops, security compliance, user RBAC, and feature flag kill-switches are restricted to admin accounts.
               </span>
             </div>
           )}
@@ -169,6 +180,14 @@ export default function AdminDashboardPage() {
             isLoading={isLoading}
             pendingKey={pendingActionKey}
             phase8={phase8}
+          />
+
+          <Phase9SecuritySection
+            isAdmin={isAdmin}
+            currentUserId={sessionUser.id}
+            isLoading={isLoading}
+            pendingKey={pendingActionKey}
+            phase9={phase9}
           />
 
           <SocialModerationSection

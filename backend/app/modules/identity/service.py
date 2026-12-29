@@ -11,6 +11,7 @@ from app.core.errors import VitalAppError
 from app.modules.identity.auth_service import (
     calculate_age_years,
     change_password,
+    extract_session_metadata,
     login_user,
     logout_all_sessions,
     logout_user,
@@ -38,6 +39,7 @@ from app.modules.identity.schemas import UserPreferenceUpdate, UserProfileUpdate
 __all__ = [
     "calculate_age_years",
     "change_password",
+    "extract_session_metadata",
     "get_account_centre",
     "get_or_create_preferences",
     "list_user_consents",

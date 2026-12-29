@@ -4,22 +4,19 @@ import { useRouter } from "expo-router";
 import {
   Bell,
   BookOpen,
-  Download,
   HeartPulse,
   Layers,
   LayoutGrid,
   Lock,
-  LogOut,
   Shield,
-  Trash2,
 } from "lucide-react-native";
 import { AccountAppearanceSection } from "@/src/components/account/AccountAppearanceSection";
 import { AccountMarketplaceSection } from "@/src/components/account/AccountMarketplaceSection";
+import { AccountSecurityPrivacyRows } from "@/src/components/account/AccountSecurityPrivacyRows";
 import { AccountSocialPrivacySection } from "@/src/components/account/AccountSocialPrivacySection";
 import { SettingsRow } from "@/src/components/ui/SettingsRow";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
 import { useTheme } from "@/src/context/ThemeContext";
-import { formatNumber } from "@/src/lib/format";
 import { type ThemeMode, TYPE } from "@/src/theme/tokens";
 
 interface AccountSettingsSectionsProps {
@@ -43,11 +40,12 @@ interface AccountSettingsSectionsProps {
   readonly onSelectAllowMessagesFrom?: (val: string) => void;
   readonly onOpenModerationStatus?: () => void;
   readonly twoFA: boolean;
-  readonly onToggleTwoFA: (val: boolean) => void;
   readonly activeSessions: number;
   readonly subPlan: string;
   readonly healthConsent: boolean;
   readonly onToggleHealthConsent: (val: boolean) => void;
+  readonly onOpenSecurityCentre?: () => void;
+  readonly onOpenPrivacyLedger?: () => void;
   readonly onOpenPassword: () => void;
   readonly onLogoutAllSessions: () => void;
   readonly onHealthInfo: () => void;
@@ -73,6 +71,10 @@ export function AccountSettingsSections(props: AccountSettingsSectionsProps) {
   const handleOpenNotifications =
     props.onOpenNotifications ?? props.onNotificationsInfo ?? (() => router.push("/notifications"));
   const handleOpenWidgets = props.onOpenWidgets ?? (() => router.push("/widgets-preview"));
+  const handleOpenSecurityCentre =
+    props.onOpenSecurityCentre ?? (() => router.push("/security-centre"));
+  const handleOpenPrivacyLedger =
+    props.onOpenPrivacyLedger ?? (() => router.push("/privacy-ledger"));
 
   return (
     <>
@@ -119,22 +121,6 @@ export function AccountSettingsSections(props: AccountSettingsSectionsProps) {
         />
       ) : null}
 
-      <Text style={[TYPE.caption, { color: palette.textSecondary }]}>SECURITY</Text>
-      <VitalSurface>
-        <SettingsRow
-          title="Two-Factor Authentication"
-          subtitle="Extra verification for sensitive actions"
-          switchValue={props.twoFA}
-          onSwitchChange={props.onToggleTwoFA}
-        />
-        <SettingsRow title="Change Password" onPress={props.onOpenPassword} />
-        <SettingsRow
-          title="Logout All Other Devices"
-          valueText={`${formatNumber(props.activeSessions)} active`}
-          onPress={props.onLogoutAllSessions}
-        />
-      </VitalSurface>
-
       <Text style={[TYPE.caption, { color: palette.textSecondary }]}>
         HEALTH DATA &amp; EVIDENCE
       </Text>
@@ -177,36 +163,19 @@ export function AccountSettingsSections(props: AccountSettingsSectionsProps) {
         onOpenCoachHub={props.onOpenCoachHub ?? (() => router.push("/coach-hub"))}
       />
 
-      <Text style={[TYPE.caption, { color: palette.textSecondary }]}>
-        DATA &amp; PRIVACY (DPDP)
-      </Text>
-      <VitalSurface>
-        <SettingsRow
-          title="Health Data Processing (DPDP)"
-          subtitle="Consent for measurements, meals, workouts & private verification"
-          icon={<Shield size={18} color={palette.accentLimeText} />}
-          switchValue={props.healthConsent}
-          onSwitchChange={props.onToggleHealthConsent}
-        />
-        <SettingsRow
-          title="Export My Data"
-          subtitle="Portable JSON export of profile, meals, workouts, XP"
-          icon={<Download size={18} color={palette.accentCyan} />}
-          onPress={props.onExportData}
-        />
-        <SettingsRow
-          title="Sign Out"
-          icon={<LogOut size={18} color={palette.textPrimary} />}
-          onPress={props.onSignOut}
-        />
-        <SettingsRow
-          title="Delete Account & Evidence"
-          subtitle="Permanently deletes private photos and deactivates account"
-          icon={<Trash2 size={18} color={palette.error} />}
-          danger
-          onPress={props.onOpenDeleteConfirm}
-        />
-      </VitalSurface>
+      <AccountSecurityPrivacyRows
+        twoFA={props.twoFA}
+        activeSessions={props.activeSessions}
+        healthConsent={props.healthConsent}
+        onOpenSecurityCentre={handleOpenSecurityCentre}
+        onOpenPrivacyLedger={handleOpenPrivacyLedger}
+        onToggleHealthConsent={props.onToggleHealthConsent}
+        onOpenPassword={props.onOpenPassword}
+        onLogoutAllSessions={props.onLogoutAllSessions}
+        onExportData={props.onExportData}
+        onSignOut={props.onSignOut}
+        onOpenDeleteConfirm={props.onOpenDeleteConfirm}
+      />
 
       {__DEV__ ? (
         <>

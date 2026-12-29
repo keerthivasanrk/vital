@@ -43,6 +43,17 @@ class LoginRequest(BaseModel):
     email: str | None = None
     phone: str | None = None
     password: str
+    totp_code: str | None = Field(default=None, max_length=32)
+    session_label: str | None = Field(default=None, max_length=80)
+    platform: str | None = Field(default=None, max_length=24)
+
+
+class MfaChallengeResponse(BaseModel):
+    mfa_required: bool = True
+    mfa_challenge_token: str
+    factors: list[str]
+    user_id: str
+    role: str
 
 
 class RefreshRequest(BaseModel):

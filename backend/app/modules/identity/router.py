@@ -2,63 +2,61 @@
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, Header, status
+from fastapi import APIRouter, Depends, Header, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import format_utc_iso, get_db
 from app.core.outbox import execute_idempotent
 from app.core.permissions import get_current_user
+from app.core.rate_limit import client_rate_identifier, enforce_rate_limit
+from app.modules.identity import schemas as id_schemas
 from app.modules.identity import service
 from app.modules.identity.models import User, UserPreference, UserProfile, UserSettings
-from app.modules.identity.schemas import (
-    ChangePasswordRequest,
-    ConsentUpdateRequest,
-    LoginRequest,
-    OnboardingStageRequest,
-    RefreshRequest,
-    RegisterRequest,
-    TokenPairResponse,
-    UserMeResponse,
-    UserPreferenceUpdate,
-    UserProfileUpdate,
-    UserSettingsUpdate,
-)
 
 auth_router = APIRouter(prefix="/auth", tags=["auth"])
 users_router = APIRouter(prefix="/users", tags=["users"])
 
 
-@auth_router.post("/register", response_model=TokenPairResponse, status_code=status.HTTP_201_CREATED)
-def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> TokenPairResponse:
-    return service.register_user(db, payload)
+@auth_router.post("/register", response_model=id_schemas.TokenPairResponse, status_code=status.HTTP_201_CREATED)
+def register(
+    payload: id_schemas.RegisterRequest, request: Request, db: Session = Depends(get_db)
+) -> id_schemas.TokenPairResponse:
+    return service.register_user(db, payload, session_meta=service.extract_session_metadata(request))
 
 
-@auth_router.post("/login", response_model=TokenPairResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenPairResponse:
-    return service.login_user(db, payload)
+@auth_router.post("/login", response_model=id_schemas.TokenPairResponse | id_schemas.MfaChallengeResponse)
+def login(
+    payload: id_schemas.LoginRequest, request: Request, db: Session = Depends(get_db)
+) -> id_schemas.TokenPairResponse | id_schemas.MfaChallengeResponse:
+    enforce_rate_limit("auth:login", identifier=client_rate_identifier(request), db=db)
+    meta = service.extract_session_metadata(request, payload.session_label, payload.platform)
+    return service.login_user(db, payload, session_meta=meta)
 
 
-@auth_router.post("/refresh", response_model=TokenPairResponse)
-def refresh(payload: RefreshRequest, db: Session = Depends(get_db)) -> TokenPairResponse:
-    return service.refresh_tokens(db, payload.refresh_token)
+@auth_router.post("/refresh", response_model=id_schemas.TokenPairResponse)
+def refresh(
+    payload: id_schemas.RefreshRequest, request: Request, db: Session = Depends(get_db)
+) -> id_schemas.TokenPairResponse:
+    meta = service.extract_session_metadata(request)
+    return service.refresh_tokens(db, payload.refresh_token, session_meta=meta)
 
 
 @auth_router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(
-    payload: RefreshRequest,
+    payload: id_schemas.RefreshRequest,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> None:
     service.logout_user(db, user=user, raw_refresh_token=payload.refresh_token)
 
 
-@users_router.get("/me", response_model=UserMeResponse)
-def get_me(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> UserMeResponse:
+@users_router.get("/me", response_model=id_schemas.UserMeResponse)
+def get_me(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> id_schemas.UserMeResponse:
     profile = db.scalar(select(UserProfile).where(UserProfile.user_id == user.id))
     prefs = db.scalar(select(UserPreference).where(UserPreference.user_id == user.id))
     settings = db.scalar(select(UserSettings).where(UserSettings.user_id == user.id))
-    return UserMeResponse(
+    return id_schemas.UserMeResponse(
         id=user.id,
         email=user.email,
         phone=user.phone,
@@ -94,7 +92,7 @@ def get_me(user: User = Depends(get_current_user), db: Session = Depends(get_db)
 
 @users_router.put("/me")
 def put_me(
-    payload: UserProfileUpdate,
+    payload: id_schemas.UserProfileUpdate,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
@@ -147,7 +145,7 @@ def get_preferences(
 
 @users_router.put("/me/preferences")
 def put_preferences(
-    payload: UserPreferenceUpdate,
+    payload: id_schemas.UserPreferenceUpdate,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
@@ -157,10 +155,10 @@ def put_preferences(
 
 @users_router.post("/me/onboarding/stage")
 def onboarding_stage(
-    payload: OnboardingStageRequest,
+    payload: id_schemas.OnboardingStageRequest,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-) -> dict[str, object]:
+) -> dict[str, Any]:
     return service.submit_onboarding_stage(db, user, payload)
 
 
@@ -173,7 +171,7 @@ def list_consents(
 
 @users_router.put("/me/consents")
 def update_consent(
-    payload: ConsentUpdateRequest,
+    payload: id_schemas.ConsentUpdateRequest,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -207,7 +205,7 @@ def get_account_centre(
 
 @users_router.put("/me/settings")
 def update_user_settings(
-    payload: UserSettingsUpdate,
+    payload: id_schemas.UserSettingsUpdate,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
@@ -229,7 +227,7 @@ def update_user_settings(
 
 @users_router.post("/me/change-password")
 def change_password_route(
-    payload: ChangePasswordRequest,
+    payload: id_schemas.ChangePasswordRequest,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict[str, bool]:

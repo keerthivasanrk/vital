@@ -1,11 +1,29 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import * as SecureStore from "expo-secure-store";
-import { type TokenPair, type UserMe, vitalClient } from "@/src/lib/api";
+import {
+  type LoginOrMfaResponse,
+  type MfaChallengeResponse,
+  type TokenPair,
+  type UserMe,
+  vitalClient,
+} from "@/src/lib/api";
 import { vitalQueryClient } from "@/src/lib/queryClient";
 import { setTelemetryConsent } from "@/src/lib/telemetry";
 
 const KEY_REFRESH = "vital_refresh_token";
 const KEY_BASE_URL = "vital_api_base_url";
+
+export type SignInResult =
+  | { readonly mfaRequired: false }
+  | {
+      readonly mfaRequired: true;
+      readonly mfaChallengeToken: string;
+      readonly factors: readonly string[];
+    };
+
+function isMfaChallengeResponse(res: LoginOrMfaResponse): res is MfaChallengeResponse {
+  return "mfa_required" in res && res.mfa_required === true;
+}
 
 interface AuthState {
   readonly token: string | null;
@@ -15,7 +33,9 @@ interface AuthState {
   readonly needsSetup: boolean;
   readonly hydrating: boolean;
   readonly apiBaseUrl: string;
-  readonly signIn: (email: string, password: string, baseUrl?: string) => Promise<void>;
+  readonly signIn: (email: string, password: string, baseUrl?: string) => Promise<SignInResult>;
+  readonly completeMfaSignIn: (mfaChallengeToken: string, code: string) => Promise<void>;
+  readonly signInWithOtp: (challengeId: string, code: string, baseUrl?: string) => Promise<void>;
   readonly register: (payload: {
     readonly email: string;
     readonly password: string;
@@ -39,6 +59,17 @@ export function AuthProvider({ children }: { readonly children: React.ReactNode 
   const [needsSetup, setNeedsSetup] = useState<boolean>(false);
   const [hydrating, setHydrating] = useState<boolean>(true);
   const [apiBaseUrl, setApiBaseState] = useState<string>(vitalClient.getBaseUrl());
+
+  async function applyTokenPair(pair: TokenPair, forceNeedsSetup?: boolean): Promise<void> {
+    vitalClient.setToken(pair.access_token);
+    vitalClient.setRefreshToken(pair.refresh_token);
+    await SecureStore.setItemAsync(KEY_REFRESH, pair.refresh_token).catch(() => {});
+    setToken(pair.access_token);
+    setUserId(pair.user_id);
+    const profile = await vitalClient.getMe();
+    setMe(profile);
+    setNeedsSetup(forceNeedsSetup ?? !profile.onboarding_completed);
+  }
 
   useEffect(() => {
     vitalClient.setAuthHandlers({
@@ -70,14 +101,7 @@ export function AuthProvider({ children }: { readonly children: React.ReactNode 
         const savedRefresh = await SecureStore.getItemAsync(KEY_REFRESH);
         if (savedRefresh) {
           const pair = await vitalClient.refreshToken(savedRefresh);
-          vitalClient.setToken(pair.access_token);
-          vitalClient.setRefreshToken(pair.refresh_token);
-          await SecureStore.setItemAsync(KEY_REFRESH, pair.refresh_token);
-          setToken(pair.access_token);
-          setUserId(pair.user_id);
-          const profile = await vitalClient.getMe();
-          setMe(profile);
-          setNeedsSetup(!profile.onboarding_completed);
+          await applyTokenPair(pair);
         }
       } catch {
         // Clear corrupt or expired refresh token cleanly on startup
@@ -102,17 +126,46 @@ export function AuthProvider({ children }: { readonly children: React.ReactNode 
     setMe(profile);
   }
 
-  async function signIn(email: string, password: string, baseUrl?: string): Promise<void> {
+  async function signIn(
+    email: string,
+    password: string,
+    baseUrl?: string
+  ): Promise<SignInResult> {
     if (baseUrl) await setApiBaseUrl(baseUrl);
-    const pair = await vitalClient.login({ email, password });
-    vitalClient.setToken(pair.access_token);
-    vitalClient.setRefreshToken(pair.refresh_token);
-    await SecureStore.setItemAsync(KEY_REFRESH, pair.refresh_token).catch(() => {});
-    setToken(pair.access_token);
-    setUserId(pair.user_id);
-    const profile = await vitalClient.getMe();
-    setMe(profile);
-    setNeedsSetup(!profile.onboarding_completed);
+    const res = await vitalClient.loginWithMfa({ email, password });
+    if (isMfaChallengeResponse(res)) {
+      return {
+        mfaRequired: true,
+        mfaChallengeToken: res.mfa_challenge_token,
+        factors: res.factors,
+      };
+    }
+    await applyTokenPair(res);
+    return { mfaRequired: false };
+  }
+
+  async function completeMfaSignIn(mfaChallengeToken: string, code: string): Promise<void> {
+    const pair = await vitalClient.verifyMfaLogin({
+      mfa_challenge_token: mfaChallengeToken,
+      code: code.trim(),
+    });
+    await applyTokenPair(pair);
+  }
+
+  async function signInWithOtp(
+    challengeId: string,
+    code: string,
+    baseUrl?: string
+  ): Promise<void> {
+    if (baseUrl) await setApiBaseUrl(baseUrl);
+    const res = await vitalClient.verifyOtpChallenge({
+      challenge_id: challengeId,
+      code: code.trim(),
+    });
+    if (!("access_token" in res) || typeof res.access_token !== "string") {
+      throw new Error("OTP verification did not issue a session token.");
+    }
+    await applyTokenPair(res);
   }
 
   async function register(payload: {
@@ -131,14 +184,7 @@ export function AuthProvider({ children }: { readonly children: React.ReactNode 
       date_of_birth: payload.dob,
       dpdp_health_consent: payload.dpdpHealthConsent,
     });
-    vitalClient.setToken(pair.access_token);
-    vitalClient.setRefreshToken(pair.refresh_token);
-    await SecureStore.setItemAsync(KEY_REFRESH, pair.refresh_token).catch(() => {});
-    setToken(pair.access_token);
-    setUserId(pair.user_id);
-    const profile = await vitalClient.getMe();
-    setMe(profile);
-    setNeedsSetup(true);
+    await applyTokenPair(pair, true);
   }
 
   function completeSetup(): void {
@@ -174,6 +220,8 @@ export function AuthProvider({ children }: { readonly children: React.ReactNode 
         hydrating,
         apiBaseUrl,
         signIn,
+        completeMfaSignIn,
+        signInWithOtp,
         register,
         refreshMe,
         completeSetup,

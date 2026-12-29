@@ -904,4 +904,96 @@ As a platform operator and coach, all marketplace payments settle via an immutab
 | `ledger_entries` | **CREATE** | `journal_id`, `account_code`, `direction`, `amount_paise`, `currency`, `user_id` (`SET NULL`), `coach_id` (`SET NULL`), `enrollment_id` (`SET NULL`), `payout_id` (`SET NULL`), `reference_type`, `reference_id`, `description`, `idempotency_key` (`uq`), `created_at`. Preserved scrubbed on erasure. |
 | `payouts` | **CREATE** | `coach_id` (`SET NULL`), `coach_user_id` (`SET NULL`), `coach_label`, `currency`, `gross_amount_paise`, `platform_commission_paise`, `gst_on_commission_paise`, `gst_tcs_paise`, `tds_194o_paise`, `net_payout_paise`, `status`, `provider`, `provider_payout_id` (`uq`), `tax_breakdown_json`, `eligible_at`, `settled_at`, `created_at`. Preserved w/ `coach_label="deleted_user"` on erasure. |
 | `invoices` | **CREATE** | `invoice_number` (`uq`), `invoice_kind`, `user_id` (`SET NULL`), `coach_id` (`SET NULL`), `enrollment_id` (`SET NULL`), `payment_transaction_id` (`SET NULL`), `recipient_name`, `recipient_tax_id`, `currency`, `subtotal_paise`, `tax_paise`, `total_paise`, `tax_details_json`, `status`, `issued_at`. Preserved w/ `recipient_name="deleted_user"` & `recipient_tax_id=None` on erasure. |
+
+---
+
+## 10. Phase 9 Product Requirements & Architecture (`US-9.1`–`US-9.8`)
+
+**Source:** [01-psych-research.md](file:///c:/Users/keert/Documents/vital/docs/01-psych-research.md) (§13)  
+**Target Schema Revision:** Alembic `c4f8a2d9e607` (from `b7d3e9a1c405`)  
+**Feature Flags:** `passkey_auth` (`True`), `totp_2fa` (`True`), `otp_magic_link` (`True`), `oauth_social_login` (`False`), `apple_signin_enabled` (`False`), `security_rate_limits` (`True`), `async_dpdp_jobs` (`True`), `biometric_app_lock` (`True`)  
+**Runtime Config (`VITAL_*`):** `auth_provider = "local"` (`local | supabase | clerk | auth0 | firebase`), `auth_jwks_url`, `auth_issuer`, `auth_audience`, `webauthn_rp_id = "localhost"`, `webauthn_rp_name = "VITAL"`, `webauthn_origin = "http://localhost:3001"`, `field_encryption_key` (`""` HKDF-SHA256 derived from `secret_key` in dev/test), `rate_limit_enabled = True`, `rate_limit_auth_per_minute = 30`, `max_failed_logins = 5`, `lockout_minutes = 15`, `deletion_grace_days = 7`, `export_download_ttl_hours = 24`, `allow_ws_query_token = True`, `require_admin_2fa = False`  
+**Policy:** OWASP MASVS v2 / ASVS 5.0 baseline, DPDP Act 2023 Sections 6/8/12 compliance, zero confirm-shaming, zero paywalled security/privacy controls, complete storage & derived-data erasure closure, and `<= 250` lines per `.py` module.
+
+### 10.1 User Stories & Acceptance Criteria (`US-9.1` – `US-9.8`)
+
+#### `US-9.1` — Federated Auth Provider Abstraction & Hardened JWT Claims
+As a user or operator, local and federated JWT authentication (`local | supabase | clerk | auth0 | firebase`) enforces `jti`, `iss`, and `aud` claims on access tokens, short-lived `mfa_challenge` / `step_up` tokens, and fail-closed production JWKS configuration.
+- **AC:**
+  - `User` tracks `auth_provider` (`"local"` default), `external_subject_id` (nullable, indexed), `failed_login_attempts`, `locked_until`, and `last_login_at`.
+  - `create_access_token` attaches `jti`, `iss`, and `aud`; `decode_access_token` preserves compatibility while enforcing issuer/audience matching and supporting dedicated `mfa_challenge` / `step_up` token scopes.
+  - `Settings` fails closed in `production` when `auth_provider != "local"` without `auth_jwks_url` and `auth_issuer`, or when `deletion_grace_days < 0` / `lockout_minutes < 1`.
+
+#### `US-9.2` — TOTP 2FA (`UserMfaFactor`) & Human-Readable Recovery Codes
+As a user protecting my health account, I can enroll an authenticator app (`pyotp`) with HKDF-Fernet encrypted TOTP secret storage (`cryptography.fernet`) and single-use hashed recovery codes so device changes never lock me out.
+- **AC:**
+  - `user_mfa_factors` stores `factor_type`, encrypted `secret_encrypted`, `backup_codes_hash_json`, `verified_at`, `last_used_counter` (anti-replay), and `uq_user_mfa_factor`.
+  - `core/encryption.py` derives a deterministic 32-byte URL-safe key via HKDF-SHA256 from `field_encryption_key` (or `secret_key` in dev/test), encrypts/decrypts TOTP secrets via Fernet AEAD, and hashes/verifies backup codes via HMAC-SHA256.
+  - `core/observability.py` scrubs `totp_secret`, `backup_codes`, `credential_id`, `public_key`, `challenge`, `step_up_token`, `mfa_challenge_token`, `pan_number`, and `private_key` from Sentry events.
+
+#### `US-9.3` — FIDO2 / WebAuthn Passkeys (`UserPasskey`) & Honest Client Capability Boundaries
+As a user on Web or a signed EAS Dev Build, I can register and verify hardware-backed FIDO2/WebAuthn passkeys (`webauthn`) without misleading Expo Go simulations.
+- **AC:**
+  - `user_passkeys` stores unique `credential_id`, `public_key_b64`, monotonic `sign_count`, `aaguid`, `transports_json`, `device_label`, `last_used_at`, and `created_at`.
+  - `Settings` configures `webauthn_rp_id`, `webauthn_rp_name`, and `webauthn_origin`, gated by `passkey_auth` (`True`).
+
+#### `US-9.4` — Passwordless OTP / Magic-Link, Brute-Force Lockout & Step-Up Challenges
+As a user signing in or approving sensitive security/erasure operations, challenges are single-use SHA-256 hashes (`AuthChallenge`) with explicit TTLs, rate limits, and brute-force lockout protection.
+- **AC:**
+  - `auth_challenges` stores `user_id` (nullable), `challenge_type`, unique `challenge_hash`, `target_identifier`, `payload_json`, `expires_at`, `consumed_at`, and `created_at`.
+  - `User.failed_login_attempts` and `User.locked_until` enforce `max_failed_logins` (`5`) and `lockout_minutes` (`15`) alongside `rate_limit_enabled` / `security_rate_limits`.
+
+#### `US-9.5` — Multi-Session Hygiene, Device Trust & Biometric App Lock
+As a user across phone and web, I can inspect active sessions with platform and masked IP prefix metadata, revoke sessions individually or globally, and toggle Biometric App Lock (`UserDevice`).
+- **AC:**
+  - `refresh_tokens` adds `session_label`, `platform`, `ip_prefix`, `user_agent_hash`, and `last_used_at`.
+  - `user_devices` adds `device_fingerprint_hash`, `biometric_app_lock_enabled` (`False` default), `is_revoked` (`False` default), and `revoked_at`.
+
+#### `US-9.6` — Complete DPDP Act 2023 Export Portability & Storage Bundle
+As a user exercising DPDP data portability, my export creates a durable JSON/CSV bundle stored in the private `evidence_bucket` with time-bounded signed access (`export_download_ttl_hours = 24`) while preserving inline `data` compatibility.
+- **AC:**
+  - `data_export_jobs` adds `export_format` (`"json_csv"`), `file_storage_key`, `download_expires_at`, `completed_at`, and `error_message`.
+  - `ObjectStorageService` supports `list_keys(bucket, prefix)` and optional S3-compatible client hooks (`register_s3_client` / `boto3` when `s3_endpoint_url` is set), returning accurate `bool` status from `delete_object`.
+
+#### `US-9.7` — Zero-Shame Account Deletion, Cooling-Off & Complete Storage/Derived Closure
+As a user deleting my account, my request tracks `scheduled_purge_at`, `step_up_verified`, and exact `storage_objects_deleted` / `derived_records_purged` metrics while wiping ALL storage keys, security credentials, derived leaderboard snapshots, and audit PII.
+- **AC:**
+  - `account_deletion_jobs` adds `scheduled_purge_at`, `cancelled_at`, `purged_at`, `storage_objects_deleted`, `derived_records_purged`, and `step_up_verified`.
+  - DPDP erasure deletes: `ActivityEvidence.storage_key`, `CoachCredential.document_storage_key`, `PostMedia.storage_key`, `PostMedia.thumbnail_key`, `PostMedia.caption_vtt_key`, `Story.card_payload["media_key"]`, internal `/media/...` paths in `UserProfile.avatar_url`, and user `DataExportJob.file_storage_key`.
+  - DPDP erasure deletes `UserMfaFactor`, `UserPasskey`, `AuthChallenge`, `UserDevice`, `RefreshToken`, scrubs/deletes user entries from `LeaderboardSnapshot`, and redacts PII from `AuditLog.details` (recording sanitized `"USER_ERASED"` metadata) while retaining anonymized statutory financial rows (`Invoice`, `LedgerEntry`, `Payout`, `PaymentTransaction`).
+
+#### `US-9.8` — Security & Privacy Compliance Baseline (OWASP MASVS v2 / ASVS 5.0 & DPDP)
+- **OWASP ASVS 5.0:** V2 (brute-force lockout, TOTP replay counters, WebAuthn origin/RP ID binding), V3 (JWT `jti`/`iss`/`aud`, refresh rotation, device/session revocation), V6 (HKDF-SHA256 + Fernet AEAD at rest, SHA-256 challenge/code digests), V8 & V14 (fail-closed production validators, Sentry PII scrubbing).
+- **OWASP MASVS v2:** MASVS-STORAGE (encrypted secrets at rest, no raw tokens/biometrics), MASVS-AUTH (step-up verification, honest Expo Go vs EAS Dev Build biometric/passkey boundaries), MASVS-NETWORK (explicit CORS, signed media URLs, toggleable `allow_ws_query_token`), MASVS-PRIVACY (unticked DPDP consents, zero telemetry PII).
+- **DPDP Act 2023:** Section 6 (1-tap unconditional consent & withdrawal parity), Section 8 (reasonable technical safeguards & storage isolation), Section 12 (complete primary, derived, and object-storage erasure).
+
+---
+
+### 10.2 Phase 9 Architectural Decision Records (`ADR-037`–`ADR-040`)
+
+- **`ADR-037` (HKDF-SHA256 + Fernet AEAD Field Encryption & Deterministic Dev Fallback)**:
+  - `core/encryption.py` derives a 32-byte Fernet key using `HKDF(SHA256)` from `VITAL_FIELD_ENCRYPTION_KEY` when configured, or deterministically from `VITAL_SECRET_KEY` (with a fixed domain salt `"vital-field-encryption-v1"`) in development/test so local ergonomics never require extra env setup while production isolates field encryption keys cleanly.
+- **`ADR-038` (Pluggable `auth_provider` With Fail-Closed JWKS Production Guards)**:
+  - `Settings.auth_provider` defaults to `"local"` for backwards compatibility and zero external auth dependency in tests/dev, while supporting `supabase | clerk | auth0 | firebase`. Production fails closed whenever `auth_provider != "local"` lacks `auth_jwks_url` or `auth_issuer`.
+- **`ADR-039` (Unified Local + S3-Compatible `ObjectStorageService` Hook)**:
+  - `core/storage.py` preserves zero-dependency local filesystem isolation with traversal checks while providing `list_keys(bucket, prefix)` and `register_s3_client` / optional `boto3` integration whenever `VITAL_S3_ENDPOINT_URL` is configured, ensuring DPDP deletion routines behave identically across local and S3 storage.
+- **`ADR-040` (Complete DPDP Storage & Derived-Data Closure With Statutory Tax Retention)**:
+  - Erasure closes all previously uncovered storage and derived gaps (`PostMedia.thumbnail_key`, `PostMedia.caption_vtt_key`, `Story.card_payload["media_key"]`, internal `/media/...` `UserProfile.avatar_url`, `DataExportJob.file_storage_key`, `LeaderboardSnapshot`, `UserMfaFactor`, `UserPasskey`, `AuthChallenge`, and `AuditLog.details` PII) while preserving anonymized tax/accounting rows (`Invoice`, `LedgerEntry`, `Payout`, `PaymentTransaction`).
+
+---
+
+### 10.3 Alembic Migration `c4f8a2d9e607` Specification
+
+**Revision:** `c4f8a2d9e607_phase9_account_security_privacy.py` (`down_revision = "b7d3e9a1c405"`) — SQLite-safe `batch_alter_table`, `sa.false()` / `sa.true()` / `sa.text(...)` server defaults, `<= 250` lines total, and zero `compare_metadata` drift.
+
+| Table | Change | Key Columns, Constraints & DPDP Behavior |
+|---|---|---|
+| `users` | **ALTER (`batch`)** | Add `auth_provider` (`String(24)`, `'local'`), `external_subject_id` (`String(128)`, nullable, indexed), `failed_login_attempts` (`Integer`, `0`), `locked_until` (`DateTime(timezone=True)`, nullable), `last_login_at` (`DateTime(timezone=True)`, nullable). |
+| `refresh_tokens` | **ALTER (`batch`)** | Add `session_label` (`String(80)`, `'VITAL Session'`), `platform` (`String(24)`, `'api'`), `ip_prefix` (`String(48)`, nullable), `user_agent_hash` (`String(64)`, nullable), `last_used_at` (`DateTime(timezone=True)`, nullable). Deleted on erasure. |
+| `user_devices` | **ALTER (`batch`)** | Add `device_fingerprint_hash` (`String(64)`, nullable), `biometric_app_lock_enabled` (`sa.false()`), `is_revoked` (`sa.false()`), `revoked_at` (`DateTime(timezone=True)`, nullable). Deleted on erasure. |
+| `data_export_jobs` | **ALTER (`batch`)** | Add `export_format` (`String(24)`, `'json_csv'`), `file_storage_key` (`String(255)`, nullable), `download_expires_at` (`DateTime(timezone=True)`, nullable), `completed_at` (`DateTime(timezone=True)`, nullable), `error_message` (`Text`, nullable). Files + rows deleted on erasure. |
+| `account_deletion_jobs` | **ALTER (`batch`)** | Add `scheduled_purge_at` (`DateTime(timezone=True)`, nullable), `cancelled_at` (`DateTime(timezone=True)`, nullable), `purged_at` (`DateTime(timezone=True)`, nullable), `storage_objects_deleted` (`Integer`, `0`), `derived_records_purged` (`Integer`, `0`), `step_up_verified` (`sa.false()`). |
+| `user_mfa_factors` | **CREATE** | `user_id` (`FK -> users.id CASCADE`, indexed), `factor_type` (`String(24)`), `secret_encrypted` (`Text`), `backup_codes_hash_json` (`JSON`), `verified_at` (nullable), `last_used_counter` (nullable), `created_at`, `updated_at`, `uq_user_mfa_factor` (`user_id`, `factor_type`). Deleted on erasure. |
+| `user_passkeys` | **CREATE** | `user_id` (`FK -> users.id CASCADE`, indexed), `credential_id` (`String(255)`, unique), `public_key_b64` (`Text`), `sign_count` (`Integer`), `aaguid` (`String(64)`, nullable), `transports_json` (`JSON`), `device_label` (`String(80)`), `last_used_at` (nullable), `created_at`. Deleted on erasure. |
+| `auth_challenges` | **CREATE** | `user_id` (`FK -> users.id CASCADE`, nullable, indexed), `challenge_type` (`String(32)`), `challenge_hash` (`String(128)`, unique), `target_identifier` (`String(255)`, nullable), `payload_json` (`JSON`), `expires_at`, `consumed_at` (nullable), `created_at`. Deleted on erasure. |
 ```

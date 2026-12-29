@@ -105,6 +105,38 @@ DEFAULT_FLAG_DEFINITIONS: Final[tuple[FlagDefinition, ...]] = (
         key="coach_payouts",
         description="Enable double-entry marketplace ledger, India tax withholding, and coach payouts",
     ),
+    FlagDefinition(
+        key="passkey_auth",
+        description="Enable WebAuthn / FIDO2 passkey registration and passwordless sign-in",
+    ),
+    FlagDefinition(
+        key="totp_2fa",
+        description="Enable TOTP authenticator two-factor authentication and recovery codes",
+    ),
+    FlagDefinition(
+        key="otp_magic_link",
+        description="Enable email/phone OTP and magic-link passwordless authentication challenges",
+    ),
+    FlagDefinition(
+        key="oauth_social_login",
+        description="Enable OAuth/OIDC federated social login providers when configured",
+    ),
+    FlagDefinition(
+        key="apple_signin_enabled",
+        description="Enable Sign in with Apple federated login on supported iOS/web builds",
+    ),
+    FlagDefinition(
+        key="security_rate_limits",
+        description="Enforce sliding-window auth rate limits and brute-force lockout protection",
+    ),
+    FlagDefinition(
+        key="async_dpdp_jobs",
+        description="Track durable DPDP export bundles and grace-period deletion lifecycle metadata",
+    ),
+    FlagDefinition(
+        key="biometric_app_lock",
+        description="Allow device-level biometric re-entry app lock on supported native builds",
+    ),
 )
 
 
@@ -135,5 +167,13 @@ def default_enabled_for_env(key: str, environment: str, fallback: bool = False) 
         "coach_marketplace": True,
         "coach_hub": True,
         "coach_payouts": True,
+        "passkey_auth": True,
+        "totp_2fa": True,
+        "otp_magic_link": True,
+        "oauth_social_login": False,
+        "apple_signin_enabled": False,
+        "security_rate_limits": True,
+        "async_dpdp_jobs": True,
+        "biometric_app_lock": True,
     }
     return defaults.get(key, fallback)

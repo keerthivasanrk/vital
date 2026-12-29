@@ -3,7 +3,6 @@
 from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
 
-from app.core.storage import storage
 from app.modules.gamification.models import Challenge, ChallengeInvite, ChallengeMember
 from app.modules.social.models import (
     Comment,
@@ -32,8 +31,6 @@ from app.modules.social.models_v2 import (
 def erase_social_and_gamification_v2_data(db: Session, user_id: str) -> None:
     """Cascade-erase user social rows, Phase 6 social/invite rows, and nullify moderator links."""
     for post in db.scalars(select(Post).where(Post.user_id == user_id)).all():
-        for media in post.media:
-            storage.delete_object(bucket=media.storage_bucket, key=media.storage_key)
         db.delete(post)
     db.flush()
 

@@ -13,6 +13,7 @@ const testFiles = [
   path.join(adminRoot, "src", "lib", "__tests__", "apiParsersModeration.test.ts"),
   path.join(adminRoot, "src", "lib", "__tests__", "apiParsersPhase7.test.ts"),
   path.join(adminRoot, "src", "lib", "__tests__", "apiParsersPhase8.test.ts"),
+  path.join(adminRoot, "src", "lib", "__tests__", "apiParsersPhase9.test.ts"),
 ];
 
 function collectCompiledTests(dirPath) {

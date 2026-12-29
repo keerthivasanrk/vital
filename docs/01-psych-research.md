@@ -412,3 +412,41 @@ Users arrive at VITAL with fundamentally different expectations:
 - **Zero Pre-Ticked Coach Data Grants:** `coach_data_sharing` and `include_body_metrics` default `False`; revocation takes 1 tap.
 - **Zero Supplement / Miracle-Cure Monetization:** Never host affiliate supplement funnels or unverified transformation claims.
 - **Zero Unattributed AI Coach Messages:** Every VITA-assisted draft carries explicit provenance in `CoachMessageMeta`.
+
+---
+
+## 13. Phase 9 Discovery (@user-psychologist & Research Persona) — Account Centre, Privacy & Security Hardening
+
+**Prepared by:** `@user-psychologist` + `Research Persona`  
+**Phase Scope:** `Account Centre, Privacy & Security Hardening` (calm Account Centre security posture, TOTP 2FA with human-readable recovery codes, FIDO2/WebAuthn passkeys & honest Expo Go vs EAS Dev Build boundaries, brute-force lockouts & step-up challenges, multi-session & device hygiene, portable JSON+CSV DPDP exports, zero-shame cooling-off deletion, and complete object-storage/derived-record erasure closure).  
+**Ethical Constraint:** Strictly excludes confirm-shaming deletion friction, forced exit surveys, paywalled security/2FA/DPDP controls, silent biometric illusions in Expo Go, and opaque data retention.
+
+### 13.1 Calm Zero-Shame Account Erasure & Cooling-Off Psychology
+1. **Dignified Exit Without Confirm-Shaming:**
+   - Many consumer health apps weaponize account deletion via guilt headlines (*"Are you sure you want to throw away all your progress?"*), hidden menus, forced 5-step retention surveys, or instant irreversible wipes after an emotional bad day.
+   - **Resolution:** VITAL provides a clear, respectful exit flow: optional neutral step-up confirmation (`step_up_verified`) protects against hijacked sessions, followed by a calm **7-day cooling-off window** (`deletion_grace_days = 7`, `AccountDeletionJob.scheduled_purge_at`) alongside an optional, non-blocking reminder to download a portable DPDP archive (`DataExportJob`) first. Users can cancel deletion in **1 tap** (`cancelled_at`) during the grace window—or complete immediate hard deletion in API/test workflows—with **zero guilt copy, zero forced reason surveys, and zero retention traps**.
+2. **Transparent Statutory vs Personal Boundaries:**
+   - Users deserve honest clarity about what is completely erased (profile, measurements, meals, workouts, social posts/media/thumbnails/captions, stories, avatars, sessions, MFA factors, passkeys, derived leaderboard rankings, and export bundles) versus what tax law requires keeping anonymized (`Invoice`, `LedgerEntry`, `Payout`, `PaymentTransaction` scrubbed to `"deleted_user"` / `NULL`).
+
+### 13.2 1-Tap DPDP Consent Withdrawal (`Section 6(4)` & `6(6)` Compliance)
+1. **Parity Between Opt-In and Withdrawal:**
+   - Under India's **DPDP Act 2023 Section 6**, withdrawing consent must be as effortless as granting it.
+   - **Resolution:** Every consent in Account Centre (`health_data_processing` and all 6 optional consents) exposes a direct **1-tap toggle** with calm, factual explanation of what pauses (e.g., withdrawing `health_data_processing` pauses new health/nutrition/fitness/VITA writes while keeping existing data intact until exported or erased) — **zero punitive warnings or "re-subscribe" dark patterns**.
+
+### 13.3 Human-Readable Recovery Codes & Lockout-Free 2FA
+1. **Preventing Permanent Account Lockout Anxiety:**
+   - Users frequently hesitate to enable 2FA because losing or resetting a phone feels catastrophic.
+   - **Resolution:** TOTP setup (`UserMfaFactor`, `pyotp`) generates **human-readable grouped recovery codes** (e.g., unambiguous uppercase alphanumeric groups avoiding `0/O` and `1/I/L` lookalikes), stored exclusively as salted/SHA-256 digests (`backup_codes_hash_json`) and verified in constant time. Clear single-display guidance helps users save recovery codes calmly without jargon or panic.
+2. **Calm Lockout Recovery (`max_failed_logins = 5`, `lockout_minutes = 15`):**
+   - Brute-force protection never shames users; temporary lockouts communicate exact remaining wait guidance and safe passwordless/recovery options while scrubbing PII from observability telemetry.
+
+### 13.4 Honest Expo Go vs EAS Dev Build Biometric & Passkey Boundaries
+1. **Zero Security Theater:**
+   - Simulating native WebAuthn / FIDO2 passkey prompts inside Expo Go misleads users about hardware attestation.
+   - **Resolution:** VITAL distinguishes honestly between **Biometric App Lock** (`UserDevice.biometric_app_lock_enabled`, `biometric_app_lock` flag — available on capable devices via OS local authentication to lock re-entry into VITAL) and **FIDO2 / WebAuthn Passkeys** (`UserPasskey`, `passkey_auth` flag — requiring Web or a signed EAS Dev Build / standalone binary with verified Associated Domains / Digital Asset Links). When running in Expo Go (`StoreClient`), UI surfaces clearly explain why passkey registration links to Web or a custom dev build rather than faking hardware security.
+
+### 13.5 Explicitly Banned Patterns in Phase 9
+- **Zero Confirm-Shaming or Retention Mazes:** Never guilt users during consent withdrawal or deletion, and never require contacting support to delete an account.
+- **Zero Paywalled Security or Privacy:** 2FA (`totp_2fa`), Passkeys (`passkey_auth`), Biometric App Lock, multi-session revocation, DPDP portable export, and deletion remain 100% free on the `Free` tier.
+- **Zero Orphaned Storage or Derived PII After Erasure:** Never leave `PostMedia` thumbnails/VTT captions, Story media, internal avatars, export bundles, or `LeaderboardSnapshot` identities behind after DPDP erasure.
+- **Zero Unencrypted MFA Secrets in DB:** TOTP secrets are always encrypted at rest via HKDF-derived Fernet AEAD (`encryption.py`) and scrubbed from error telemetry (`observability.py`).

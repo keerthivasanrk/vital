@@ -14,14 +14,19 @@ import {
   type AdminOfferModerationItem,
   type AdminOverview,
   type AdminPayoutItem,
+  type AuditLogEntry,
+  type AuditLogQuery,
   type CoachReviewFilter,
   type EvidenceDetail,
   type EvidenceReviewItem,
   type FeatureFlagItem,
   type FraudSignalQuery,
+  type MaskedSecurityUser,
+  type MaskedUsersQuery,
   type NotificationMetricsSummary,
   type NutritionModerationQueue,
   type ReconciliationReport,
+  type SecurityComplianceSummary,
   type VerificationFraudSignalItem,
 } from "@/lib/api";
 
@@ -47,6 +52,14 @@ export interface Phase8WorkspaceData {
   readonly invoices: readonly AdminInvoiceItem[];
   readonly payouts: readonly AdminPayoutItem[];
   readonly reconciliation: ReconciliationReport | null;
+}
+
+export interface Phase9WorkspaceData {
+  readonly auditLogs: readonly AuditLogEntry[];
+  readonly auditLogsTotal: number;
+  readonly maskedUsers: readonly MaskedSecurityUser[];
+  readonly maskedUsersTotal: number;
+  readonly complianceSummary: SecurityComplianceSummary | null;
 }
 
 export interface ActionDescriptor {
@@ -81,6 +94,14 @@ export const EMPTY_PHASE8_WORKSPACE: Phase8WorkspaceData = {
   invoices: [],
   payouts: [],
   reconciliation: null,
+};
+
+export const EMPTY_PHASE9_WORKSPACE: Phase9WorkspaceData = {
+  auditLogs: [],
+  auditLogsTotal: 0,
+  maskedUsers: [],
+  maskedUsersTotal: 0,
+  complianceSummary: null,
 };
 
 export function formatAdminError(err: Error | null, fallback: string): string {
@@ -132,5 +153,30 @@ export async function fetchPhase8Workspace(
     adminApi.getReconciliation(activeToken),
   ]);
   return { coaches, offers, ledger, invoices, payouts, reconciliation };
+}
+
+export async function fetchPhase9Workspace(
+  activeToken: string,
+  role: string,
+  auditQuery?: AuditLogQuery,
+  usersQuery?: MaskedUsersQuery
+): Promise<Phase9WorkspaceData> {
+  const isAdminRole = role === "admin";
+  const [auditResp, usersResp, complianceSummary] = await Promise.all([
+    adminApi.listSecurityAuditLogs(activeToken, auditQuery),
+    isAdminRole
+      ? adminApi.listMaskedSecurityUsers(activeToken, usersQuery)
+      : Promise.resolve({ items: [], total: 0 }),
+    isAdminRole
+      ? adminApi.getSecurityComplianceSummary(activeToken)
+      : Promise.resolve(null),
+  ]);
+  return {
+    auditLogs: auditResp.items,
+    auditLogsTotal: auditResp.total,
+    maskedUsers: usersResp.items,
+    maskedUsersTotal: usersResp.total,
+    complianceSummary,
+  };
 }
 

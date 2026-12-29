@@ -69,6 +69,11 @@ from app.modules.identity.models import (
     UserProfile,
     UserSettings,
 )
+from app.modules.identity.models_security import (
+    AuthChallenge,
+    UserMfaFactor,
+    UserPasskey,
+)
 from app.modules.marketplace.models import (
     CoachCredential,
     CoachMessageMeta,

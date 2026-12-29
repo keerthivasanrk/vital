@@ -531,5 +531,66 @@
     "membershipNav": "Membership & Plans",
     "marketplaceNav": "Coach Marketplace",
     "coachHubNav": "Coach Hub"
+  },
+  "privacyLedger": {
+    "title": "DPDP Privacy Ledger",
+    "subtitle": "Granular consents, portable export, and calm cooling-off erasure",
+    "consentsTitle": "Granular DPDP Consents (7)",
+    "consentsSubtitle": "Every optional scope starts unticked by default and can be withdrawn in one tap.",
+    "requiredBadge": "Core DPDP",
+    "optionalBadge": "Optional",
+    "exportTitle": "Portable Data Export",
+    "exportSubtitle": "Download and share a complete JSON copy of your profile, logs, and security metadata.",
+    "exportBtn": "Generate DPDP Export",
+    "shareExportBtn": "Share vital-dpdp-export.json",
+    "deletionTitle": "Account Erasure & Cooling-Off",
+    "deletionSubtitle": "Review what is erased, pause with a cooling-off window, or delete permanently.",
+    "stepUpHint": "Enter your password or 2FA code to authorize erasure requests.",
+    "scheduleBtn": "Schedule Deletion (Cooling-Off Window)",
+    "cancelScheduleBtn": "Cancel Scheduled Deletion",
+    "deleteNowBtn": "Delete Permanently Now",
+    "confirmDeleteNowBtn": "Confirm Permanent Erasure"
+  },
+  "securityCentre": {
+    "title": "Security Centre",
+    "subtitle": "Two-factor protection, active sessions, passkeys, and device lock",
+    "totpTitle": "Two-Factor Authentication (TOTP)",
+    "totpSubtitle": "Protect sign-in and erasure requests with an authenticator app and 8 single-use backup codes.",
+    "setupTotpBtn": "Set Up Authenticator (2FA)",
+    "regenBackupBtn": "Regenerate Backup Codes",
+    "disableTotpBtn": "Disable 2FA",
+    "sessionsTitle": "Active Sessions",
+    "sessionsSubtitle": "Review signed-in devices and revoke any session individually.",
+    "thisDevice": "This Device",
+    "signOutOthersBtn": "Sign Out All Other Devices",
+    "passkeysTitle": "Passkeys & Biometric App Lock",
+    "passkeysSubtitle": "Manage registered FIDO2 passkeys and local biometric unlock.",
+    "biometricToggleLabel": "Biometric App Lock",
+    "biometricToggleSubtitle": "Require Face ID, Touch ID, or device fingerprint before opening sensitive tools."
+  },
+  "auth": {
+    "useOtpSignIn": "Sign in with one-time code (Email / Phone)",
+    "mfaTitle": "Two-Factor Verification",
+    "mfaSubtitle": "Enter the 6-digit code from your authenticator app or a single-use backup code.",
+    "mfaCodeLabel": "Authenticator or Backup Code",
+    "mfaSubmit": "Verify & Sign In",
+    "otpTitle": "One-Time Code Sign-In",
+    "otpSubtitle": "First-party Email or Phone verification with zero third-party social logins.",
+    "otpSendBtn": "Send One-Time Code",
+    "otpVerifyBtn": "Verify Code & Sign In",
+    "otpBackBtn": "Back to Password Sign-In",
+    "apple48Disclosure": "First-party Email, Phone & OTP sign-in only · Tokens stored in hardware-backed SecureStore."
+  },
+  "biometricGate": {
+    "title": "VITAL Locked",
+    "subtitle": "Biometric App Lock is active on this device. Unlock to view your health logs.",
+    "unlockBtn": "Unlock with Biometrics",
+    "signOutBtn": "Sign Out Instead"
+  },
+  "accountCentre": {
+    "securityCentreTitle": "Two-Factor Auth (TOTP), Passkeys & Sessions",
+    "securityCentreSubtitle": "TOTP authenticator, backup codes, FIDO2 passkeys & biometric lock",
+    "privacyLedgerTitle": "DPDP Consent Ledger & Privacy Controls",
+    "privacyLedgerSubtitle": "Manage all 7 consents, JSON/CSV file export & cooling-off deletion"
   }
 }

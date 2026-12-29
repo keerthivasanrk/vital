@@ -39,6 +39,7 @@ export interface ConsentRecord {
   readonly consent_type: string;
   readonly policy_version: string;
   readonly granted: boolean;
+  readonly required?: boolean;
   readonly granted_at?: string | null;
   readonly revoked_at?: string | null;
 }

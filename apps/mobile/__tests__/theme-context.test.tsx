@@ -76,7 +76,6 @@ function AccountSyncHarness() {
         leaderboards={state.leaderboards}
         onToggleLeaderboards={jest.fn()}
         twoFA={state.twoFA}
-        onToggleTwoFA={jest.fn()}
         activeSessions={state.activeSessions}
         subPlan={state.subPlan}
         healthConsent={state.healthConsent}

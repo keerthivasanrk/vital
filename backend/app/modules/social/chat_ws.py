@@ -6,6 +6,7 @@ from fastapi import WebSocket, WebSocketDisconnect
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.permissions import authenticate_access_token
 from app.modules.social.chat_transport import chat_manager
@@ -13,7 +14,7 @@ from app.modules.social.models import InboxParticipant
 
 
 def _extract_token(websocket: WebSocket, query_token: str | None) -> str | None:
-    if query_token and query_token.strip():
+    if get_settings().allow_ws_query_token and query_token and query_token.strip():
         return query_token.strip()
     auth = websocket.headers.get("authorization")
     if auth:
