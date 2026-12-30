@@ -7,6 +7,7 @@ import { VitalBottomSheet } from "@/src/components/ui/VitalBottomSheet";
 import { useTheme } from "@/src/context/ThemeContext";
 import { vitalClient } from "@/src/lib/api";
 import { triggerHaptic } from "@/src/lib/haptics";
+import { trackTelemetryEvent } from "@/src/lib/telemetry";
 import { type AuraDomain, getAuraDomainTokens, RADII, SPACING, TYPE } from "@/src/theme/tokens";
 
 export interface VitaQuickActionsSheetProps {
@@ -75,6 +76,7 @@ export function VitaQuickActionsSheet({ visible, onClose }: VitaQuickActionsShee
 
     try {
       await vitalClient.logHydration(250);
+      trackTelemetryEvent("water_logged", { surface: "vita_quick_actions", source: "quick_action" });
       if (!mountedRef.current) return;
       triggerHaptic("success");
       onClose();

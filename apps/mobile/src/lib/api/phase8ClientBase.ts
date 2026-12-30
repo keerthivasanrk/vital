@@ -11,6 +11,7 @@ export class VitalPhase8ClientBase {
   getBaseUrl = () => this.transport.getBaseUrl();
   setBaseUrl = (url: string) => this.transport.setBaseUrl(url);
   setToken = (token: string | null) => this.transport.setToken(token);
+  getToken = () => this.transport.getToken();
   setRefreshToken = (token: string | null) => this.transport.setRefreshToken(token);
   setAuthHandlers = (handlers: AuthLifecycleHandlers) => this.transport.setAuthHandlers(handlers);
   request = <T>(path: string, init?: RequestInit) => this.transport.request<T>(path, init);

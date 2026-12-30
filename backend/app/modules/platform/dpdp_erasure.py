@@ -62,6 +62,7 @@ from app.modules.nutrition.models import (
     UserFoodCorrection,
     UserUtensilPreset,
 )
+from app.modules.platform.dpdp_analytics import erase_user_analytics_data
 from app.modules.platform.dpdp_erasure_coach import erase_coach_and_vita_data
 from app.modules.platform.dpdp_erasure_gamification import (
     erase_gamification_and_notifications_v2_data,
@@ -169,6 +170,7 @@ def delete_user_account_dpdp(
     erase_coach_and_vita_data(db, user.id)
     erase_social_and_gamification_v2_data(db, user.id)
     derived_records_purged += erase_gamification_and_notifications_v2_data(db, user.id)
+    derived_records_purged += erase_user_analytics_data(db, user.id)
     retention_notice = erase_marketplace_and_anonymize_financials(db, user.id)
 
     db.expire(user, ["profile", "preferences", "settings"])

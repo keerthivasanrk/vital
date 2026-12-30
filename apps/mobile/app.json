@@ -5,24 +5,69 @@
     "version": "1.0.0",
     "scheme": "vital",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0A1017"
+    },
     "platforms": [
       "ios",
       "android"
     ],
     "ios": {
+      "supportsTablet": false,
+      "buildNumber": "1",
       "bundleIdentifier": "com.vital.health",
       "infoPlist": {
         "NSCameraUsageDescription": "VITAL uses the live in-app camera to log meals and capture verified activity check-ins.",
-        "NSHealthShareUsageDescription": "VITAL reads steps, workouts, and sleep summaries with your permission."
+        "NSHealthShareUsageDescription": "VITAL reads steps, workouts, and sleep summaries with your permission.",
+        "NSFaceIDUsageDescription": "VITAL uses Face ID to protect local access to your personal health logs when Biometric App Lock is enabled.",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyCollectedDataTypes": [],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "C617.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "E174.1"
+            ]
+          }
+        ]
       }
     },
     "android": {
+      "versionCode": 1,
       "package": "com.vital.health",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0A1017"
+      },
       "permissions": [
         "CAMERA",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
         "android.permission.health.READ_STEPS",
         "android.permission.health.READ_EXERCISE"
       ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-router",

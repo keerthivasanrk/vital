@@ -10,6 +10,7 @@ import { useRouter } from "expo-router";
 import { Flame, Home, MessageCircle, Sparkles, User } from "lucide-react-native";
 import { VitaOrb } from "@/src/components/ui/VitaOrb";
 import { VitaQuickActionsSheet } from "@/src/components/ui/VitaQuickActionsSheet";
+import { useLocale } from "@/src/context/LocaleContext";
 import { useTheme } from "@/src/context/ThemeContext";
 import { triggerHaptic } from "@/src/lib/haptics";
 import { TAB_BAR_BASE_HEIGHT, useTabContentPadding } from "@/src/lib/layout";
@@ -20,11 +21,11 @@ import { RADII, SPACING, TYPE } from "@/src/theme/tokens";
 export { TAB_BAR_BASE_HEIGHT, useTabContentPadding };
 
 const NAV_SLOTS = [
-  { routeName: "index", label: "Today", Icon: Home },
-  { routeName: "inbox", label: "Inbox", Icon: MessageCircle },
-  { routeName: "__vita__", label: "VITA", Icon: Sparkles },
-  { routeName: "pulse", label: "Pulse", Icon: Flame },
-  { routeName: "you", label: "You", Icon: User },
+  { routeName: "index", labelKey: "tabs.today", Icon: Home },
+  { routeName: "inbox", labelKey: "tabs.inbox", Icon: MessageCircle },
+  { routeName: "__vita__", labelKey: "tabs.vita", Icon: Sparkles },
+  { routeName: "pulse", labelKey: "tabs.pulse", Icon: Flame },
+  { routeName: "you", labelKey: "tabs.you", Icon: User },
 ] as const;
 
 export interface VitalNavBarProps {
@@ -72,14 +73,25 @@ function NavTabItem({ label, isActive, reducedMotion, Icon, onPress }: NavTabIte
         />
         <Icon size={20} color={color} />
       </View>
-      <Text style={[TYPE.caption, { color, fontSize: 11, fontWeight: isActive ? "700" : "500" }]}>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+        maxFontSizeMultiplier={1.35}
+        style={[
+          TYPE.caption,
+          styles.tabLabel,
+          { color, fontSize: 11, fontWeight: isActive ? "700" : "500" },
+        ]}
+      >
         {label}
       </Text>
     </Pressable>
   );
 }
 
-function VitaOrbButton({ onPress, onLongPress }: {
+function VitaOrbButton({ label, onPress, onLongPress }: {
+  readonly label: string;
   readonly onPress: () => void;
   readonly onLongPress: () => void;
 }) {
@@ -92,7 +104,7 @@ function VitaOrbButton({ onPress, onLongPress }: {
       onLongPress={onLongPress}
       delayLongPress={320}
       accessibilityRole="button"
-      accessibilityLabel="Open VITA AI Coach"
+      accessibilityLabel={label}
       accessibilityHint="Double tap to open VITA. Long press for quick actions."
       style={({ pressed }) => [
         styles.aiButton,
@@ -109,6 +121,7 @@ export function VitalNavBar({ state, navigateToTab, navigation }: VitalNavBarPro
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { palette, reducedMotion } = useTheme();
+  const { t } = useLocale();
   const [quickActionsOpen, setQuickActionsOpen] = useState(false);
 
   const activeRouteName = state.routes[state.index]?.name;
@@ -145,6 +158,7 @@ export function VitalNavBar({ state, navigateToTab, navigation }: VitalNavBarPro
                 return (
                   <VitaOrbButton
                     key="vita-center"
+                    label={t("tabs.openVitaCoach")}
                     onPress={() => {
                       triggerHaptic("medium");
                       router.push("/vita");
@@ -160,7 +174,7 @@ export function VitalNavBar({ state, navigateToTab, navigation }: VitalNavBarPro
               return (
                 <NavTabItem
                   key={slot.routeName}
-                  label={slot.label}
+                  label={t(slot.labelKey)}
                   isActive={activeRouteName === slot.routeName}
                   reducedMotion={reducedMotion}
                   Icon={slot.Icon}
@@ -197,7 +211,16 @@ const styles = StyleSheet.create({
   blurClip: { ...ABS_FILL, ...TOP_RADIUS, overflow: "hidden" },
   fill: { flex: 1 },
   bar: { flexDirection: "row", alignItems: "center", justifyContent: "space-around" },
-  tabItem: { minWidth: 56, minHeight: 48, alignItems: "center", justifyContent: "center", gap: 2 },
+  tabItem: {
+    flex: 1,
+    minWidth: 52,
+    minHeight: 48,
+    paddingHorizontal: 2,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
+  },
+  tabLabel: { maxWidth: "100%", textAlign: "center" },
   iconPillSlot: { paddingHorizontal: 12, paddingVertical: 4, alignItems: "center", justifyContent: "center", position: "relative" },
   iconPillBg: { ...ABS_FILL, borderRadius: RADII.pill },
   aiButton: { width: 56, height: 56, borderRadius: 28, marginTop: -22, alignItems: "center", justifyContent: "center" },

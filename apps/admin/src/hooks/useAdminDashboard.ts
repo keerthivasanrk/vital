@@ -26,6 +26,7 @@ import { useAdminModeration } from "./useAdminModeration";
 import { useAdminPhase7 } from "./useAdminPhase7";
 import { useAdminPhase8 } from "./useAdminPhase8";
 import { useAdminPhase9 } from "./useAdminPhase9";
+import { useAdminPhase10 } from "./useAdminPhase10";
 
 export function useAdminDashboard() {
   const [token, setToken] = useState<string | null>(null);
@@ -56,33 +57,37 @@ export function useAdminDashboard() {
   const phase7 = useAdminPhase7({ token, isAdmin, onAfterMutation: refreshOverviewAfterModeration });
   const phase8 = useAdminPhase8({ token, isAdmin, onAfterMutation: refreshOverviewAfterModeration });
   const phase9 = useAdminPhase9({ token, isAdmin, onAfterMutation: refreshOverviewAfterModeration });
+  const phase10 = useAdminPhase10({ token, isAdmin, onAfterMutation: refreshOverviewAfterModeration });
   const { loadModerationQueues, resetModeration } = moderation;
   const { loadPhase7Data, resetPhase7 } = phase7;
   const { loadPhase8Data, resetPhase8 } = phase8;
   const { loadPhase9Data, resetPhase9 } = phase9;
+  const { loadPhase10Data, resetPhase10 } = phase10;
 
   useEffect(() => {
     initAdminTelemetry();
   }, []);
 
-  const resetSessionState = useCallback(() => {
-    setToken(null);
-    setSessionUser(null);
-    setWorkspace(EMPTY_WORKSPACE);
+  const resetPhaseModules = useCallback(() => {
     resetModeration();
     resetPhase7();
     resetPhase8();
     resetPhase9();
-  }, [resetModeration, resetPhase7, resetPhase8, resetPhase9]);
+    resetPhase10();
+  }, [resetModeration, resetPhase7, resetPhase8, resetPhase9, resetPhase10]);
+
+  const resetSessionState = useCallback(() => {
+    setToken(null);
+    setSessionUser(null);
+    setWorkspace(EMPTY_WORKSPACE);
+    resetPhaseModules();
+  }, [resetPhaseModules]);
 
   const loadRoleData = useCallback(
     async (activeToken: string, role: string, seq: number) => {
       if (role !== "admin" && role !== "moderator") {
         setWorkspace(EMPTY_WORKSPACE);
-        resetModeration();
-        resetPhase7();
-        resetPhase8();
-        resetPhase9();
+        resetPhaseModules();
         setError(`Role "${role}" is not permitted to access operations tooling.`);
         return;
       }
@@ -95,6 +100,7 @@ export function useAdminDashboard() {
           loadPhase7Data(activeToken, role),
           loadPhase8Data(activeToken, role),
           loadPhase9Data(activeToken, role),
+          loadPhase10Data(activeToken, role),
         ]);
         if (sessionSeqRef.current === seq) setWorkspace((prev) => ({ ...prev, ...next }));
       } catch (err) {
@@ -105,7 +111,7 @@ export function useAdminDashboard() {
         if (sessionSeqRef.current === seq) setIsLoading(false);
       }
     },
-    [loadModerationQueues, loadPhase7Data, loadPhase8Data, loadPhase9Data, resetModeration, resetPhase7, resetPhase8, resetPhase9]
+    [loadModerationQueues, loadPhase7Data, loadPhase8Data, loadPhase9Data, loadPhase10Data, resetPhaseModules]
   );
 
   const handleLoadWithJwt = useCallback(
@@ -181,51 +187,47 @@ export function useAdminDashboard() {
     }
   }
 
-  async function handleLoadPreview(evidenceId: string) {
-    await runPendingAction(
+  const handleLoadPreview = (evidenceId: string) =>
+    runPendingAction(
       { pendingKey: `preview:${evidenceId}`, context: { action: "loadPreview", evidenceId }, fallbackError: "Could not load signed evidence preview." },
       async (activeToken) => {
         const detail = await getEvidenceDetails(activeToken, evidenceId);
         setWorkspace((prev) => ({ ...prev, detailsById: { ...prev.detailsById, [evidenceId]: detail } }));
       }
     );
-  }
 
-  async function handleDecideEvidence(evidenceId: string, decision: "evidence_accepted" | "rejected", reason: string) {
-    await runPendingAction(
+  const handleDecideEvidence = (evidenceId: string, decision: "evidence_accepted" | "rejected", reason: string) =>
+    runPendingAction(
       { pendingKey: `review:${evidenceId}:${decision}`, context: { action: "reviewEvidence", evidenceId, decision }, fallbackError: "Could not submit verification review.", requiresRoleSession: true },
       (activeToken) => reviewEvidence(activeToken, evidenceId, decision, reason)
     );
-  }
 
-  async function handleToggleFlag(key: string, nextEnabled: boolean, description: string) {
+  const handleToggleFlag = async (key: string, nextEnabled: boolean, description: string) => {
     if (sessionUser?.role !== "admin") return;
     await runPendingAction(
       { pendingKey: `flag:${key}`, context: { action: "updateFeatureFlag", key }, fallbackError: `Could not update feature flag ${key}.`, requiresRoleSession: true },
       (activeToken) => updateFeatureFlag(activeToken, key, nextEnabled, description)
     );
-  }
+  };
 
-  async function handleResolveFoodReport(reportId: string, payload: ResolveFoodReportPayload) {
-    await runPendingAction(
+  const handleResolveFoodReport = (reportId: string, payload: ResolveFoodReportPayload) =>
+    runPendingAction(
       { pendingKey: `foodReport:${reportId}:${payload.action}`, context: { action: "resolveFoodErrorReport", reportId, decision: payload.action }, fallbackError: "Could not resolve food error report.", requiresRoleSession: true },
       (activeToken) => resolveFoodErrorReport(activeToken, reportId, payload)
     );
-  }
 
-  async function handleModerateFood(foodId: string, payload: ModerateFoodPayload) {
-    await runPendingAction(
+  const handleModerateFood = (foodId: string, payload: ModerateFoodPayload) =>
+    runPendingAction(
       { pendingKey: `foodModerate:${foodId}:${payload.decision}`, context: { action: "moderateCustomFood", foodId, decision: payload.decision }, fallbackError: "Could not moderate custom food.", requiresRoleSession: true },
       (activeToken) => moderateCustomFood(activeToken, foodId, payload)
     );
-  }
 
   return {
     ...workspace, ...moderation, ...phase7,
-    phase8, phase9, sessionUser, isAdmin,
+    phase8, phase9, phase10, sessionUser, isAdmin,
     mfaChallenge: authMfa.mfaChallenge,
     isAuthenticating, isLoading,
-    pendingActionKey: moderation.pendingKey ?? phase7.phase7PendingKey ?? phase8.phase8PendingKey ?? phase9.phase9PendingKey ?? pendingActionKey,
+    pendingActionKey: moderation.pendingKey ?? phase7.phase7PendingKey ?? phase8.phase8PendingKey ?? phase9.phase9PendingKey ?? phase10.phase10PendingKey ?? pendingActionKey,
     error,
     handleLoginWithPassword: authMfa.handleLoginWithPassword,
     handleSubmitMfaCode: authMfa.handleSubmitMfaCode,

@@ -9,22 +9,24 @@ import { YouProfileHeader } from "@/src/components/you/YouProfileHeader";
 import { YouSheets } from "@/src/components/you/YouSheets";
 import { type YouTabId, YouTabContent } from "@/src/components/you/YouTabContent";
 import { useAuth } from "@/src/context/AuthContext";
+import { useLocale } from "@/src/context/LocaleContext";
 import { useTheme } from "@/src/context/ThemeContext";
 import { useTabContentPadding } from "@/src/lib/layout";
 import { SPACING, TYPE } from "@/src/theme/tokens";
 
-const YOU_TABS: readonly { readonly id: YouTabId; readonly label: string }[] = [
-  { id: "showcase", label: "Showcase" },
-  { id: "posts", label: "Posts" },
-  { id: "achievements", label: "Achievements" },
-  { id: "workouts", label: "Workouts" },
-  { id: "progress", label: "Progress" },
+const YOU_TABS: readonly { readonly id: YouTabId; readonly labelKey: string }[] = [
+  { id: "showcase", labelKey: "you.showcaseTab" },
+  { id: "posts", labelKey: "you.postsTab" },
+  { id: "achievements", labelKey: "you.achievementsTab" },
+  { id: "workouts", labelKey: "you.workoutsTab" },
+  { id: "progress", labelKey: "you.progressTab" },
 ];
 
 export default function YouProfileScreen() {
   const router = useRouter();
   const { userId, me, refreshMe } = useAuth();
   const { palette } = useTheme();
+  const { t } = useLocale();
   const tabContentPadding = useTabContentPadding();
   const state = useYouProfileState(userId, refreshMe);
   const { loadYou } = state;
@@ -90,13 +92,13 @@ export default function YouProfileScreen() {
           style={[styles.tabStrip, { borderBottomColor: palette.divider }]}
           contentContainerStyle={styles.tabRow}
         >
-          {YOU_TABS.map((t) => {
-            const active = state.tab === t.id;
+          {YOU_TABS.map((tabItem) => {
+            const active = state.tab === tabItem.id;
             return (
               <Pressable
-                key={t.id}
-                testID={`you-tab-${t.id}`}
-                onPress={() => state.setTab(t.id)}
+                key={tabItem.id}
+                testID={`you-tab-${tabItem.id}`}
+                onPress={() => state.setTab(tabItem.id)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
                 style={[
@@ -107,10 +109,11 @@ export default function YouProfileScreen() {
                 <Text
                   style={[
                     TYPE.secondary,
+                    styles.tabLabel,
                     { color: active ? palette.textPrimary : palette.textSecondary, fontWeight: "700" },
                   ]}
                 >
-                  {t.label}
+                  {t(tabItem.labelKey)}
                 </Text>
               </Pressable>
             );
@@ -184,8 +187,10 @@ const styles = StyleSheet.create({
     minWidth: 72,
     minHeight: 44,
     paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
     borderBottomWidth: 2,
     alignItems: "center",
     justifyContent: "center",
   },
+  tabLabel: { flexShrink: 1, textAlign: "center" },
 });

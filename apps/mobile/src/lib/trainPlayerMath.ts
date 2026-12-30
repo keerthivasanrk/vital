@@ -132,3 +132,43 @@ export function formatPersonalRecordMetric(recordType: string, value: number): s
       return formatNumber(value, { decimals: 1 });
   }
 }
+
+export function buildShareFlexPostInput(params: {
+  readonly title: string;
+  readonly completedCount: number;
+  readonly earnedPrsCount: number;
+}) {
+  return {
+    post_type: "flex" as const,
+    caption: `Completed ${params.title} (${params.completedCount} sets).`,
+    visibility: "friends" as const,
+    achievement_card: {
+      title: params.title,
+      metric: `${params.completedCount} sets · ${params.earnedPrsCount} PR(s)`,
+      template: "aura_train",
+    },
+  };
+}
+
+export function buildSetPatchPayload(params: {
+  readonly exerciseId?: string | null;
+  readonly exerciseName: string;
+  readonly draft: ExerciseSetDraft;
+  readonly perceivedRpe: number | null;
+}) {
+  return {
+    status: "in_progress" as const,
+    sets: [
+      {
+        exercise_id: params.exerciseId ?? null,
+        exercise_name: params.exerciseName,
+        set_number: params.draft.nextSetNumber,
+        reps: params.draft.reps,
+        weight_kg: params.draft.weightKg,
+        duration_seconds: params.draft.durationSeconds,
+        completed: true,
+        ...(params.perceivedRpe !== null ? { rpe: params.perceivedRpe } : {}),
+      },
+    ],
+  };
+}

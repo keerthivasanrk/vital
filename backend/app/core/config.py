@@ -8,6 +8,7 @@ from pydantic import ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from app.core import billing_defaults as bd
+from app.core import launch_defaults as ld
 from app.core import security_defaults as sec
 
 _DEFAULT_SECRET_KEY: Final[str] = "dev-secret-change-in-production-min-32-chars"
@@ -134,6 +135,10 @@ class Settings(BaseSettings):
     export_download_ttl_hours: int = sec.DEFAULT_EXPORT_DOWNLOAD_TTL_HOURS
     allow_ws_query_token: bool = sec.DEFAULT_ALLOW_WS_QUERY_TOKEN
     require_admin_2fa: bool = sec.DEFAULT_REQUIRE_ADMIN_2FA
+    launch_crash_free_halt_pct: float = ld.DEFAULT_LAUNCH_CRASH_FREE_HALT_PCT
+    api_p95_read_budget_ms: int = ld.DEFAULT_API_P95_READ_BUDGET_MS
+    api_p95_write_budget_ms: int = ld.DEFAULT_API_P95_WRITE_BUDGET_MS
+    telemetry_retention_days: int = ld.DEFAULT_TELEMETRY_RETENTION_DAYS
 
     @field_validator(
         "llm_provider", "clip_provider", "chat_provider",
@@ -190,9 +195,16 @@ class Settings(BaseSettings):
     def validate_production_safety(self) -> "Settings":
         """Fail closed when bounds or unsafe dev defaults are present in production."""
         billing_cfg, security_cfg = self._billing_snapshot(), self._security_snapshot()
+        launch_cfg = ld.LaunchSettingsSnapshot(
+            launch_crash_free_halt_pct=self.launch_crash_free_halt_pct,
+            api_p95_read_budget_ms=self.api_p95_read_budget_ms,
+            api_p95_write_budget_ms=self.api_p95_write_budget_ms,
+            telemetry_retention_days=self.telemetry_retention_days,
+        )
         bounds_errors = (
             bd.collect_billing_bounds_violations(billing_cfg)
             + sec.collect_security_bounds_violations(security_cfg)
+            + ld.collect_launch_bounds_violations(launch_cfg)
         )
         if self.environment.strip().lower() != "production":
             if bounds_errors:
@@ -212,17 +224,11 @@ class Settings(BaseSettings):
             violations.append("food_provider cannot be 'demo' in production")
         if self.database_url.strip().lower().startswith("sqlite"):
             violations.append("database_url cannot use SQLite in production")
-        if self.clip_provider == "mux" and not (
-            self.mux_token_id.strip() and self.mux_token_secret.strip() and self.mux_webhook_secret.strip()
-        ):
+        if self.clip_provider == "mux" and not (self.mux_token_id.strip() and self.mux_token_secret.strip() and self.mux_webhook_secret.strip()):
             violations.append("Mux credentials and webhook secret are required when clip_provider='mux'")
-        if self.chat_provider == "stream_chat" and not (
-            self.stream_chat_api_key.strip() and self.stream_chat_api_secret.strip()
-        ):
+        if self.chat_provider == "stream_chat" and not (self.stream_chat_api_key.strip() and self.stream_chat_api_secret.strip()):
             violations.append("Stream Chat API credentials are required when chat_provider='stream_chat'")
-        if not (
-            self.grievance_officer_name.strip() and self.grievance_officer_email.strip() and self.grievance_officer_address.strip()
-        ):
+        if not (self.grievance_officer_name.strip() and self.grievance_officer_email.strip() and self.grievance_officer_address.strip()):
             violations.append("grievance_officer contact fields must not be empty in production")
         if self.push_provider == "onesignal" and not (self.onesignal_app_id.strip() and self.onesignal_api_key.strip()):
             violations.append("OneSignal app_id and api_key are required when push_provider='onesignal'")
@@ -230,6 +236,7 @@ class Settings(BaseSettings):
             violations.append("notifications_daily_cap_hard_limit must be >= 1 in production")
         violations.extend(bd.collect_billing_production_violations(billing_cfg))
         violations.extend(sec.collect_security_production_violations(security_cfg))
+        violations.extend(ld.collect_launch_production_violations(launch_cfg))
         if violations:
             raise ConfigurationValidationError("production", violations)
         return self

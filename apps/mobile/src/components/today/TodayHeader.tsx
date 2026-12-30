@@ -2,10 +2,10 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 import { Bell, Settings } from "lucide-react-native";
-import { getTimeGreeting } from "@/src/components/today/todayHelpers";
 import { Avatar } from "@/src/components/ui/Avatar";
 import { IconButton } from "@/src/components/ui/Button";
 import { CollapsingHeader } from "@/src/components/ui/CollapsingHeader";
+import { useLocale } from "@/src/context/LocaleContext";
 import { useTheme } from "@/src/context/ThemeContext";
 import { SPACING, TABULAR_NUMS, TYPE } from "@/src/theme/tokens";
 
@@ -31,15 +31,21 @@ export function TodayHeader({
   onOpenAccountCentre,
 }: TodayHeaderProps) {
   const { palette } = useTheme();
+  const { t } = useLocale();
   const firstName = displayName.trim().split(/\s+/)[0] || "Athlete";
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12
+      ? t("today.greetingMorning")
+      : hour < 17
+        ? t("today.greetingAfternoon")
+        : t("today.greetingEvening");
 
   return (
     <CollapsingHeader
       testID="today-collapsing-header"
-      title={`${getTimeGreeting()}, ${firstName}`}
-      subtitle={
-        isRestDay ? "Planned recovery protects consistency." : "Steadiness builds over time."
-      }
+      title={`${greeting}, ${firstName}`}
+      subtitle={isRestDay ? t("today.restSubtitle") : t("today.steadySubtitle")}
       scrollY={scrollY}
       leftAction={
         <Avatar
@@ -69,6 +75,7 @@ export function TodayHeader({
                 style={[styles.unreadBadge, { backgroundColor: palette.accentLime }]}
               >
                 <Text
+                  maxFontSizeMultiplier={1.4}
                   style={[
                     TYPE.caption,
                     TABULAR_NUMS,
@@ -86,7 +93,7 @@ export function TodayHeader({
             variant="secondary"
             size={44}
             onPress={onOpenAccountCentre}
-            accessibilityLabel="Account Centre"
+            accessibilityLabel={t("today.accountCentreTitle")}
             icon={<Settings size={18} color={palette.textPrimary} />}
           />
         </View>
@@ -96,16 +103,23 @@ export function TodayHeader({
 }
 
 const styles = StyleSheet.create({
-  headerActions: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
+  headerActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: SPACING.sm,
+    flexShrink: 1,
+  },
   bellWrap: { position: "relative" },
   unreadBadge: {
     position: "absolute",
     top: -2,
     right: -2,
     minWidth: 18,
-    height: 18,
+    minHeight: 18,
     borderRadius: 9,
     paddingHorizontal: 4,
+    paddingVertical: 1,
     alignItems: "center",
     justifyContent: "center",
   },

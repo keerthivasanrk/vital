@@ -19,6 +19,7 @@ import {
 } from "@/src/lib/api";
 import type { CookingRichness, FoodUnit, MealType } from "@/src/lib/copy";
 import { computeDraftMealTotals, filterOfflineFoods } from "@/src/lib/mealBuilderMath";
+import { trackTelemetryEvent } from "@/src/lib/telemetry";
 
 interface UseFuelBuilderArgs {
   readonly offlineCatalog: OfflineCatalogPayload | null;
@@ -176,6 +177,7 @@ export function useFuelBuilderState({
           draftItemToApiMealItem(d, draftTotals.items[idx]?.pot_grams ?? d.quantity_g)
         ),
       });
+      trackTelemetryEvent("meal_saved", { surface: "fuel_builder", input_method: inputMethod });
       setDraftItems([]);
       setEvidenceId(null);
       setInputMethod("text");

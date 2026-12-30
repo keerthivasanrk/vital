@@ -10,13 +10,14 @@ import { Banner } from "@/src/components/ui/Banner";
 import { IconButton } from "@/src/components/ui/Button";
 import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
 import { VitalButton } from "@/src/components/ui/VitalButton";
+import { useLocale } from "@/src/context/LocaleContext";
 import { useTheme } from "@/src/context/ThemeContext";
-import { i18n } from "@/src/lib/i18n";
 import { SPACING, TYPE } from "@/src/theme/tokens";
 
 export default function PrivacyLedgerScreen() {
   const router = useRouter();
   const { palette } = useTheme();
+  const { t } = useLocale();
   const state = usePrivacyLedgerState();
   const { loadLedger } = state;
 
@@ -41,10 +42,10 @@ export default function PrivacyLedgerScreen() {
         />
         <View style={styles.headerText}>
           <Text style={[TYPE.h2, { color: palette.textPrimary }]}>
-            {i18n.t("privacyLedger.title")}
+            {t("privacyLedger.title")}
           </Text>
           <Text style={[TYPE.caption, { color: palette.textSecondary }]}>
-            {i18n.t("privacyLedger.subtitle")}
+            {t("privacyLedger.subtitle")}
           </Text>
         </View>
         <VitalButton

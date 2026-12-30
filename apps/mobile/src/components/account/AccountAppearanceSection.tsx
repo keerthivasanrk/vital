@@ -1,8 +1,10 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { EyeOff, Palette, Vibrate } from "lucide-react-native";
+import { AccountLanguageSelector } from "@/src/components/account/AccountLanguageSelector";
 import { SettingsRow } from "@/src/components/ui/SettingsRow";
 import { VitalSurface } from "@/src/components/ui/VitalSurface";
+import { useLocale } from "@/src/context/LocaleContext";
 import { useTheme } from "@/src/context/ThemeContext";
 import { formatThemeMode } from "@/src/lib/copy";
 import { RADII, SPACING, type ThemeMode, TYPE } from "@/src/theme/tokens";
@@ -35,16 +37,19 @@ export function AccountAppearanceSection({
   onToggleHideWeightTrends,
 }: AccountAppearanceSectionProps) {
   const { palette } = useTheme();
+  const { t } = useLocale();
 
   return (
     <>
       <Text style={[TYPE.caption, { color: palette.textSecondary }]}>
-        APPEARANCE &amp; ACCESSIBILITY
+        {t("accountAppearance.sectionTitle")}
       </Text>
       <VitalSurface style={{ gap: SPACING.sm }}>
         <View style={styles.sectionTitleRow}>
           <Palette size={17} color={palette.accentLimeText} />
-          <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>Theme</Text>
+          <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>
+            {t("accountAppearance.themeTitle")}
+          </Text>
         </View>
         <View style={styles.chipRow}>
           {THEME_MODES.map((m) => {
@@ -73,29 +78,30 @@ export function AccountAppearanceSection({
             );
           })}
         </View>
+        <AccountLanguageSelector />
         <SettingsRow
-          title="Reduced Motion"
-          subtitle="Minimize non-essential transitions"
+          title={t("accountAppearance.reducedMotionTitle")}
+          subtitle={t("accountAppearance.reducedMotionSubtitle")}
           switchValue={reducedMotion}
           onSwitchChange={onToggleReducedMotion}
         />
         <SettingsRow
-          title="Haptics Feedback"
-          subtitle="Tactile responses on taps and completed missions"
+          title={t("accountAppearance.hapticsTitle")}
+          subtitle={t("accountAppearance.hapticsSubtitle")}
           icon={<Vibrate size={18} color={palette.accentCyan} />}
           switchValue={hapticsEnabled}
           onSwitchChange={onToggleHaptics}
         />
         <SettingsRow
-          title="No-Numbers Mode"
-          subtitle="Hide numeric calorie and weight targets across Aura"
+          title={t("accountAppearance.noNumbersTitle")}
+          subtitle={t("accountAppearance.noNumbersSubtitle")}
           icon={<EyeOff size={18} color={palette.accentAI} />}
           switchValue={noNumbersMode}
           onSwitchChange={(val) => onToggleNoNumbersMode?.(val)}
         />
         <SettingsRow
-          title="Hide Weight Trends"
-          subtitle="Keep body-weight history charts hidden"
+          title={t("accountAppearance.hideWeightTrendsTitle")}
+          subtitle={t("accountAppearance.hideWeightTrendsSubtitle")}
           icon={<EyeOff size={18} color={palette.textSecondary} />}
           switchValue={hideWeightTrends}
           onSwitchChange={(val) => onToggleHideWeightTrends?.(val)}

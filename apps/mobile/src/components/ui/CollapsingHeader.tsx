@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  PixelRatio,
   type StyleProp,
   StyleSheet,
   Text,
@@ -60,8 +61,12 @@ export function CollapsingHeader({
   const internalScroll = useCollapsingHeaderScroll();
   const scrollY = externalScrollY ?? internalScroll.scrollY;
 
-  const extraHeight = subtitle ? COLLAPSING_EXPANDED_DELTA + 18 : COLLAPSING_EXPANDED_DELTA;
-  const compactHeight = insets.top + COLLAPSING_COMPACT_HEIGHT;
+  const textScale = Math.min(2.2, Math.max(1, PixelRatio.getFontScale()));
+  const compactBarHeight = Math.round(COLLAPSING_COMPACT_HEIGHT * Math.min(1.5, textScale));
+  const extraHeight = Math.round(
+    (subtitle ? COLLAPSING_EXPANDED_DELTA + 22 : COLLAPSING_EXPANDED_DELTA) * textScale
+  );
+  const compactHeight = insets.top + compactBarHeight;
   const expandedHeight = compactHeight + extraHeight;
 
   const containerStyle = useAnimatedStyle(() => {
@@ -143,12 +148,12 @@ export function CollapsingHeader({
       <Animated.View style={[styles.expandedWrap, largeTitleStyle]}>
         <Text
           accessibilityRole="header"
-          style={[TYPE.h1, { color: palette.textPrimary }]}
+          style={[TYPE.h1, styles.headerText, { color: palette.textPrimary }]}
         >
           {title}
         </Text>
         {subtitle ? (
-          <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>
+          <Text style={[TYPE.secondary, styles.headerText, { color: palette.textSecondary }]}>
             {subtitle}
           </Text>
         ) : null}
@@ -192,7 +197,8 @@ const styles = StyleSheet.create({
     zIndex: 20,
   },
   compactRow: {
-    height: COLLAPSING_COMPACT_HEIGHT,
+    minHeight: COLLAPSING_COMPACT_HEIGHT,
+    paddingVertical: SPACING.xs,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -205,16 +211,22 @@ const styles = StyleSheet.create({
   },
   compactTitleWrap: {
     flex: 1,
+    flexShrink: 1,
     justifyContent: "center",
   },
   rightSlot: {
     flexDirection: "row",
     alignItems: "center",
     gap: SPACING.sm,
+    flexShrink: 0,
   },
   expandedWrap: {
+    flexShrink: 1,
     justifyContent: "flex-end",
     paddingBottom: SPACING.sm,
     gap: 2,
+  },
+  headerText: {
+    flexShrink: 1,
   },
 });

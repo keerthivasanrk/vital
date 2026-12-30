@@ -17,6 +17,7 @@ import {
   type SanitizedWidgetPayload,
   syncWidgetSnapshotCache,
 } from "@/src/lib/sensors/widgetBridge";
+import { trackTelemetryEvent } from "@/src/lib/telemetry";
 import { SPACING, TYPE } from "@/src/theme/tokens";
 
 export default function WidgetsPreviewScreen() {
@@ -60,6 +61,7 @@ export default function WidgetsPreviewScreen() {
     setErrorMsg(null);
     try {
       await vitalClient.logHydration(250, "Live Activity Quick Pill");
+      trackTelemetryEvent("water_logged", { surface: "widgets_preview", source: "widget_pill" });
       toast?.showToast({
         tone: "success",
         message: payload?.noNumbersMode ? "Hydration check-in logged." : "Logged 250 ml water.",

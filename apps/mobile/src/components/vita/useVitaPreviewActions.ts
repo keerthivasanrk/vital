@@ -8,6 +8,7 @@ import {
 import { type CoachActionPreview, vitalClient } from "@/src/lib/api";
 import { triggerHaptic } from "@/src/lib/haptics";
 import { i18n } from "@/src/lib/i18n";
+import { trackTelemetryEvent } from "@/src/lib/telemetry";
 
 interface PreviewActionsDeps {
   readonly setMessages: React.Dispatch<React.SetStateAction<VitaChatMessage[]>>;
@@ -107,6 +108,10 @@ export function useVitaPreviewActions({
       setErrorMsg(null);
       try {
         const res = await vitalClient.commitCoachPreview(preview.id, `vita-commit-${preview.id}`);
+        trackTelemetryEvent("vita_action_committed", {
+          surface: "vita_chat",
+          action_type: preview.action_type,
+        });
         const merged: CoachActionPreview = {
           ...res.preview,
           title: preview.title,

@@ -446,6 +446,55 @@ Phase 9 hardens VITAL across OWASP MASVS v2, OWASP ASVS 5.0, and India DPDP Act 
   - Extending DPDP erasure (`dpdp_erasure_storage.py`, `privacy_jobs_service.py`) to purge `PostMedia` thumbnails/VTTs, `Story` media, internal avatars, `DataExportJob` archives, `LeaderboardSnapshot` rows, MFA/passkey/challenge credentials, and `AuditLog.details` PII closes all non-statutory data retention gaps while retaining anonymized double-entry tax rows (`"deleted_user"`, `NULL` FKs).
   - `scripts/ci/check_security_baseline.py` gates CI on headers, CSP, rate-limited endpoints, fail-closed validators, compliance docs, and secret/2FA regressions, while explicitly recording **`PENDING` External Third-Party Penetration Test** sign-off and the **EAS Dev Build requirement** for hardware-invalidated biometric keys (`MASWE-0020`/`MASWE-0022`) and FIDO2 `react-native-passkeys`.
 
+## 21. Phase 10 Hardening, Analytics & Staged Launch Architecture
+
+Phase 10 completes VITAL's production launch hardening across **consent-gated pseudonymous product analytics**, **opt-in calm Wellbeing Pulse check-ins**, **3-locale (`en`/`hi`/`ta`) UI parity**, **WCAG 2.2 AA 200% dynamic font-scale resilience**, **API p95 read/write latency budgets (`< 300ms` / `< 500ms`)**, and **automated crash-free staged rollout halt gates** (`Alembic d9a3e5f1b208`, **`279` OpenAPI paths**, zero dark-pattern experimentation or unconsented tracking).
+
+### 21.1 Schema Migration (`d9a3e5f1b208`), Launch Settings & Feature Flags
+- **Alembic Migration (`backend/migrations/versions/d9a3e5f1b208_phase10_analytics_launch_hardening.py`, `down_revision = "c4f8a2d9e607"`)**:
+  - Creates `telemetry_events` (indexed `pseudonymous_user_id`, `event_name`, `created_at`), `wellbeing_pulses` (indexed `pseudonymous_user_id`, `created_at`), and `release_rollouts` (`uq_release_rollout_version_channel` on `(version, channel)`).
+- **Launch Thresholds & Feature Flags (`app/core/launch_defaults.py`, `app/core/config.py`, `app/core/flag_definitions.py`)**:
+  - `LaunchSettingsSnapshot` validates `VITAL_LAUNCH_CRASH_FREE_HALT_PCT=99.5` (`[90.0, 100.0]`), `VITAL_API_P95_READ_BUDGET_MS=300` (`>= 50`), `VITAL_API_P95_WRITE_BUDGET_MS=500` (`>= 50`), and `VITAL_TELEMETRY_RETENTION_DAYS=180` (`>= 1`), enforced in all environments and `Settings.validate_production_safety()`.
+  - Adds runtime feature flags `telemetry_ingestion_enabled`, `wellbeing_pulse_enabled`, `staged_rollout_gate_enabled`, and `locale_switcher_enabled` (all defaulting `True`).
+
+### 21.2 Consent-Gated Keyed Pseudonymous Analytics, Wellbeing Pulse & DPDP Closure
+- **Keyed HMAC Pseudonymization (`app/core/encryption.py`)**:
+  - `pseudonymize_user_id()` computes a domain-separated HMAC-SHA256 hex digest using `VITAL_FIELD_ENCRYPTION_KEY` (falling back to `VITAL_SECRET_KEY` in dev/test), ensuring analytics tables store zero raw `user_id` values while remaining deterministically erasable.
+- **Consent Gate & Payload Firewall (`platform/telemetry_service.py`, `schemas_analytics.py`, `router_analytics.py`)**:
+  - `POST /api/v1/platform/telemetry/events` (rate-limited via `telemetry:events`), `POST /api/v1/platform/telemetry/wellbeing-pulse`, and `GET /api/v1/platform/telemetry/consent-status` require explicit `analytics_telemetry` DPDP consent (`UserConsent.granted=True`) and active feature flags (`accepted=False` with `consent_not_granted` / `feature_disabled` otherwise).
+  - `validate_safe_telemetry_properties()` recursively blocks health metrics, photos/base64 URIs, free-text notes, and PII (`422 telemetry_health_or_pii_blocked`), paired with client-side `sanitizeTelemetryProperties()` (`apps/mobile/src/lib/telemetryApi.ts`) and `scrubSentryEvent()` (`apps/mobile/src/lib/telemetry.ts`).
+- **DPDP Export & Erasure Closure (`platform/dpdp_analytics.py`, `dpdp_export_sections.py`, `dpdp_erasure.py`)**:
+  - `export_user_analytics_sections()` includes `telemetry_events` and `wellbeing_pulses` in portable DPDP exports; `erase_user_analytics_data()` deletes all matching rows during `delete_user_account_dpdp()` and increments `derived_records_purged` while preserving operational `release_rollouts`.
+
+### 21.3 Admin North Star KPIs, Staged Rollouts, 3-Locale Parity & Biometric Re-Lock Hardening
+- **Admin Launch Analytics & Rollout Gate (`platform/admin_analytics_*.py`, `apps/admin/src/components/Phase10AnalyticsSection.tsx`)**:
+  - `GET /api/v1/admin/analytics/dashboard` aggregates **North Star** (`weekly_healthy_days_avg`), **Activation Funnels**, **D1/D7/D30 Retention & Modality Breakdown**, and **Ethical Guardrails** (`notification_opt_out_rate_pct`, `moderation_report_rate_pct`, `enrollment_refund_rate_pct`, `safety_escalations_total`, `ai_cost_per_active_user_usd`, `wellbeing_pulse_count` / averages).
+  - `GET/POST /api/v1/admin/analytics/rollouts` (`upsert_and_evaluate_rollout`) promotes `active` / `completed` releases or automatically writes `status="halted"` + `ROLLOUT_AUTO_HALTED` audit events whenever `crash_free_rate_pct < 99.5%`, `p95_read_ms > 300`, or `p95_write_ms > 500`, surfaced in `AnalyticsKpiCard`, `RetentionFunnelsCard`, `GuardrailRatesCard`, and `RolloutHistoryPanel`.
+- **Mobile Localization, Wellbeing Pulse & Biometric Hardening (`apps/mobile/`)**:
+  - `LocaleContext.tsx`, `src/lib/i18n.ts`, `src/locales/{en,hi,ta}.json` (`553` recursive keys each), and `AccountLanguageSelector.tsx` provide instant `en`/`hi`/`ta` switching persisted in `SecureStore` + `UserProfile.preferred_language`.
+  - `WellbeingPulseCard.tsx` (`app/rest.tsx`) collects opt-in 1–5 energy/calmness check-ins with `44x44` dp targets; `BiometricLockGate.tsx` prevents `inactive -> active` Face ID modal loops while reliably re-locking across genuine `background -> active` transitions.
+
+## 22. Phase 10 Operational Runbooks & Store Manifests (`ADR-042`–`ADR-045`)
+
+### 22.1 Store Manifests, E2E Suite, Latency Harnesses & Release Runbooks
+- **Store Manifests & PNG Assets (`apps/mobile/app.json`, `apps/mobile/eas.json`, `apps/mobile/assets/`)**:
+  - Ships PNG app icon (`1024x1024`), splash (`1024x1024` `#0A1017`), adaptive icon (`1024x1024`), and favicon (`48x48`); configures `ITSAppUsesNonExemptEncryption=false`, `NSPrivacyTracking=false`, `CA92.1`/`C617.1`/`E174.1`, `NSFaceIDUsageDescription`/`NSCameraUsageDescription`, and secret-free `eas.json` (`development`, `preview`, `production` channels + `submit.production`).
+- **QA Suites & Blocking CI Gates (`.github/workflows/ci.yml`)**:
+  - `scripts/ci/check_i18n_parity.py`: Strict duplicate-key, 100% recursive key & placeholder parity, Devanagari/Tamil script presence, and English-leak checks across `en`/`hi`/`ta`.
+  - `scripts/ci/check_release_readiness.py`: Validates `app.json` assets/manifests, `eas.json` channels, PyYAML parsing & verified `apps/mobile/` `testID` selectors across `.maestro/{config.yaml,01..05}`, `k6/vital_load_test.js` (`p(95)<300` & `p(95)<500`), and `docs/release/*.md`.
+  - `scripts/ci/benchmark_api_latency.py`: Runs `alembic upgrade head` against an isolated temp SQLite DB and executes async `httpx.ASGITransport` reads (`>= 30`) and writes (`>= 20`) enforcing `< 300ms` / `< 500ms` `p95` budgets (single-node ASGI + SQLite scope explicitly noted).
+  - `.maestro/` (`01-auth-onboarding.yaml`..`05-privacy-locale-coaches.yaml`), `k6/vital_load_test.js`, and `docs/release/{apple-privacy-review-pack,google-play-data-safety,accessibility-audit-runbook,beta-rollout-and-backup-runbook}.md` explicitly record **`PENDING HARDWARE/EXTERNAL EXECUTION`** for App Store Connect, Google Play Console, physical VoiceOver/TalkBack walkthroughs, staging distributed Postgres `k6` execution, external pentest, CA/legal review, and clinician sign-off.
+
+### 22.2 Phase 10 Architectural Decision Records (`ADR-042`–`ADR-045`)
+- **ADR-042 (Consent-Gated HMAC-SHA256 Pseudonymization & Recursive Telemetry Payload Firewall)**:
+  - Deriving `pseudonymous_user_id` via keyed HMAC-SHA256 (`pseudonymize_user_id`) separates behavioral analytics (`telemetry_events`, `wellbeing_pulses`) from raw `user_id` and health metrics while guaranteeing deterministic DPDP export and purge closure (`dpdp_analytics.py`), backed by recursive key/pattern blocking (`FORBIDDEN_TELEMETRY_KEYS`).
+- **ADR-043 (Crash-Free `>= 99.5%` & Latency `p95` Automated Rollout Halt Gate)**:
+  - `launch_defaults.py` and `ReleaseRolloutRecord` enforce typed runtime thresholds (`99.5%` crash-free, `< 300ms` read, `< 500ms` write) and automatically halt staged channel promotion (`ROLLOUT_AUTO_HALTED`) on any regression rather than relying on manual dashboard monitoring.
+- **ADR-044 (Blocking 3-Locale Parity & Multi-Layer Tone/Contrast Accessibility Gates)**:
+  - Pairing `LocaleContext` + `en`/`hi`/`ta` JSON catalogs (`553` leaves each) with `check_i18n_parity.py`, `check_tone_copy_lint.py`, `check_contrast.py`, and 200% `fontScale` Jest assertions prevents untranslated prose leaks, placeholder drift, guilt copy, and layout clipping before store builds are cut.
+- **ADR-045 (Truthful Separation of Automated CI Verification vs `PENDING HARDWARE/EXTERNAL EXECUTION` Sign-Offs)**:
+  - Separating reproducible CI checks (`benchmark_api_latency.py` single-node ASGI/SQLite, `check_release_readiness.py` selector/manifest checks, Jest unit suites) from physical hardware and external compliance tasks (`k6` distributed Postgres staging load, TalkBack/VoiceOver walkthroughs, App Store/Play Console submission, external pentest, CA/legal & clinician sign-offs) preserves engineering audit truthfulness.
+
 
 
 

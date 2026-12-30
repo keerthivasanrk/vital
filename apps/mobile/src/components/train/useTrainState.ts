@@ -13,6 +13,7 @@ import {
 } from "@/src/lib/api";
 import { formatTrainingStyle } from "@/src/lib/copy";
 import { vitalQueryClient } from "@/src/lib/queryClient";
+import { trackTelemetryEvent } from "@/src/lib/telemetry";
 
 export const TRAIN_STYLES = [
   "calisthenics",
@@ -187,6 +188,10 @@ export function useTrainState() {
     setErrorMsg(null);
     try {
       const res = await vitalClient.updateWorkoutSession(session.id, { status: "completed" });
+      trackTelemetryEvent("workout_completed", {
+        surface: "train_hub",
+        modality: session.training_style,
+      });
       const xpAwarded = res.xp_award?.xp_amount ?? 0;
       setStatusMsg(
         xpAwarded > 0

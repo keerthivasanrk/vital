@@ -78,7 +78,7 @@ export function VitalButton({
       ) : (
         <>
           {icon}
-          <Text style={[TYPE.bodyStrong, { color: inkMap[variant], fontSize: compact ? 14 : 15 }]}>
+          <Text style={[TYPE.bodyStrong, styles.label, { color: inkMap[variant], fontSize: compact ? 14 : 15 }]}>
             {label}
           </Text>
         </>
@@ -93,6 +93,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    paddingVertical: SPACING.xs,
     gap: 8,
+  },
+  label: {
+    flexShrink: 1,
+    textAlign: "center",
   },
 });

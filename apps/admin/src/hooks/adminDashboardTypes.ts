@@ -2,12 +2,14 @@ import {
   EMPTY_NUTRITION_QUEUE,
   VitalAdminApiError,
   adminApi,
+  fetchAnalyticsDashboard,
   getAdminOverview,
   getAiMetrics,
   getEvidenceReviewQueue,
   getFeatureFlags,
   getNutritionModerationQueue,
   type AIMetrics,
+  type AdminAnalyticsDashboard,
   type AdminCoachReviewItem,
   type AdminInvoiceItem,
   type AdminLedgerListResponse,
@@ -62,6 +64,10 @@ export interface Phase9WorkspaceData {
   readonly complianceSummary: SecurityComplianceSummary | null;
 }
 
+export interface Phase10WorkspaceData {
+  readonly analyticsDashboard: AdminAnalyticsDashboard | null;
+}
+
 export interface ActionDescriptor {
   readonly pendingKey: string;
   readonly context: Readonly<Record<string, string>>;
@@ -102,6 +108,10 @@ export const EMPTY_PHASE9_WORKSPACE: Phase9WorkspaceData = {
   maskedUsers: [],
   maskedUsersTotal: 0,
   complianceSummary: null,
+};
+
+export const EMPTY_PHASE10_WORKSPACE: Phase10WorkspaceData = {
+  analyticsDashboard: null,
 };
 
 export function formatAdminError(err: Error | null, fallback: string): string {
@@ -178,5 +188,16 @@ export async function fetchPhase9Workspace(
     maskedUsersTotal: usersResp.total,
     complianceSummary,
   };
+}
+
+export async function fetchPhase10Workspace(
+  activeToken: string,
+  role: string
+): Promise<Phase10WorkspaceData> {
+  if (role !== "admin") {
+    return EMPTY_PHASE10_WORKSPACE;
+  }
+  const analyticsDashboard = await fetchAnalyticsDashboard(activeToken);
+  return { analyticsDashboard };
 }
 

@@ -6,6 +6,7 @@ import {
   type OptionalConsentKey,
 } from "@/src/components/onboarding/onboardingTypes";
 import { vitalClient } from "@/src/lib/api";
+import { setTelemetryConsent } from "@/src/lib/telemetry";
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -185,6 +186,7 @@ export async function submitOnboardingStepToApi(
     for (const consentKey of OPTIONAL_CONSENT_KEYS) {
       await vitalClient.updateConsents(consentKey, nextConsents[consentKey]);
     }
+    setTelemetryConsent(nextConsents.analytics_telemetry);
     await vitalClient.submitOnboardingStage(
       10,
       { consents: nextConsents },

@@ -13,6 +13,7 @@ import { triggerHaptic } from "@/src/lib/haptics";
 import { i18n } from "@/src/lib/i18n";
 import { enqueueEvidence } from "@/src/lib/offlineQueue";
 import { resolveActivityXpCode } from "@/src/lib/schedule";
+import { trackTelemetryEvent } from "@/src/lib/telemetry";
 
 const DEFAULT_STATUS_MESSAGE =
   "Live in-app camera capture only. Evidence stays private by default.";
@@ -193,6 +194,7 @@ export function useCameraVerify(activityType: string | undefined, onVerifiedDone
     setErrorMsg(null);
     try {
       await vitalClient.logHydration(waterMl, evidenceId ?? undefined);
+      trackTelemetryEvent("water_logged", { surface: "camera_verify", source: "proof_sip" });
       onVerifiedDone();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not save hydration log.");
@@ -211,6 +213,7 @@ export function useCameraVerify(activityType: string | undefined, onVerifiedDone
           resolvedType, cookingRichness, evidenceId, photoRetained, candidates,
         })
       );
+      trackTelemetryEvent("meal_saved", { surface: "camera_verify", input_method: "camera" });
       onVerifiedDone();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not save meal.");

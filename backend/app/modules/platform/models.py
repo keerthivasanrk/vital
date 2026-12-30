@@ -8,6 +8,11 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, JSONVariant, new_uuid, utcnow
 from app.core.feature_flags import FeatureFlag  # noqa: F401 - re-export FeatureFlag model
+from app.modules.platform.models_analytics import (  # noqa: F401
+    ReleaseRolloutRecord,
+    TelemetryEvent,
+    WellbeingPulse,
+)
 from app.modules.platform.models_billing import Entitlement, PaymentEvent, Plan  # noqa: F401
 from app.modules.platform.models_notifications import NotificationDeliveryLog  # noqa: F401
 

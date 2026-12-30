@@ -9,6 +9,7 @@ import { OverviewCards } from "@/components/OverviewCards";
 import { Phase7OpsSection } from "@/components/Phase7OpsSection";
 import { Phase8CommerceSection } from "@/components/Phase8CommerceSection";
 import { Phase9SecuritySection } from "@/components/Phase9SecuritySection";
+import { Phase10AnalyticsSection } from "@/components/Phase10AnalyticsSection";
 import { SocialModerationSection } from "@/components/SocialModerationSection";
 import { useAdminDashboard } from "@/hooks/useAdminDashboard";
 
@@ -42,6 +43,7 @@ export default function AdminDashboardPage() {
     isLoadingPhase7,
     phase8,
     phase9,
+    phase10,
     mfaChallenge,
     isAuthenticating,
     isLoading,
@@ -188,6 +190,13 @@ export default function AdminDashboardPage() {
             isLoading={isLoading}
             pendingKey={pendingActionKey}
             phase9={phase9}
+          />
+
+          <Phase10AnalyticsSection
+            isAdmin={isAdmin}
+            isLoading={isLoading}
+            pendingKey={pendingActionKey}
+            phase10={phase10}
           />
 
           <SocialModerationSection

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, AppState, type AppStateStatus, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Fingerprint, Lock } from "lucide-react-native";
 import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
@@ -29,44 +29,100 @@ function BiometricSessionGate({
   const [gateState, setGateState] = useState<"checking" | "unlocked" | "locked">("checking");
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const mountedRef = useRef(true);
+  const authenticatingRef = useRef(false);
+  const wasBackgroundedRef = useRef(false);
+  const appStateRef = useRef<AppStateStatus>(
+    AppState.currentState === "background" || AppState.currentState === "inactive"
+      ? AppState.currentState
+      : "active"
+  );
 
   useEffect(() => {
-    let active = true;
-    (async () => {
-      const enabled = await getBiometricAppLockPreference().catch(() => false);
-      if (!active) return;
-      if (!enabled) {
-        setGateState("unlocked");
-        return;
-      }
-      setGateState("locked");
-      setBusy(true);
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const promptBiometricUnlock = useCallback(async () => {
+    if (authenticatingRef.current) return;
+    authenticatingRef.current = true;
+    setBusy(true);
+    setErrorMsg(null);
+    try {
       const result = await authenticateWithBiometrics("Unlock VITAL");
-      if (!active) return;
-      setBusy(false);
+      if (!mountedRef.current) return;
       if (result.success) {
         setGateState("unlocked");
         setErrorMsg(null);
       } else {
         setErrorMsg(result.message);
       }
+    } finally {
+      authenticatingRef.current = false;
+      if (mountedRef.current) {
+        setBusy(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const enabled = await getBiometricAppLockPreference().catch(() => false);
+      if (!active || !mountedRef.current) return;
+      if (!enabled) {
+        setGateState("unlocked");
+        return;
+      }
+      setGateState("locked");
+      await promptBiometricUnlock();
     })();
     return () => {
       active = false;
     };
-  }, []);
+  }, [promptBiometricUnlock]);
+
+  useEffect(() => {
+    if (typeof AppState?.addEventListener !== "function") return;
+    let subscription: { remove?: () => void } | undefined;
+    try {
+      subscription = AppState.addEventListener("change", (nextState) => {
+        const prevState = appStateRef.current;
+        appStateRef.current = nextState;
+        if (nextState === "background" && !authenticatingRef.current) {
+          wasBackgroundedRef.current = true;
+          return;
+        }
+        const returningFromBackground =
+          nextState === "active" &&
+          (wasBackgroundedRef.current || prevState === "background");
+        if (nextState === "active") {
+          wasBackgroundedRef.current = false;
+        }
+        if (!returningFromBackground || authenticatingRef.current) {
+          return;
+        }
+        void (async () => {
+          const enabled = await getBiometricAppLockPreference().catch(() => false);
+          if (!mountedRef.current || !enabled || authenticatingRef.current) return;
+          setGateState("locked");
+          setErrorMsg(null);
+          await promptBiometricUnlock();
+        })();
+      });
+    } catch {
+      return;
+    }
+    return () => {
+      subscription?.remove?.();
+    };
+  }, [promptBiometricUnlock]);
 
   async function handleUnlock(): Promise<void> {
     if (busy) return;
-    setBusy(true);
-    setErrorMsg(null);
-    const result = await authenticateWithBiometrics("Unlock VITAL");
-    setBusy(false);
-    if (result.success) {
-      setGateState("unlocked");
-    } else {
-      setErrorMsg(result.message);
-    }
+    await promptBiometricUnlock();
   }
 
   async function handleSignOut(): Promise<void> {
@@ -99,7 +155,7 @@ function BiometricSessionGate({
         <VitalSurface style={styles.card}>
           <View style={styles.iconRow}>
             <Lock size={22} color={palette.accentLimeText} />
-            <Text style={[TYPE.h2, { color: palette.textPrimary }]}>
+            <Text style={[TYPE.h2, styles.titleText, { color: palette.textPrimary }]}>
               {i18n.t("biometricGate.title")}
             </Text>
           </View>
@@ -146,5 +202,6 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   container: { flex: 1, justifyContent: "center", padding: SPACING.xxl },
   card: { gap: SPACING.md },
-  iconRow: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
+  iconRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACING.sm },
+  titleText: { flexShrink: 1 },
 });

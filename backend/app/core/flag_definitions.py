@@ -137,6 +137,22 @@ DEFAULT_FLAG_DEFINITIONS: Final[tuple[FlagDefinition, ...]] = (
         key="biometric_app_lock",
         description="Allow device-level biometric re-entry app lock on supported native builds",
     ),
+    FlagDefinition(
+        key="telemetry_ingestion_enabled",
+        description="Enable consent-gated pseudonymous product telemetry ingestion",
+    ),
+    FlagDefinition(
+        key="wellbeing_pulse_enabled",
+        description="Enable opt-in 2-question calm Wellbeing Pulse check-ins",
+    ),
+    FlagDefinition(
+        key="staged_rollout_gate_enabled",
+        description="Enforce staged rollout crash-free and API latency halt gates",
+    ),
+    FlagDefinition(
+        key="locale_switcher_enabled",
+        description="Enable in-app en/hi/ta language switcher with equal UX parity",
+    ),
 )
 
 
@@ -175,5 +191,9 @@ def default_enabled_for_env(key: str, environment: str, fallback: bool = False) 
         "security_rate_limits": True,
         "async_dpdp_jobs": True,
         "biometric_app_lock": True,
+        "telemetry_ingestion_enabled": True,
+        "wellbeing_pulse_enabled": True,
+        "staged_rollout_gate_enabled": True,
+        "locale_switcher_enabled": True,
     }
     return defaults.get(key, fallback)

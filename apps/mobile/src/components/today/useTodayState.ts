@@ -1,5 +1,9 @@
 import { useCallback, useState } from "react";
 import type { DayWrapReflectionId } from "@/src/components/today/todayHelpers";
+import {
+  fetchSafely,
+  processQueuedEvidenceItems,
+} from "@/src/components/today/todaySyncHelpers";
 import type {
   TodayChallengeSummary,
   TodayGamificationProfile,
@@ -21,18 +25,9 @@ import { triggerHaptic } from "@/src/lib/haptics";
 import {
   listQueuedEvidence,
   type QueuedEvidenceItem,
-  removeQueuedEvidence,
 } from "@/src/lib/offlineQueue";
-import { isMissionDone, resolveActivityXpCode } from "@/src/lib/schedule";
-
-function fetchSafely<T>(call?: () => Promise<T> | undefined): Promise<T | null> {
-  try {
-    const maybe = call?.();
-    return maybe && typeof maybe.catch === "function" ? maybe.catch(() => null) : Promise.resolve(null);
-  } catch {
-    return Promise.resolve(null);
-  }
-}
+import { isMissionDone } from "@/src/lib/schedule";
+import { trackTelemetryEvent } from "@/src/lib/telemetry";
 
 export type {
   TodayChallengeSummary,
@@ -153,6 +148,7 @@ export function useTodayState() {
     try {
       triggerHaptic("light");
       await vitalClient.logHydration(amountMl);
+      trackTelemetryEvent("water_logged", { surface: "today", source: "quick_chip" });
       toast?.showToast({ tone: "success", message: `Logged ${amountMl} ml water` });
       await loadToday();
     } catch (err) {
@@ -168,19 +164,7 @@ export function useTodayState() {
     setError(null);
     setSyncingQueue(true);
     try {
-      for (const item of queuedEvidence) {
-        const sess = await vitalClient.startCaptureSession(item.activityType);
-        const res = await vitalClient.submitLiveEvidence({
-          session_id: sess.session_id,
-          nonce: sess.nonce,
-          image_base64: item.imageBase64,
-        });
-        const xpCode = resolveActivityXpCode(item.activityType);
-        if (res.status === "evidence_accepted" && xpCode) {
-          await vitalClient.awardActivity(xpCode, `evidence:${res.evidence_id}`, res.evidence_id);
-        }
-        await removeQueuedEvidence(item.id);
-      }
+      await processQueuedEvidenceItems(queuedEvidence);
       await loadToday();
     } catch (err) {
       setError(

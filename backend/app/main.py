@@ -39,6 +39,7 @@ from app.modules.platform.router import (
     subscriptions_router,
     webhooks_router,
 )
+from app.modules.platform.router_analytics import analytics_admin_router, telemetry_router
 from app.modules.platform.router_security_admin import security_admin_router
 from app.modules.social.chat_ws import handle_chat_websocket
 from app.modules.social.router import social_router
@@ -122,9 +123,11 @@ def create_app() -> FastAPI:
         coach_hub_router,
         notifications_router,
         platform_router,
+        telemetry_router,
         subscriptions_router,
         privacy_router,
         admin_router,
+        analytics_admin_router,
         security_admin_router,
         admin_nutrition_router,
         admin_commerce_router,

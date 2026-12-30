@@ -40,7 +40,7 @@ jobs:
 
       - name: Lint backend Python with Ruff
         working-directory: backend
-        run: ruff check app tests migrations scripts ../scripts/ci/check_security_baseline.py ../scripts/ci/benchmark_food_pipeline.py ../scripts/ci/eval_vita_safety.py ../scripts/ci/eval_vita_helpers.py ../scripts/ci/eval_vita_checks.py ../scripts/ci/check_tone_copy_lint.py ../scripts/ci/simulate_xp_economy.py ../scripts/ci/simulate_xp_helpers.py
+        run: ruff check app tests migrations scripts ../scripts/ci/check_security_baseline.py ../scripts/ci/benchmark_food_pipeline.py ../scripts/ci/eval_vita_safety.py ../scripts/ci/eval_vita_helpers.py ../scripts/ci/eval_vita_checks.py ../scripts/ci/check_tone_copy_lint.py ../scripts/ci/simulate_xp_economy.py ../scripts/ci/simulate_xp_helpers.py ../scripts/ci/check_i18n_parity.py ../scripts/ci/check_release_readiness.py ../scripts/ci/benchmark_api_latency.py
 
       - name: Enforce architecture boundaries (import-linter)
         working-directory: backend
@@ -93,6 +93,10 @@ jobs:
       - name: Simulate 30-day XP economy & anti-cheat invariants
         working-directory: backend
         run: python ../scripts/ci/simulate_xp_economy.py
+
+      - name: Benchmark API read/write p95 latency budgets (ASGI + Alembic SQLite)
+        working-directory: backend
+        run: python ../scripts/ci/benchmark_api_latency.py
 
   mobile:
     runs-on: ubuntu-latest
@@ -196,6 +200,14 @@ jobs:
 
       - name: Check zero-guilt and zero-FOMO tone copy lint
         run: python scripts/ci/check_tone_copy_lint.py
+
+      - name: Check en/hi/ta i18n locale parity & script completeness
+        run: python scripts/ci/check_i18n_parity.py
+
+      - name: Verify Phase 10 release manifests, Maestro flows, k6 budget & runbooks
+        run: |
+          pip install --quiet pyyaml
+          python scripts/ci/check_release_readiness.py
 
       - name: Check cross-repo env hygiene and private IP literals
         run: python scripts/ci/check_hygiene.py

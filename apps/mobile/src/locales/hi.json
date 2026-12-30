@@ -15,7 +15,8 @@
     "inbox": "इनबॉक्स",
     "vita": "वीटा",
     "pulse": "पल्स",
-    "you": "आप"
+    "you": "आप",
+    "openVitaCoach": "VITA AI कोच खोलें"
   },
   "missions": {
     "upcoming": "आगामी",
@@ -171,7 +172,18 @@
     "momentumDignity": "योजनाबद्ध विश्राम दिवस 100% मोमेंटम में गिने जाते हैं और बिना शर्म आपकी लय की रक्षा करते हैं।",
     "recentSessions": "हालिया रिकवरी सत्र",
     "emptySleep": "AASM 7–9 घंटे की नियमितता ट्रैक करने के लिए पिछली रात की नींद लॉग करें।",
-    "emptySessions": "ऊपर से कोई निर्देशित श्वास या मोबिलिटी सत्र आज़माएँ।"
+    "emptySessions": "ऊपर से कोई निर्देशित श्वास या मोबिलिटी सत्र आज़माएँ।",
+    "wellbeingPulseTitle": "शांत वेलबीइंग पल्स",
+    "wellbeingPulseSubtitle": "आज की ऊर्जा और शांति पर विचार करने के लिए वैकल्पिक 2-प्रश्नों का चेक-इन। गैर-नैदानिक; केवल एनालिटिक्स सहमति से साझा।",
+    "wellbeingEnergyLabel": "आज की ऊर्जा (1 = कम, 5 = उच्च)",
+    "wellbeingCalmnessLabel": "आज की शांति (1 = तनावपूर्ण, 5 = शांत)",
+    "wellbeingScoreHint": "5 में से {{score}} चुना गया",
+    "wellbeingSubmit": "शांत चेक-इन सहेजें",
+    "wellbeingSaved": "चेक-इन के लिए धन्यवाद। आपका शांत प्रतिबिंब सहेजा गया।",
+    "wellbeingConsentNotice": "यह आपके लिए निजी रखा गया है। DPDP गोपनीयता लेज़र में वैकल्पिक एनालिटिक्स साझाकरण बंद है।",
+    "wellbeingSavedLocal": "आज के लिए शांत प्रतिबिंब स्थानीय रूप से सहेजा गया।",
+    "wellbeingOfflineError": "अभी सर्वर से संपर्क नहीं हो सका। आपका प्रतिबिंब इस डिवाइस पर निजी रहेगा।",
+    "wellbeingFooterDisclaimer": "AASM और ACSM संदर्भों पर आधारित 18+ वयस्कों के लिए गैर-नैदानिक रिकवरी मार्गदर्शन।"
   },
   "train": {
     "title": "TRAIN · प्रशिक्षण इंजन",
@@ -207,11 +219,6 @@
     "readinessAdjusted": "तत्परता समायोजित",
     "recoverAlertTitle": "रिकवरी बैंड सूचना",
     "recoverAlertBody": "सुबह की तत्परता रिकवर बैंड में है। एक्सप्रेस होम पर स्विच करने या वॉल्यूम कम करने पर विचार करें।"
-  },
-  "auth": {
-    "dpdpConsentTitle": "DPDP स्वास्थ्य-डेटा सहमति (आवश्यक)",
-    "signIn": "साइन इन करें",
-    "createAccount": "खाता बनाएँ"
   },
   "welcome": {
     "brandTag": "VITAL · AURA",
@@ -355,10 +362,17 @@
     "typing": "टाइप कर रहे हैं...",
     "requestPendingNotice": "उत्तर देने से पहले ऊपर संदेश अनुरोध स्वीकार करें।",
     "muteThread": "वार्तालाप म्यूट करें",
-    "unmuteThread": "वार्तालाप अनम्यूट करें"
+    "unmuteThread": "वार्तालाप अनम्यूट करें",
+    "allChats": "सभी चैट",
+    "emptyRequestsTitle": "कोई लंबित संदेश अनुरोध नहीं",
+    "emptyMessagesTitle": "अभी कोई संदेश नहीं"
   },
   "you": {
     "showcaseTab": "शोकेस",
+    "postsTab": "पोस्ट",
+    "achievementsTab": "उपलब्धियाँ",
+    "workoutsTab": "वर्कआउट",
+    "progressTab": "प्रगति",
     "qrShareTitle": "प्रोफ़ाइल QR और आमंत्रण",
     "createInviteLink": "आमंत्रण लिंक बनाएँ",
     "shareProfile": "प्रोफ़ाइल साझा करें",
@@ -569,6 +583,9 @@
     "biometricToggleSubtitle": "संवेदनशील टूल खोलने से पहले Face ID, Touch ID या फ़िंगरप्रिंट सत्यापन माँगें।"
   },
   "auth": {
+    "dpdpConsentTitle": "DPDP स्वास्थ्य-डेटा सहमति (आवश्यक)",
+    "signIn": "साइन इन करें",
+    "createAccount": "खाता बनाएँ",
     "useOtpSignIn": "वन-टाइम कोड (ईमेल / फ़ोन) से साइन इन करें",
     "mfaTitle": "टू-फैक्टर सत्यापन",
     "mfaSubtitle": "अपने ऑथेंटिकेटर ऐप से 6-अंकीय कोड या एकल-उपयोग बैकअप कोड दर्ज करें।",
@@ -592,5 +609,27 @@
     "securityCentreSubtitle": "TOTP ऑथेंटिकेटर, बैकअप कोड, FIDO2 पासकी और बायोमेट्रिक लॉक",
     "privacyLedgerTitle": "DPDP सहमति लेज़र और गोपनीयता नियंत्रण",
     "privacyLedgerSubtitle": "सभी 7 सहमतियाँ, JSON/CSV निर्यात और कूलिंग-ऑफ़ खाता विलोपन"
+  },
+  "accountAppearance": {
+    "sectionTitle": "रूप और सुगम्यता",
+    "themeTitle": "थीम",
+    "languageTitle": "भाषा",
+    "languageSubtitle": "अपनी पसंदीदा ऐप भाषा चुनें",
+    "reducedMotionTitle": "कम गति",
+    "reducedMotionSubtitle": "गैर-ज़रूरी ट्रांज़िशन कम करें",
+    "hapticsTitle": "हैप्टिक फीडबैक",
+    "hapticsSubtitle": "टैप और मिशन पूर्ण होने पर हल्का कंपन",
+    "noNumbersTitle": "नो-नंबर्स मोड",
+    "noNumbersSubtitle": "ऑरा में कैलोरी और वज़न के अंक छिपाएँ",
+    "hideWeightTrendsTitle": "वज़न रुझान छिपाएँ",
+    "hideWeightTrendsSubtitle": "वज़न इतिहास चार्ट छिपा कर रखें"
+  },
+  "today": {
+    "greetingMorning": "सुप्रभात",
+    "greetingAfternoon": "नमस्कार",
+    "greetingEvening": "शुभ संध्या",
+    "restSubtitle": "योजनाबद्ध विश्राम आपकी निरंतरता की रक्षा करता है।",
+    "steadySubtitle": "स्थिरता समय के साथ बनती है।",
+    "accountCentreTitle": "अकाउंट सेंटर"
   }
 }

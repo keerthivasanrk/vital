@@ -6,9 +6,11 @@ export * from "./apiParsersModeration";
 export * from "./apiParsersPhase7";
 export * from "./apiParsersPhase8";
 export * from "./apiParsersPhase9";
+export * from "./apiParsersPhase10";
 export * from "./phase7AdminTypes";
 export * from "./phase8AdminTypes";
 export * from "./phase9AdminTypes";
+export * from "./phase10AdminTypes";
 export type ModerationReport = ModerationReportItem;
 
 export type AdminRole = "admin" | "moderator" | "user" | string;

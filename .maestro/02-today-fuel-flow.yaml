@@ -1,0 +1,59 @@
+appId: com.vital.health
+name: "02 - Today Momentum, Daily Drop, FUEL Nutrients/Plan and FLOW Hydration"
+tags:
+  - phase10
+  - fuel
+  - flow
+---
+- launchApp
+- assertVisible:
+    id: "today-scroll-view"
+- assertVisible:
+    id: "today-hero-card"
+- assertVisible:
+    id: "today-momentum-ring"
+- scrollUntilVisible:
+    element:
+      id: "today-daily-drop-card"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "summary-flow-card"
+    direction: DOWN
+- tapOn:
+    id: "quick-water-chip-250"
+- tapOn: "Open FUEL nutrition"
+- assertVisible:
+    id: "fuel-quick-action-nutrients"
+- tapOn:
+    id: "fuel-quick-action-nutrients"
+- assertVisible:
+    id: "nutrients-coverage-badge"
+- tapOn:
+    id: "nutrient-cat-all"
+- back
+- tapOn:
+    id: "fuel-quick-action-plan"
+- assertVisible:
+    id: "open-generate-plan-btn"
+- back
+- back
+- scrollUntilVisible:
+    element:
+      id: "summary-flow-card"
+    direction: DOWN
+- tapOn: "Open FLOW hydration"
+- assertVisible:
+    id: "flow-quick-ml-250"
+- tapOn:
+    id: "flow-quick-ml-250"
+- assertVisible:
+    id: "flow-eah-banner"
+- tapOn:
+    id: "flow-exercise-min-30"
+- tapOn:
+    id: "flow-reminders-btn"
+- back
+- back
+- assertVisible:
+    id: "today-scroll-view"

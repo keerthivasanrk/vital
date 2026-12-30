@@ -1,0 +1,92 @@
+appId: com.vital.health
+name: "01 - Welcome, Sample Day, Auth (18+ & DPDP) and 13-Step Onboarding"
+tags:
+  - phase10
+  - onboarding
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "welcome-slide-rhythm"
+- tapOn:
+    id: "welcome-sample-day-btn"
+- assertVisible:
+    id: "sample-day-modal"
+- assertVisible:
+    id: "sample-day-ring"
+- tapOn: "Close Preview"
+- tapOn:
+    id: "welcome-get-started-btn"
+- assertVisible:
+    id: "auth-display-name-input"
+- tapOn:
+    id: "auth-display-name-input"
+- inputText: "${MAESTRO_TEST_NAME}"
+- tapOn:
+    id: "auth-dob-input"
+- eraseText: 10
+- inputText: "${MAESTRO_TEST_DOB}"
+- tapOn:
+    id: "auth-email-input"
+- inputText: "${MAESTRO_TEST_EMAIL}"
+- tapOn:
+    id: "auth-password-input"
+- inputText: "${MAESTRO_TEST_SECRET}"
+- tapOn: "DPDP Health-Data Consent (Required)"
+- tapOn:
+    id: "auth-submit-btn"
+- assertVisible:
+    id: "onboarding-step-counter"
+- tapOn:
+    id: "goal-primary-general_fitness"
+- tapOn:
+    id: "goal-exp-beginner"
+- tapOn:
+    id: "onboarding-continue-btn"
+- tapOn:
+    id: "modality-calisthenics"
+- tapOn:
+    id: "onboarding-continue-btn"
+- tapOn:
+    id: "body-prefer-not-to-say-toggle"
+- tapOn:
+    id: "onboarding-continue-btn"
+- tapOn:
+    id: "lifestyle-activity-lightly_active"
+- tapOn:
+    id: "onboarding-continue-btn"
+- tapOn:
+    id: "food-pattern-vegetarian"
+- tapOn:
+    id: "onboarding-continue-btn"
+- tapOn:
+    id: "onboarding-continue-btn"
+- tapOn:
+    id: "reminders-tone-gentle"
+- tapOn:
+    id: "onboarding-continue-btn"
+- tapOn:
+    id: "consent-toggle-analytics_telemetry"
+- tapOn:
+    id: "onboarding-continue-btn"
+- assertVisible:
+    id: "why-btn-hydration"
+- tapOn:
+    id: "why-btn-hydration"
+- assertVisible:
+    id: "why-this-number-sheet"
+- back
+- tapOn:
+    id: "onboarding-continue-btn"
+- tapOn:
+    id: "onboarding-skip-btn"
+- tapOn:
+    id: "first-win-water-btn"
+- assertVisible:
+    id: "first-win-celebration-card"
+- assertVisible:
+    id: "first-win-xp-badge"
+- tapOn:
+    id: "onboarding-continue-btn"
+- assertVisible:
+    id: "today-scroll-view"

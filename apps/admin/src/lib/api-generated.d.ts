@@ -21,6 +21,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/analytics/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Admin Analytics Dashboard
+         * @description Return Phase 10 Admin North Star, funnel, retention, guardrail, and rollout metrics.
+         */
+        get: operations["get_admin_analytics_dashboard_api_v1_admin_analytics_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/rollouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Admin Rollouts
+         * @description List staged release rollout records and configured launch stability budgets.
+         */
+        get: operations["list_admin_rollouts_api_v1_admin_analytics_rollouts_get"];
+        put?: never;
+        /**
+         * Evaluate Admin Rollout
+         * @description Evaluate a release channel rollout against crash-free >= 99.5% and p95 latency budgets.
+         */
+        post: operations["evaluate_admin_rollout_api_v1_admin_analytics_rollouts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/commerce/coaches": {
         parameters: {
             query?: never;
@@ -2936,6 +2980,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/telemetry/consent-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Telemetry Consent Status
+         * @description Inspect current user's DPDP analytics_telemetry consent and telemetry runtime flags.
+         */
+        get: operations["get_telemetry_consent_status_api_v1_platform_telemetry_consent_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/telemetry/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Telemetry Event
+         * @description Ingest a consent-gated pseudonymous telemetry event (zero health metrics or PII).
+         */
+        post: operations["post_telemetry_event_api_v1_platform_telemetry_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/telemetry/wellbeing-pulse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Wellbeing Pulse
+         * @description Submit an opt-in 2-question calm Wellbeing Pulse check-in.
+         */
+        post: operations["post_wellbeing_pulse_api_v1_platform_telemetry_wellbeing_pulse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/privacy/account": {
         parameters: {
             query?: never;
@@ -4865,6 +4969,19 @@ export interface components {
              */
             steps: number;
         };
+        /**
+         * AdminAnalyticsDashboardResponse
+         * @description Complete Phase 10 Admin Analytics KPI, funnel, cohort, guardrail, and rollout summary.
+         */
+        AdminAnalyticsDashboardResponse: {
+            budgets: components["schemas"]["LaunchBudgetMetrics"];
+            funnels: components["schemas"]["FunnelMetrics"];
+            guardrails: components["schemas"]["GuardrailMetrics"];
+            north_star: components["schemas"]["NorthStarMetrics"];
+            retention: components["schemas"]["RetentionMetrics"];
+            /** Rollouts */
+            rollouts: components["schemas"]["ReleaseRolloutItem"][];
+        };
         /** AdminRoleUpdateRequest */
         AdminRoleUpdateRequest: {
             /** Note */
@@ -5828,6 +5945,32 @@ export interface components {
             /** Target User Id */
             target_user_id: string;
         };
+        /**
+         * FunnelMetrics
+         * @description Activation and conversion funnel metrics across non-deleted users.
+         */
+        FunnelMetrics: {
+            /** Activation Meal Pct */
+            activation_meal_pct: number;
+            /** Activation Workout Pct */
+            activation_workout_pct: number;
+            /** Coach Enrolled Users */
+            coach_enrolled_users: number;
+            /** First Meal Users */
+            first_meal_users: number;
+            /** First Workout Users */
+            first_workout_users: number;
+            /** Onboarded Users */
+            onboarded_users: number;
+            /** Onboarding Pct */
+            onboarding_pct: number;
+            /** Paid Conversion Pct */
+            paid_conversion_pct: number;
+            /** Paid Users */
+            paid_users: number;
+            /** Registered Users */
+            registered_users: number;
+        };
         /** GoalCreateRequest */
         GoalCreateRequest: {
             /**
@@ -5853,6 +5996,28 @@ export interface components {
             primary_objective?: string | null;
             /** Secondary Objectives */
             secondary_objectives?: string[] | null;
+        };
+        /**
+         * GuardrailMetrics
+         * @description Ethical engagement, safety, moderation, AI cost, and Wellbeing Pulse guardrails.
+         */
+        GuardrailMetrics: {
+            /** Ai Cost Per Active User Usd */
+            ai_cost_per_active_user_usd: number;
+            /** Enrollment Refund Rate Pct */
+            enrollment_refund_rate_pct: number;
+            /** Moderation Report Rate Pct */
+            moderation_report_rate_pct: number;
+            /** Notification Opt Out Rate Pct */
+            notification_opt_out_rate_pct: number;
+            /** Safety Escalations Total */
+            safety_escalations_total: number;
+            /** Wellbeing Avg Calmness */
+            wellbeing_avg_calmness: number;
+            /** Wellbeing Avg Energy */
+            wellbeing_avg_energy: number;
+            /** Wellbeing Pulse Count */
+            wellbeing_pulse_count: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -6033,6 +6198,22 @@ export interface components {
         LabelOcrParseRequest: {
             /** Raw Text */
             raw_text: string;
+        };
+        /**
+         * LaunchBudgetMetrics
+         * @description Configured launch crash-free threshold, API latency budgets, and retention bounds.
+         */
+        LaunchBudgetMetrics: {
+            /** Api P95 Read Budget Ms */
+            api_p95_read_budget_ms: number;
+            /** Api P95 Write Budget Ms */
+            api_p95_write_budget_ms: number;
+            /** Launch Crash Free Halt Pct */
+            launch_crash_free_halt_pct: number;
+            /** Staged Rollout Gate Enabled */
+            staged_rollout_gate_enabled: boolean;
+            /** Telemetry Retention Days */
+            telemetry_retention_days: number;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -6289,6 +6470,18 @@ export interface components {
             action: "hide_content" | "warn_user" | "suspend_user" | "escalate_csam" | "dismiss";
             /** Note */
             note: string;
+        };
+        /**
+         * NorthStarMetrics
+         * @description North-Star Weekly Healthy Days aggregate metrics over the last 7 UTC days.
+         */
+        NorthStarMetrics: {
+            /** Active Healthy Users 7D */
+            active_healthy_users_7d: number;
+            /** Total Healthy Days 7D */
+            total_healthy_days_7d: number;
+            /** Weekly Healthy Days Avg */
+            weekly_healthy_days_avg: number;
         };
         /** NotificationActionRequest */
         NotificationActionRequest: {
@@ -6729,6 +6922,49 @@ export interface components {
              */
             timezone: string;
         };
+        /**
+         * ReleaseRolloutItem
+         * @description Serialized staged release rollout status record.
+         */
+        ReleaseRolloutItem: {
+            /** Channel */
+            channel: string;
+            /** Crash Free Rate Pct */
+            crash_free_rate_pct: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Halt Reason */
+            halt_reason?: string | null;
+            /** Id */
+            id: string;
+            /** P95 Read Ms */
+            p95_read_ms: number;
+            /** P95 Write Ms */
+            p95_write_ms: number;
+            /** Rollout Pct */
+            rollout_pct: number;
+            /** Status */
+            status: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Updated By */
+            updated_by?: string | null;
+            /** Version */
+            version: string;
+        };
+        /**
+         * ReleaseRolloutListResponse
+         * @description List of staged rollout records alongside active launch gate budgets.
+         */
+        ReleaseRolloutListResponse: {
+            budgets: components["schemas"]["LaunchBudgetMetrics"];
+            /** Gate Enabled */
+            gate_enabled: boolean;
+            /** Items */
+            items: components["schemas"]["ReleaseRolloutItem"][];
+            /** Total */
+            total: number;
+        };
         /** ReportCreateRequest */
         ReportCreateRequest: {
             /** Reason */
@@ -6775,6 +7011,28 @@ export interface components {
             /** Resolution Note */
             resolution_note?: string | null;
         };
+        /**
+         * RetentionMetrics
+         * @description D1/D7/D30 cohort retention and user modality distribution.
+         */
+        RetentionMetrics: {
+            /** D1 Cohort Size */
+            d1_cohort_size: number;
+            /** D1 Pct */
+            d1_pct: number;
+            /** D30 Cohort Size */
+            d30_cohort_size: number;
+            /** D30 Pct */
+            d30_pct: number;
+            /** D7 Cohort Size */
+            d7_cohort_size: number;
+            /** D7 Pct */
+            d7_pct: number;
+            /** Modality Breakdown */
+            modality_breakdown: {
+                [key: string]: number;
+            };
+        };
         /** ReviewCreateRequest */
         ReviewCreateRequest: {
             /**
@@ -6791,6 +7049,24 @@ export interface components {
         RhythmGoalUpdateRequest: {
             /** Weekly Goal Days */
             weekly_goal_days: number;
+        };
+        /**
+         * RolloutEvaluateRequest
+         * @description Staged rollout metrics submitted for automated crash-free and latency gate checks.
+         */
+        RolloutEvaluateRequest: {
+            /** Channel */
+            channel: string;
+            /** Crash Free Rate Pct */
+            crash_free_rate_pct: number;
+            /** P95 Read Ms */
+            p95_read_ms: number;
+            /** P95 Write Ms */
+            p95_write_ms: number;
+            /** Rollout Pct */
+            rollout_pct: number;
+            /** Version */
+            version: string;
         };
         /** SaveMealAsRecipeRequest */
         SaveMealAsRecipeRequest: {
@@ -6984,6 +7260,70 @@ export interface components {
             activity_level: "sedentary" | "lightly_active" | "moderately_active" | "very_active" | "extremely_active";
             /** Bmr Kcal */
             bmr_kcal: number;
+        };
+        /**
+         * TelemetryConsentStatusResponse
+         * @description Current user's DPDP analytics consent and ingestion flag posture.
+         */
+        TelemetryConsentStatusResponse: {
+            /** Analytics Telemetry Granted */
+            analytics_telemetry_granted: boolean;
+            /** Granted At */
+            granted_at?: string | null;
+            /** Policy Version */
+            policy_version: string;
+            /** Retention Days */
+            retention_days: number;
+            /** Revoked At */
+            revoked_at?: string | null;
+            /** Telemetry Ingestion Enabled */
+            telemetry_ingestion_enabled: boolean;
+            /** Wellbeing Pulse Enabled */
+            wellbeing_pulse_enabled: boolean;
+        };
+        /**
+         * TelemetryEventRequest
+         * @description Consent-gated pseudonymous product telemetry ingest payload.
+         */
+        TelemetryEventRequest: {
+            /**
+             * App Version
+             * @default 1.0.0
+             */
+            app_version: string;
+            /** Duration Ms */
+            duration_ms?: number | null;
+            /** Event Name */
+            event_name: string;
+            /**
+             * Locale
+             * @default en
+             */
+            locale: string;
+            /** Properties */
+            properties?: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * TelemetryIngestResponse
+         * @description Outcome of pseudonymous telemetry event ingestion.
+         */
+        TelemetryIngestResponse: {
+            /** Accepted */
+            accepted: boolean;
+            /** Created At */
+            created_at?: string | null;
+            /** Event Id */
+            event_id?: string | null;
+            /** Event Name */
+            event_name: string;
+            /** Plan Tier */
+            plan_tier?: string | null;
+            /** Pseudonymous User Id */
+            pseudonymous_user_id?: string | null;
+            /** Reason */
+            reason?: string | null;
         };
         /** TokenPairResponse */
         TokenPairResponse: {
@@ -7307,6 +7647,47 @@ export interface components {
              */
             provider: "apple_health" | "health_connect" | "manual_bridge";
         };
+        /**
+         * WellbeingPulseRequest
+         * @description Opt-in 2-question calm Wellbeing Pulse submission.
+         */
+        WellbeingPulseRequest: {
+            /** Calmness Score */
+            calmness_score: number;
+            /** Energy Score */
+            energy_score: number;
+            /** Local Date */
+            local_date?: string | null;
+            /**
+             * Locale
+             * @default en
+             */
+            locale: string;
+        };
+        /**
+         * WellbeingPulseResponse
+         * @description Outcome of opt-in Wellbeing Pulse submission.
+         */
+        WellbeingPulseResponse: {
+            /** Accepted */
+            accepted: boolean;
+            /** Calmness Score */
+            calmness_score?: number | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Energy Score */
+            energy_score?: number | null;
+            /** Local Date */
+            local_date?: string | null;
+            /** Locale */
+            locale?: string | null;
+            /** Pseudonymous User Id */
+            pseudonymous_user_id?: string | null;
+            /** Pulse Id */
+            pulse_id?: string | null;
+            /** Reason */
+            reason?: string | null;
+        };
         /** WorkoutGenerateRequest */
         WorkoutGenerateRequest: {
             /** Calisthenics Baseline */
@@ -7386,6 +7767,79 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    get_admin_analytics_dashboard_api_v1_admin_analytics_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAnalyticsDashboardResponse"];
+                };
+            };
+        };
+    };
+    list_admin_rollouts_api_v1_admin_analytics_rollouts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReleaseRolloutListResponse"];
+                };
+            };
+        };
+    };
+    evaluate_admin_rollout_api_v1_admin_analytics_rollouts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RolloutEvaluateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReleaseRolloutItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -13029,6 +13483,92 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    get_telemetry_consent_status_api_v1_platform_telemetry_consent_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelemetryConsentStatusResponse"];
+                };
+            };
+        };
+    };
+    post_telemetry_event_api_v1_platform_telemetry_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TelemetryEventRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelemetryIngestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_wellbeing_pulse_api_v1_platform_telemetry_wellbeing_pulse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WellbeingPulseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WellbeingPulseResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

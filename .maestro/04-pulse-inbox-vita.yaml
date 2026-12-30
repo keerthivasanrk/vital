@@ -1,0 +1,44 @@
+appId: com.vital.health
+name: "04 - VITA Companion, Pulse Community Feed and Inbox Messaging"
+tags:
+  - phase10
+  - vita
+  - social
+---
+- launchApp
+- assertVisible:
+    id: "nav-vita-orb"
+- tapOn:
+    id: "nav-vita-orb"
+- assertVisible:
+    id: "vita-chat-scroll"
+- assertVisible:
+    id: "vita-ai-consent-card"
+- tapOn:
+    id: "vita-tone-gentle"
+- tapOn:
+    id: "vita-quick-prompt-eatNext"
+- assertVisible:
+    id: "vita-chat-input"
+- assertVisible:
+    id: "vita-send-btn"
+- tapOn:
+    id: "vita-memory-btn"
+- assertVisible:
+    id: "vita-memory-privacy-banner"
+- back
+- back
+- tapOn: "Pulse"
+- assertVisible:
+    id: "pulse-tab-for_you"
+- assertVisible:
+    id: "pulse-data-saver-toggle"
+- assertVisible:
+    id: "pulse-flash-list"
+- tapOn:
+    id: "pulse-data-saver-toggle"
+- tapOn: "Inbox"
+- assertVisible:
+    id: "inbox-filter-tabs"
+- assertVisible:
+    id: "inbox-flash-list"

@@ -42,9 +42,9 @@ export function InboxThreadCard({
               {conversation.title.slice(0, 1).toUpperCase()}
             </Text>
           </View>
-          <View style={{ flex: 1, gap: 2 }}>
+          <View style={styles.textBlock}>
             <View style={styles.titleRow}>
-              <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]} numberOfLines={1}>
+              <Text style={[TYPE.bodyStrong, styles.titleText, { color: palette.textPrimary }]}>
                 {conversation.title}
               </Text>
               {conversation.has_coach_badge ? (
@@ -56,7 +56,7 @@ export function InboxThreadCard({
                 />
               ) : null}
             </View>
-            <Text style={[TYPE.caption, { color: palette.textSecondary }]} numberOfLines={1}>
+            <Text style={[TYPE.caption, styles.previewText, { color: palette.textSecondary }]} numberOfLines={2}>
               {conversation.last_message ??
                 (conversation.last_message_type
                   ? formatInboxMessageType(conversation.last_message_type)
@@ -97,7 +97,7 @@ export function InboxThreadCard({
             testID={`accept-req-${conversation.id}`}
             label="Accept"
             compact
-            style={{ flex: 1 }}
+            style={styles.requestBtn}
             onPress={() => onRespondRequest(conversation.id, "accept")}
           />
           <VitalButton
@@ -105,7 +105,7 @@ export function InboxThreadCard({
             label="Decline"
             variant="secondary"
             compact
-            style={{ flex: 1 }}
+            style={styles.requestBtn}
             onPress={() => onRespondRequest(conversation.id, "decline")}
           />
           <VitalButton
@@ -113,7 +113,7 @@ export function InboxThreadCard({
             label="Block"
             variant="danger"
             compact
-            style={{ flex: 1 }}
+            style={styles.requestBtn}
             onPress={() => onRespondRequest(conversation.id, "block")}
           />
         </View>
@@ -124,10 +124,14 @@ export function InboxThreadCard({
 
 const styles = StyleSheet.create({
   topRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  mainPress: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
+  mainPress: { flex: 1, flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
   avatar: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  textBlock: { flex: 1, flexShrink: 1, gap: 2 },
   titleRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
-  muteBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  titleText: { flexShrink: 1 },
+  previewText: { flexShrink: 1 },
+  muteBtn: { minWidth: 44, minHeight: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  requestActions: { flexDirection: "row", gap: 8, paddingTop: 2 },
+  requestActions: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingTop: 2 },
+  requestBtn: { flexGrow: 1, minWidth: 92 },
 });

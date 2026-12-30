@@ -72,6 +72,43 @@
         "title": "ActivityLogRequest",
         "type": "object"
       },
+      "AdminAnalyticsDashboardResponse": {
+        "description": "Complete Phase 10 Admin Analytics KPI, funnel, cohort, guardrail, and rollout summary.",
+        "properties": {
+          "budgets": {
+            "$ref": "#/components/schemas/LaunchBudgetMetrics"
+          },
+          "funnels": {
+            "$ref": "#/components/schemas/FunnelMetrics"
+          },
+          "guardrails": {
+            "$ref": "#/components/schemas/GuardrailMetrics"
+          },
+          "north_star": {
+            "$ref": "#/components/schemas/NorthStarMetrics"
+          },
+          "retention": {
+            "$ref": "#/components/schemas/RetentionMetrics"
+          },
+          "rollouts": {
+            "items": {
+              "$ref": "#/components/schemas/ReleaseRolloutItem"
+            },
+            "title": "Rollouts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "north_star",
+          "funnels",
+          "retention",
+          "guardrails",
+          "budgets",
+          "rollouts"
+        ],
+        "title": "AdminAnalyticsDashboardResponse",
+        "type": "object"
+      },
       "AdminRoleUpdateRequest": {
         "properties": {
           "note": {
@@ -2821,6 +2858,65 @@
         "title": "FriendshipActionRequest",
         "type": "object"
       },
+      "FunnelMetrics": {
+        "description": "Activation and conversion funnel metrics across non-deleted users.",
+        "properties": {
+          "activation_meal_pct": {
+            "title": "Activation Meal Pct",
+            "type": "number"
+          },
+          "activation_workout_pct": {
+            "title": "Activation Workout Pct",
+            "type": "number"
+          },
+          "coach_enrolled_users": {
+            "title": "Coach Enrolled Users",
+            "type": "integer"
+          },
+          "first_meal_users": {
+            "title": "First Meal Users",
+            "type": "integer"
+          },
+          "first_workout_users": {
+            "title": "First Workout Users",
+            "type": "integer"
+          },
+          "onboarded_users": {
+            "title": "Onboarded Users",
+            "type": "integer"
+          },
+          "onboarding_pct": {
+            "title": "Onboarding Pct",
+            "type": "number"
+          },
+          "paid_conversion_pct": {
+            "title": "Paid Conversion Pct",
+            "type": "number"
+          },
+          "paid_users": {
+            "title": "Paid Users",
+            "type": "integer"
+          },
+          "registered_users": {
+            "title": "Registered Users",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "registered_users",
+          "onboarded_users",
+          "first_meal_users",
+          "first_workout_users",
+          "coach_enrolled_users",
+          "paid_users",
+          "onboarding_pct",
+          "activation_meal_pct",
+          "activation_workout_pct",
+          "paid_conversion_pct"
+        ],
+        "title": "FunnelMetrics",
+        "type": "object"
+      },
       "GoalCreateRequest": {
         "properties": {
           "experience_level": {
@@ -2924,6 +3020,55 @@
           }
         },
         "title": "GoalUpdateRequest",
+        "type": "object"
+      },
+      "GuardrailMetrics": {
+        "description": "Ethical engagement, safety, moderation, AI cost, and Wellbeing Pulse guardrails.",
+        "properties": {
+          "ai_cost_per_active_user_usd": {
+            "title": "Ai Cost Per Active User Usd",
+            "type": "number"
+          },
+          "enrollment_refund_rate_pct": {
+            "title": "Enrollment Refund Rate Pct",
+            "type": "number"
+          },
+          "moderation_report_rate_pct": {
+            "title": "Moderation Report Rate Pct",
+            "type": "number"
+          },
+          "notification_opt_out_rate_pct": {
+            "title": "Notification Opt Out Rate Pct",
+            "type": "number"
+          },
+          "safety_escalations_total": {
+            "title": "Safety Escalations Total",
+            "type": "integer"
+          },
+          "wellbeing_avg_calmness": {
+            "title": "Wellbeing Avg Calmness",
+            "type": "number"
+          },
+          "wellbeing_avg_energy": {
+            "title": "Wellbeing Avg Energy",
+            "type": "number"
+          },
+          "wellbeing_pulse_count": {
+            "title": "Wellbeing Pulse Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "notification_opt_out_rate_pct",
+          "moderation_report_rate_pct",
+          "enrollment_refund_rate_pct",
+          "safety_escalations_total",
+          "ai_cost_per_active_user_usd",
+          "wellbeing_pulse_count",
+          "wellbeing_avg_energy",
+          "wellbeing_avg_calmness"
+        ],
+        "title": "GuardrailMetrics",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -3425,6 +3570,40 @@
           "raw_text"
         ],
         "title": "LabelOcrParseRequest",
+        "type": "object"
+      },
+      "LaunchBudgetMetrics": {
+        "description": "Configured launch crash-free threshold, API latency budgets, and retention bounds.",
+        "properties": {
+          "api_p95_read_budget_ms": {
+            "title": "Api P95 Read Budget Ms",
+            "type": "integer"
+          },
+          "api_p95_write_budget_ms": {
+            "title": "Api P95 Write Budget Ms",
+            "type": "integer"
+          },
+          "launch_crash_free_halt_pct": {
+            "title": "Launch Crash Free Halt Pct",
+            "type": "number"
+          },
+          "staged_rollout_gate_enabled": {
+            "title": "Staged Rollout Gate Enabled",
+            "type": "boolean"
+          },
+          "telemetry_retention_days": {
+            "title": "Telemetry Retention Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "launch_crash_free_halt_pct",
+          "api_p95_read_budget_ms",
+          "api_p95_write_budget_ms",
+          "telemetry_retention_days",
+          "staged_rollout_gate_enabled"
+        ],
+        "title": "LaunchBudgetMetrics",
         "type": "object"
       },
       "LoginRequest": {
@@ -4289,6 +4468,30 @@
           "note"
         ],
         "title": "ModerationActionRequest",
+        "type": "object"
+      },
+      "NorthStarMetrics": {
+        "description": "North-Star Weekly Healthy Days aggregate metrics over the last 7 UTC days.",
+        "properties": {
+          "active_healthy_users_7d": {
+            "title": "Active Healthy Users 7D",
+            "type": "integer"
+          },
+          "total_healthy_days_7d": {
+            "title": "Total Healthy Days 7D",
+            "type": "integer"
+          },
+          "weekly_healthy_days_avg": {
+            "title": "Weekly Healthy Days Avg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "weekly_healthy_days_avg",
+          "active_healthy_users_7d",
+          "total_healthy_days_7d"
+        ],
+        "title": "NorthStarMetrics",
         "type": "object"
       },
       "NotificationActionRequest": {
@@ -5605,6 +5808,130 @@
         "title": "RegisterRequest",
         "type": "object"
       },
+      "ReleaseRolloutItem": {
+        "description": "Serialized staged release rollout status record.",
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "crash_free_rate_pct": {
+            "title": "Crash Free Rate Pct",
+            "type": "number"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "halt_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Halt Reason"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "p95_read_ms": {
+            "title": "P95 Read Ms",
+            "type": "number"
+          },
+          "p95_write_ms": {
+            "title": "P95 Write Ms",
+            "type": "number"
+          },
+          "rollout_pct": {
+            "title": "Rollout Pct",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "channel",
+          "rollout_pct",
+          "crash_free_rate_pct",
+          "p95_read_ms",
+          "p95_write_ms",
+          "status"
+        ],
+        "title": "ReleaseRolloutItem",
+        "type": "object"
+      },
+      "ReleaseRolloutListResponse": {
+        "description": "List of staged rollout records alongside active launch gate budgets.",
+        "properties": {
+          "budgets": {
+            "$ref": "#/components/schemas/LaunchBudgetMetrics"
+          },
+          "gate_enabled": {
+            "title": "Gate Enabled",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReleaseRolloutItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "gate_enabled",
+          "budgets"
+        ],
+        "title": "ReleaseRolloutListResponse",
+        "type": "object"
+      },
       "ReportCreateRequest": {
         "properties": {
           "reason": {
@@ -5779,6 +6106,53 @@
         "title": "ResolveFoodReportRequest",
         "type": "object"
       },
+      "RetentionMetrics": {
+        "description": "D1/D7/D30 cohort retention and user modality distribution.",
+        "properties": {
+          "d1_cohort_size": {
+            "title": "D1 Cohort Size",
+            "type": "integer"
+          },
+          "d1_pct": {
+            "title": "D1 Pct",
+            "type": "number"
+          },
+          "d30_cohort_size": {
+            "title": "D30 Cohort Size",
+            "type": "integer"
+          },
+          "d30_pct": {
+            "title": "D30 Pct",
+            "type": "number"
+          },
+          "d7_cohort_size": {
+            "title": "D7 Cohort Size",
+            "type": "integer"
+          },
+          "d7_pct": {
+            "title": "D7 Pct",
+            "type": "number"
+          },
+          "modality_breakdown": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Modality Breakdown",
+            "type": "object"
+          }
+        },
+        "required": [
+          "d1_pct",
+          "d1_cohort_size",
+          "d7_pct",
+          "d7_cohort_size",
+          "d30_pct",
+          "d30_cohort_size",
+          "modality_breakdown"
+        ],
+        "title": "RetentionMetrics",
+        "type": "object"
+      },
       "ReviewCreateRequest": {
         "properties": {
           "comment": {
@@ -5820,6 +6194,57 @@
           "weekly_goal_days"
         ],
         "title": "RhythmGoalUpdateRequest",
+        "type": "object"
+      },
+      "RolloutEvaluateRequest": {
+        "description": "Staged rollout metrics submitted for automated crash-free and latency gate checks.",
+        "properties": {
+          "channel": {
+            "maxLength": 24,
+            "minLength": 2,
+            "title": "Channel",
+            "type": "string"
+          },
+          "crash_free_rate_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Crash Free Rate Pct",
+            "type": "number"
+          },
+          "p95_read_ms": {
+            "maximum": 60000.0,
+            "minimum": 0.0,
+            "title": "P95 Read Ms",
+            "type": "number"
+          },
+          "p95_write_ms": {
+            "maximum": 60000.0,
+            "minimum": 0.0,
+            "title": "P95 Write Ms",
+            "type": "number"
+          },
+          "rollout_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Rollout Pct",
+            "type": "integer"
+          },
+          "version": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "channel",
+          "rollout_pct",
+          "crash_free_rate_pct",
+          "p95_read_ms",
+          "p95_write_ms"
+        ],
+        "title": "RolloutEvaluateRequest",
         "type": "object"
       },
       "SaveMealAsRecipeRequest": {
@@ -6394,6 +6819,184 @@
           "activity_level"
         ],
         "title": "TDEECalcRequest",
+        "type": "object"
+      },
+      "TelemetryConsentStatusResponse": {
+        "description": "Current user's DPDP analytics consent and ingestion flag posture.",
+        "properties": {
+          "analytics_telemetry_granted": {
+            "title": "Analytics Telemetry Granted",
+            "type": "boolean"
+          },
+          "granted_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Granted At"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "retention_days": {
+            "title": "Retention Days",
+            "type": "integer"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "telemetry_ingestion_enabled": {
+            "title": "Telemetry Ingestion Enabled",
+            "type": "boolean"
+          },
+          "wellbeing_pulse_enabled": {
+            "title": "Wellbeing Pulse Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "analytics_telemetry_granted",
+          "policy_version",
+          "telemetry_ingestion_enabled",
+          "wellbeing_pulse_enabled",
+          "retention_days"
+        ],
+        "title": "TelemetryConsentStatusResponse",
+        "type": "object"
+      },
+      "TelemetryEventRequest": {
+        "description": "Consent-gated pseudonymous product telemetry ingest payload.",
+        "properties": {
+          "app_version": {
+            "default": "1.0.0",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "App Version",
+            "type": "string"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "maximum": 86400000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "event_name": {
+            "maxLength": 80,
+            "minLength": 3,
+            "title": "Event Name",
+            "type": "string"
+          },
+          "locale": {
+            "default": "en",
+            "maxLength": 16,
+            "minLength": 2,
+            "title": "Locale",
+            "type": "string"
+          },
+          "properties": {
+            "additionalProperties": true,
+            "title": "Properties",
+            "type": "object"
+          }
+        },
+        "required": [
+          "event_name"
+        ],
+        "title": "TelemetryEventRequest",
+        "type": "object"
+      },
+      "TelemetryIngestResponse": {
+        "description": "Outcome of pseudonymous telemetry event ingestion.",
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "event_name": {
+            "title": "Event Name",
+            "type": "string"
+          },
+          "plan_tier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Tier"
+          },
+          "pseudonymous_user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pseudonymous User Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "accepted",
+          "event_name"
+        ],
+        "title": "TelemetryIngestResponse",
         "type": "object"
       },
       "TokenPairResponse": {
@@ -7601,6 +8204,151 @@
         "title": "WearableSyncRequest",
         "type": "object"
       },
+      "WellbeingPulseRequest": {
+        "description": "Opt-in 2-question calm Wellbeing Pulse submission.",
+        "properties": {
+          "calmness_score": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Calmness Score",
+            "type": "integer"
+          },
+          "energy_score": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Energy Score",
+            "type": "integer"
+          },
+          "local_date": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "minLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Date"
+          },
+          "locale": {
+            "default": "en",
+            "maxLength": 16,
+            "minLength": 2,
+            "title": "Locale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "energy_score",
+          "calmness_score"
+        ],
+        "title": "WellbeingPulseRequest",
+        "type": "object"
+      },
+      "WellbeingPulseResponse": {
+        "description": "Outcome of opt-in Wellbeing Pulse submission.",
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "calmness_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calmness Score"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "energy_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Score"
+          },
+          "local_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Date"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          },
+          "pseudonymous_user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pseudonymous User Id"
+          },
+          "pulse_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pulse Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "accepted"
+        ],
+        "title": "WellbeingPulseResponse",
+        "type": "object"
+      },
       "WorkoutGenerateRequest": {
         "properties": {
           "calisthenics_baseline": {
@@ -7834,6 +8582,105 @@
         "summary": "Ai Monitoring Metrics",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/analytics/dashboard": {
+      "get": {
+        "description": "Return Phase 10 Admin North Star, funnel, retention, guardrail, and rollout metrics.",
+        "operationId": "get_admin_analytics_dashboard_api_v1_admin_analytics_dashboard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAnalyticsDashboardResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Admin Analytics Dashboard",
+        "tags": [
+          "admin-analytics"
+        ]
+      }
+    },
+    "/api/v1/admin/analytics/rollouts": {
+      "get": {
+        "description": "List staged release rollout records and configured launch stability budgets.",
+        "operationId": "list_admin_rollouts_api_v1_admin_analytics_rollouts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseRolloutListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Admin Rollouts",
+        "tags": [
+          "admin-analytics"
+        ]
+      },
+      "post": {
+        "description": "Evaluate a release channel rollout against crash-free >= 99.5% and p95 latency budgets.",
+        "operationId": "evaluate_admin_rollout_api_v1_admin_analytics_rollouts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RolloutEvaluateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseRolloutItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Evaluate Admin Rollout",
+        "tags": [
+          "admin-analytics"
         ]
       }
     },
@@ -16639,6 +17486,127 @@
         "summary": "Get Public Feature Flags",
         "tags": [
           "platform"
+        ]
+      }
+    },
+    "/api/v1/platform/telemetry/consent-status": {
+      "get": {
+        "description": "Inspect current user's DPDP analytics_telemetry consent and telemetry runtime flags.",
+        "operationId": "get_telemetry_consent_status_api_v1_platform_telemetry_consent_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetryConsentStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Telemetry Consent Status",
+        "tags": [
+          "telemetry"
+        ]
+      }
+    },
+    "/api/v1/platform/telemetry/events": {
+      "post": {
+        "description": "Ingest a consent-gated pseudonymous telemetry event (zero health metrics or PII).",
+        "operationId": "post_telemetry_event_api_v1_platform_telemetry_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelemetryEventRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetryIngestResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Telemetry Event",
+        "tags": [
+          "telemetry"
+        ]
+      }
+    },
+    "/api/v1/platform/telemetry/wellbeing-pulse": {
+      "post": {
+        "description": "Submit an opt-in 2-question calm Wellbeing Pulse check-in.",
+        "operationId": "post_wellbeing_pulse_api_v1_platform_telemetry_wellbeing_pulse_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WellbeingPulseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WellbeingPulseResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Wellbeing Pulse",
+        "tags": [
+          "telemetry"
         ]
       }
     },

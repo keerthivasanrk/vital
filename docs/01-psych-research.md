@@ -450,3 +450,43 @@ Users arrive at VITAL with fundamentally different expectations:
 - **Zero Paywalled Security or Privacy:** 2FA (`totp_2fa`), Passkeys (`passkey_auth`), Biometric App Lock, multi-session revocation, DPDP portable export, and deletion remain 100% free on the `Free` tier.
 - **Zero Orphaned Storage or Derived PII After Erasure:** Never leave `PostMedia` thumbnails/VTT captions, Story media, internal avatars, export bundles, or `LeaderboardSnapshot` identities behind after DPDP erasure.
 - **Zero Unencrypted MFA Secrets in DB:** TOTP secrets are always encrypted at rest via HKDF-derived Fernet AEAD (`encryption.py`) and scrubbed from error telemetry (`observability.py`).
+
+---
+
+## 14. Phase 10 Discovery (@user-psychologist & Research Persona) — Hardening, Ethical Analytics & Launch Readiness
+
+**Prepared by:** `@user-psychologist` + `Research Persona`  
+**Phase Scope:** `Hardening, Ethical Analytics & Launch Readiness` (consent-gated pseudonymous product telemetry without health payloads, opt-in 2-question calm Wellbeing Pulse check-ins, deterministic DPDP analytics export and erasure closure, 3-locale `en`/`hi`/`ta` parity, WCAG 2.2 AA 200% font-scaling and latency calm, API performance budgets, and crash-free staged rollout halt gates).  
+**Ethical Constraint:** Strictly excludes dark-pattern A/B experimentation, non-consented tracking, raw `user_id` or clinical/body/nutrition metrics in analytics, guilt nudges for skipped check-ins, second-class regional translations, and opaque rollout safety risks.
+
+### 14.1 Zero Dark-Pattern Experimentation & Ethical Product Analytics
+1. **Observing Reliability Without Manipulating Behavior:**
+   - Conventional consumer wellness apps frequently run coercive A/B experiments (artificial urgency countdowns, paywall timing traps, streak-loss fear copy, or dark friction on cancellations) under the guise of "growth optimization."
+   - **Resolution:** VITAL restricts `TelemetryEvent` (`telemetry_events`) strictly to privacy-minimized reliability, navigation completion, latency (`duration_ms`), locale, plan tier, and safety-guardrail adherence signals (`telemetry_ingestion_enabled`). Product telemetry never collects raw body weight, waist measurements, BMI, meal logs, medical conditions, or free-text journal content, and never gates or varies core safety guardrails across cohorts.
+2. **Consent-Gated Keyed Pseudonymization With Full DPDP Erasability:**
+   - Purely random client analytics IDs create two ethical failures: either they silently track users across sessions without consent, or they leave orphaned behavioral traces behind when a user exercises DPDP deletion rights.
+   - **Resolution:** Analytics collection requires explicit opt-in consent (`UserConsent`, unticked by default). Server-side ingestion derives `pseudonymous_user_id` via deterministic HMAC-SHA256 keyed with `field_encryption_key` / `secret_key` (`pseudonymize_user_id`), returning a non-reversible 64-character hex digest. Analytics tables carry zero raw `user_id`, yet DPDP export (`dpdp_analytics.py`) and account erasure (`erase_user_analytics_data`) deterministically resolve the exact pseudonymized records for complete portability and purge closure within the `telemetry_retention_days = 180` boundary.
+
+### 14.2 Opt-In 2-Question Calm Wellbeing Pulse (`WellbeingPulse`)
+1. **Measuring Subjective Calm Instead of Compulsive Engagement:**
+   - Optimizing purely for daily opens or clicks can mask user burnout, anxiety, or diet-stress.
+   - **Resolution:** VITAL offers an optional, low-friction 2-question **Wellbeing Pulse** (`wellbeing_pulses`, gated by `wellbeing_pulse_enabled`) capturing only bounded subjective `energy_score` and `calmness_score` alongside `locale` and `local_date` under `pseudonymous_user_id`. Skipping or dismissing the pulse carries zero penalty, zero Rhythm impact, and zero follow-up guilt notifications.
+
+### 14.3 Native Hindi & Tamil Language Dignity and Equal UX Parity
+1. **No Second-Class Regional Experience:**
+   - Translating only primary headings while leaving safety notices, meal builders, or error recovery in English breaks trust for Indian users who prefer Hindi (`hi`) or Tamil (`ta`).
+   - **Resolution:** `locale_switcher_enabled` supports full `en`, `hi`, and `ta` parity across mobile locale catalogs (`apps/mobile/src/locales/{en,hi,ta}.json`) and localized backend notification templates, verified against `check_tone_copy_lint.py` so zero guilt, FOMO, or diet-culture phrasing enters any language. Layouts accommodate longer Devanagari and Tamil script strings without clipping or truncating critical safety guidance.
+
+### 14.4 Cognitive-Load-Friendly 200% Scaling, Latency Calm & Rollout Safety
+1. **200% Dynamic Font Resilience & Calm Waiting States:**
+   - Users relying on OS 200% accessibility text scaling or reduced motion must never hit overlapping controls, clipped nutrition disclosures, or jittery spinners.
+   - **Resolution:** UI surfaces preserve `44x44` dp minimum touch targets, `minHeight` + `flexWrap` reflow at 200% scaling, `reducedMotion` compliance, and calm, honest offline `Pending Sync` state indicators rather than anxious retry loops.
+2. **Latency Calm & Automated Rollout Halt (`>= 99.5%` Crash-Free):**
+   - Sluggish or unstable releases create silent anxiety during meal or workout logging.
+   - **Resolution:** VITAL enforces runtime latency budgets (`api_p95_read_budget_ms = 300`, `api_p95_write_budget_ms = 500`) and a staged rollout gate (`ReleaseRolloutRecord`, `staged_rollout_gate_enabled`) that automatically halts promotion whenever `crash_free_rate_pct` drops below `launch_crash_free_halt_pct = 99.5` or p95 latency breaches budget.
+
+### 14.5 Explicitly Banned Patterns in Phase 10
+- **Zero Dark-Pattern Experiments:** Never run A/B tests that introduce FOMO, shame copy, paywall traps, or weakened clinical safety floors.
+- **Zero Health Metrics or Raw User IDs in Telemetry:** Never log weight, waist, BMI, calories, diagnoses, emails, or raw `user_id` into `telemetry_events` or `wellbeing_pulses`.
+- **Zero Un-Erasable Analytics Silos:** Every consented telemetry and pulse row must be deterministically included in DPDP export and purged on DPDP account deletion.
+- **Zero Degraded Rollout Blindness:** Never advance staged rollouts past a `< 99.5%` crash-free rate or breached p95 read/write latency budget.

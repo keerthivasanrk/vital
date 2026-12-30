@@ -20,6 +20,7 @@ import {
   type FirstWinResponse,
   vitalClient,
 } from "@/src/lib/api";
+import { trackTelemetryEvent } from "@/src/lib/telemetry";
 
 function nextStepOf(step: OnboardingStepNumber): OnboardingStepNumber {
   return step < 13 ? ((step + 1) as OnboardingStepNumber) : 13;
@@ -133,6 +134,13 @@ export function useOnboardingState(onComplete: () => void) {
       try {
         const res = await vitalClient.claimFirstWin(choice, `first-win-${userId}-${choice}`);
         setFirstWin(res);
+        if (res.onboarding_completed) {
+          trackTelemetryEvent("onboarding_completed", {
+            surface: "onboarding",
+            completion_path: "first_win",
+            choice,
+          });
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not record your First Win.");
       } finally {
@@ -166,6 +174,10 @@ export function useOnboardingState(onComplete: () => void) {
         {},
         { stepKey: "first_win", skipped: true, finalize: true }
       );
+      trackTelemetryEvent("onboarding_completed", {
+        surface: "onboarding",
+        completion_path: "skipped_first_win",
+      });
       await refreshMe();
       onComplete();
     } catch (err) {

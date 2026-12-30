@@ -1,0 +1,15 @@
+# VITAL Phase 10 Maestro E2E Suite Configuration
+# Execution against iOS Simulator / Android Emulator / physical EAS Dev Build:
+#   PENDING HARDWARE/EXTERNAL EXECUTION (requires Maestro CLI + Expo Dev Client build)
+flows:
+  - "01-auth-onboarding.yaml"
+  - "02-today-fuel-flow.yaml"
+  - "03-train-rest-wellbeing.yaml"
+  - "04-pulse-inbox-vita.yaml"
+  - "05-privacy-locale-coaches.yaml"
+env:
+  VITAL_APP_ID: "com.vital.health"
+  MAESTRO_TEST_EMAIL: "maestro-athlete@vital.example"
+  MAESTRO_TEST_NAME: "Aarav Maestro"
+  MAESTRO_TEST_DOB: "1995-05-15"
+  MAESTRO_TEST_SECRET: "MaestroTestOnly99!"

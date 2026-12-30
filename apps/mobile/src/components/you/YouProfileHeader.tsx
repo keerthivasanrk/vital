@@ -40,7 +40,7 @@ export function YouProfileHeader({
     <>
       <View style={styles.topBar}>
         <View style={styles.handleRow}>
-          <Text style={[TYPE.h2, { color: palette.textPrimary }]}>@{username}</Text>
+          <Text style={[TYPE.h2, styles.flexText, { color: palette.textPrimary }]}>@{username}</Text>
           {profile?.is_coach ? (
             <Badge
               tone="ai"
@@ -134,7 +134,7 @@ export function YouProfileHeader({
           variant="secondary"
           compact
           onPress={onEditProfile}
-          style={{ flex: 1, minWidth: 110 }}
+          style={{ flexGrow: 1, minWidth: 120 }}
         />
         <VitalButton
           testID="you-qr-share-btn"
@@ -143,7 +143,7 @@ export function YouProfileHeader({
           compact
           icon={<QrCode size={15} color={palette.textPrimary} />}
           onPress={onShareProfile}
-          style={{ flex: 1, minWidth: 110 }}
+          style={{ flexGrow: 1, minWidth: 120 }}
         />
         {onInviteFriends ? (
           <VitalButton
@@ -153,7 +153,7 @@ export function YouProfileHeader({
             compact
             icon={<UserPlus size={15} color={palette.mode === "dark" ? "#0A1017" : "#FFFFFF"} />}
             onPress={onInviteFriends}
-            style={{ minWidth: 96 }}
+            style={{ minWidth: 104 }}
           />
         ) : null}
       </View>
@@ -162,7 +162,7 @@ export function YouProfileHeader({
         <View style={styles.topBarWrap}>
           <View style={styles.rankBadgeRow}>
             <Trophy size={18} color={palette.accentLimeText} />
-            <Text style={[TYPE.h3, { color: palette.textPrimary }]}>
+            <Text style={[TYPE.h3, styles.flexText, { color: palette.textPrimary }]}>
               Level {formatNumber(profile?.level ?? 1)} · {profile?.rank_title ?? "Beginner"}
             </Text>
           </View>
@@ -181,8 +181,8 @@ export function YouProfileHeader({
 }
 
 const styles = StyleSheet.create({
-  topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  handleRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8, flex: 1 },
+  topBar: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  handleRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8, flex: 1, minWidth: 160 },
   topActions: { flexDirection: "row", alignItems: "center", gap: 8 },
   topBarWrap: {
     flexDirection: "row",
@@ -191,9 +191,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
   },
-  rankBadgeRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  iconBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
-  headerRow: { flexDirection: "row", alignItems: "center", gap: 20 },
+  rankBadgeRow: { flexDirection: "row", flexWrap: "wrap", flexShrink: 1, alignItems: "center", gap: 8 },
+  flexText: { flexShrink: 1 },
+  iconBtn: { minWidth: 44, minHeight: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  headerRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 20 },
   avatar: {
     width: 78,
     height: 78,
@@ -202,7 +203,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  statsRow: { flex: 1, flexDirection: "row", justifyContent: "space-around" },
+  statsRow: { flex: 1, minWidth: 180, flexDirection: "row", flexWrap: "wrap", justifyContent: "space-around", gap: 4 },
   statBox: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center", gap: 2 },
   cityRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 },
   actionButtons: { flexDirection: "row", flexWrap: "wrap", gap: 10 },

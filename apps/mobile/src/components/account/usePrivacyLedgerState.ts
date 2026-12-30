@@ -1,7 +1,5 @@
 import { useCallback, useState } from "react";
-import { Share } from "react-native";
-import { File, Paths } from "expo-file-system";
-import * as Sharing from "expo-sharing";
+import { shareDpdpExportArchive } from "@/src/components/account/privacyLedgerExportHelper";
 import { useAuth } from "@/src/context/AuthContext";
 import {
   type AccountDeletionStatusResponse,
@@ -10,6 +8,7 @@ import {
   type DpdpExportResponse,
   vitalClient,
 } from "@/src/lib/api";
+import { setTelemetryConsent } from "@/src/lib/telemetry";
 
 export function usePrivacyLedgerState() {
   const { signOut } = useAuth();
@@ -40,6 +39,10 @@ export function usePrivacyLedgerState() {
       ]);
       setConsents(consentRows);
       setDeletionStatus(delRes);
+      const telemetryRow = consentRows.find((c) => c.consent_type === "analytics_telemetry");
+      if (telemetryRow) {
+        setTelemetryConsent(Boolean(telemetryRow.granted));
+      }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not load DPDP privacy ledger.");
     } finally {
@@ -77,6 +80,9 @@ export function usePrivacyLedgerState() {
           ? prev.map((c) => (c.consent_type === consentType ? { ...c, ...updated } : c))
           : [...prev, updated];
       });
+      if (consentType === "analytics_telemetry") {
+        setTelemetryConsent(Boolean(updated.granted));
+      }
       setStatusMsg(
         updated.granted
           ? "Consent granted and recorded in your DPDP ledger."
@@ -127,23 +133,7 @@ export function usePrivacyLedgerState() {
     setSharingExport(true);
     setErrorMsg(null);
     try {
-      const payload =
-        exportJob.data ??
-        (await vitalClient
-          .downloadExportBundle(exportJob.export_job_id)
-          .catch(() => ({ export_job_id: exportJob.export_job_id })));
-      const serialized = JSON.stringify(payload, null, 2);
-      const outFile = new File(Paths.cache, "vital-dpdp-export.json");
-      outFile.create({ overwrite: true });
-      await outFile.write(serialized);
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(outFile.uri, {
-          mimeType: "application/json",
-          dialogTitle: "Share VITAL DPDP Data Export",
-        });
-      } else {
-        await Share.share({ message: serialized, title: "vital-dpdp-export.json" });
-      }
+      await shareDpdpExportArchive(exportJob);
       setStatusMsg("Saved vital-dpdp-export.json for sharing.");
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not share DPDP export.");

@@ -18,6 +18,7 @@ import { formatBeverageType } from "@/src/lib/copy";
 import { formatHydrationMl } from "@/src/lib/format";
 import { triggerHaptic } from "@/src/lib/haptics";
 import { scheduleLocalHydrationReminders } from "@/src/lib/sensors/notificationBridge";
+import { trackTelemetryEvent } from "@/src/lib/telemetry";
 
 export function useFlowState() {
   const toast = useOptionalToast();
@@ -60,6 +61,10 @@ export function useFlowState() {
     try {
       triggerHaptic("light");
       await vitalClient.logHydration(ml, undefined, { beverage_type: bev });
+      trackTelemetryEvent("water_logged", {
+        surface: "flow",
+        source: beverageOverride ? "preset" : "quick_log",
+      });
       triggerHaptic("success");
       toast?.showToast({
         tone: "success",

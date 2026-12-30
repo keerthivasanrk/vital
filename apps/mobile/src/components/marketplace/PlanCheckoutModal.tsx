@@ -16,6 +16,7 @@ import {
 } from "@/src/lib/api";
 import { formatBillingPeriod, formatBillingProvider } from "@/src/lib/copy";
 import { formatInrFromPaise } from "@/src/lib/format";
+import { trackTelemetryEvent } from "@/src/lib/telemetry";
 import { SPACING, TABULAR_NUMS, TYPE } from "@/src/theme/tokens";
 
 export interface PlanCheckoutModalProps {
@@ -73,6 +74,11 @@ function PlanCheckoutBody({
         `plan_${planCode}_${attemptId}`
       );
       if (res.settled && res.subscription) {
+        trackTelemetryEvent("offer_subscribed", {
+          surface: "membership_plans",
+          plan_code: planCode,
+          billing_rail: res.provider ?? activeProvider,
+        });
         await onSettled(res.subscription);
         return;
       }
@@ -102,6 +108,11 @@ function PlanCheckoutBody({
         `plan_${planCode}_${attemptId}_cfm`
       );
       if (res.settled) {
+        trackTelemetryEvent("offer_subscribed", {
+          surface: "membership_plans",
+          plan_code: planCode,
+          billing_rail: "sandbox",
+        });
         await onSettled(res.subscription);
       }
     } catch (err) {

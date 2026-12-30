@@ -113,6 +113,11 @@ from app.modules.platform.models import (
     Subscription,
     WebhookEvent,
 )
+from app.modules.platform.models_analytics import (
+    ReleaseRolloutRecord,
+    TelemetryEvent,
+    WellbeingPulse,
+)
 from app.modules.platform.models_billing import Entitlement, PaymentEvent, Plan
 from app.modules.platform.models_notifications import NotificationDeliveryLog
 from app.modules.social.models import (

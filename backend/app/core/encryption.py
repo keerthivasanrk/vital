@@ -19,7 +19,15 @@ _HKDF_SALT: Final[bytes] = b"vital-field-encryption-v1"
 _HKDF_INFO: Final[bytes] = b"fernet-field-cipher"
 _BACKUP_ALPHABET: Final[str] = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 _BACKUP_SCHEME: Final[str] = "vital_bc_v1"
+_PSEUDONYM_DOMAIN_PREFIX: Final[bytes] = b"vital-telemetry-pseudonym-v1:"
 _CODE_CLEAN_RE: Final[re.Pattern[str]] = re.compile(r"[\s-]+")
+
+
+class EmptyPseudonymSubjectError(ValueError):
+    """Raised when pseudonymize_user_id receives an empty or whitespace-only user_id."""
+
+    def __init__(self) -> None:
+        super().__init__("user_id must not be empty when deriving a pseudonymous identifier.")
 
 
 class FieldDecryptionError(VitalAppError):
@@ -46,15 +54,26 @@ def derive_fernet_key(master_secret: str) -> bytes:
     return base64.urlsafe_b64encode(derived)
 
 
+def _resolve_key_material(key_material: str | None = None) -> str:
+    settings = get_settings()
+    if key_material and key_material.strip():
+        return key_material.strip()
+    return settings.field_encryption_key.strip() or settings.secret_key
+
+
 def get_field_cipher(key_material: str | None = None) -> Fernet:
     """Return a Fernet AEAD cipher initialized from field_encryption_key or dev secret_key."""
-    settings = get_settings()
-    material = (
-        key_material.strip()
-        if key_material and key_material.strip()
-        else settings.field_encryption_key.strip() or settings.secret_key
-    )
-    return Fernet(derive_fernet_key(material))
+    return Fernet(derive_fernet_key(_resolve_key_material(key_material)))
+
+
+def pseudonymize_user_id(user_id: str, *, key_material: str | None = None) -> str:
+    """Derive a deterministic 64-char HMAC-SHA256 hex pseudonym keyed by field/app secret."""
+    cleaned = user_id.strip()
+    if not cleaned:
+        raise EmptyPseudonymSubjectError()
+    secret = _resolve_key_material(key_material).encode("utf-8")
+    payload = _PSEUDONYM_DOMAIN_PREFIX + cleaned.encode("utf-8")
+    return hmac.new(secret, payload, hashlib.sha256).hexdigest()
 
 
 def encrypt_secret(plaintext: str, *, key_material: str | None = None) -> str:

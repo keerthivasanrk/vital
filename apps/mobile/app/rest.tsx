@@ -9,13 +9,16 @@ import { RestReadinessSheet } from "@/src/components/rest/RestReadinessSheet";
 import { RestSleepCard } from "@/src/components/rest/RestSleepCard";
 import { RestSleepSheet } from "@/src/components/rest/RestSleepSheet";
 import { useRestState } from "@/src/components/rest/useRestState";
+import { WellbeingPulseCard } from "@/src/components/rest/WellbeingPulseCard";
 import { ErrorBanner } from "@/src/components/ui/ErrorBanner";
+import { useLocale } from "@/src/context/LocaleContext";
 import { useTheme } from "@/src/context/ThemeContext";
 import { SPACING, TYPE } from "@/src/theme/tokens";
 
 export default function RestScreen() {
   const insets = useSafeAreaInsets();
   const { palette } = useTheme();
+  const { t } = useLocale();
   const state = useRestState();
   const { loadRest } = state;
 
@@ -67,8 +70,10 @@ export default function RestScreen() {
         onActivatePlannedDay={() => void state.activatePlannedRecovery()}
       />
 
+      <WellbeingPulseCard />
+
       <Text style={[TYPE.caption, { color: palette.textMuted, textAlign: "center" }]}>
-        Non-diagnostic adult 18+ recovery guidance anchored to AASM &amp; ACSM references.
+        {t("rest.wellbeingFooterDisclaimer")}
       </Text>
 
       <RestReadinessSheet

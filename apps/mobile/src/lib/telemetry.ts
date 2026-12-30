@@ -1,6 +1,10 @@
 import Constants from "expo-constants";
 import * as Sentry from "@sentry/react-native";
 import PostHog from "posthog-react-native";
+import {
+  dispatchFirstPartyTelemetry,
+  sanitizeTelemetryProperties,
+} from "@/src/lib/telemetryApi";
 
 const SENSITIVE_KEY_PATTERN =
   /(token|authorization|cookie|password|secret|image|photo|base64|health|weight|waist|bmi|bmr|tdee|calories|protein|carbs|fat|meal|food|glucose|consent|email|phone|dob|date_of_birth)/i;
@@ -127,11 +131,15 @@ export function trackTelemetryEvent(
   eventName: string,
   properties?: Readonly<Record<string, unknown>>
 ): void {
-  if (!analyticsConsentGranted || !posthogClient) return;
-  const safeProps = properties
-    ? (scrubTelemetryValue(properties) as Record<string, string | number | boolean | null>)
-    : undefined;
-  posthogClient.capture(eventName, safeProps);
+  if (!analyticsConsentGranted) return;
+  const safeProps = sanitizeTelemetryProperties(properties);
+  if (posthogClient) {
+    posthogClient.capture(
+      eventName,
+      safeProps as Record<string, string | number | boolean | null>
+    );
+  }
+  void dispatchFirstPartyTelemetry(eventName, safeProps);
 }
 
 export function captureTelemetryError(error: unknown, context?: Readonly<Record<string, unknown>>): void {

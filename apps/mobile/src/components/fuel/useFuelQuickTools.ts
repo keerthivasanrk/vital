@@ -10,6 +10,7 @@ import {
   vitalClient,
 } from "@/src/lib/api";
 import { i18n } from "@/src/lib/i18n";
+import { trackTelemetryEvent } from "@/src/lib/telemetry";
 
 interface UseFuelQuickToolsArgs {
   readonly onRefreshFuel: (statusMessage: string) => Promise<void>;
@@ -94,6 +95,7 @@ export function useFuelQuickTools({
             added_oil_g: it.added_oil_g,
           })),
         });
+        trackTelemetryEvent("meal_saved", { surface: "fuel_voice", input_method: "voice" });
         setVoiceText("");
         setVoiceResult(null);
         setVoiceItems([]);

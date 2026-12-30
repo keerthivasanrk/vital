@@ -1,8 +1,8 @@
 import React, { useId, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { CheckCircle2, ShieldCheck } from "lucide-react-native";
+import { ShieldCheck } from "lucide-react-native";
 import { BillingRailBadge } from "@/src/components/marketplace/BillingRailBadge";
-import { Badge } from "@/src/components/ui/Badge";
+import { OfferEnrolledConfirmation } from "@/src/components/marketplace/OfferEnrolledConfirmation";
 import { Banner } from "@/src/components/ui/Banner";
 import { BottomSheet } from "@/src/components/ui/BottomSheet";
 import { Chip } from "@/src/components/ui/Chip";
@@ -18,6 +18,7 @@ import {
 } from "@/src/lib/api";
 import { formatBillingPeriod, formatOfferType } from "@/src/lib/copy";
 import { computeGst18Breakdown, formatInrFromPaise, formatNumber } from "@/src/lib/format";
+import { trackTelemetryEvent } from "@/src/lib/telemetry";
 import { SPACING, TABULAR_NUMS, TYPE } from "@/src/theme/tokens";
 
 export interface OfferPurchaseSheetProps {
@@ -74,6 +75,11 @@ function OfferPurchaseBody({
         `enr_${offer.id}_${attemptId}`
       );
       setCompleted(res);
+      trackTelemetryEvent("offer_subscribed", {
+        surface: "coach_marketplace",
+        offer_type: offer.offer_type,
+        billing_rail: offer.billing_rail,
+      });
       await onEnrolled(res);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not complete enrollment.");
@@ -84,32 +90,11 @@ function OfferPurchaseBody({
 
   if (completed) {
     return (
-      <View style={styles.section}>
-        <VitalSurface elevated style={styles.confirmedBox}>
-          <View style={styles.rowInline}>
-            <CheckCircle2 size={18} color={palette.successText} />
-            <Text style={[TYPE.bodyStrong, { color: palette.textPrimary }]}>You are enrolled</Text>
-          </View>
-          <Text style={[TYPE.secondary, { color: palette.textSecondary }]}>
-            Your health data stays private and unticked by default. Choose whether to grant Coach
-            Pass access now or later.
-          </Text>
-          <Badge
-            tone={completed.is_sandbox ? "warning" : "cyan"}
-            label={
-              completed.is_sandbox
-                ? "Sandbox Checkout Settled"
-                : `Order ${completed.checkout_descriptor.order_id}`
-            }
-          />
-        </VitalSurface>
-        <VitalButton
-          testID="post-enroll-manage-consent-btn"
-          label="Configure Coach Pass Consent"
-          onPress={() => onOpenConsentGrant(completed)}
-        />
-        <VitalButton label="Done" variant="secondary" onPress={onClose} />
-      </View>
+      <OfferEnrolledConfirmation
+        completed={completed}
+        onOpenConsentGrant={onOpenConsentGrant}
+        onClose={onClose}
+      />
     );
   }
 
@@ -223,8 +208,6 @@ export function OfferPurchaseSheet({
 
 const styles = StyleSheet.create({
   section: { gap: SPACING.md },
-  confirmedBox: { gap: SPACING.sm },
-  rowInline: { flexDirection: "row", alignItems: "center", gap: 8 },
   priceList: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   breakdown: { gap: 6 },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },

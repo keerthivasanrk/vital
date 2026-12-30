@@ -996,4 +996,82 @@ As a user deleting my account, my request tracks `scheduled_purge_at`, `step_up_
 | `user_mfa_factors` | **CREATE** | `user_id` (`FK -> users.id CASCADE`, indexed), `factor_type` (`String(24)`), `secret_encrypted` (`Text`), `backup_codes_hash_json` (`JSON`), `verified_at` (nullable), `last_used_counter` (nullable), `created_at`, `updated_at`, `uq_user_mfa_factor` (`user_id`, `factor_type`). Deleted on erasure. |
 | `user_passkeys` | **CREATE** | `user_id` (`FK -> users.id CASCADE`, indexed), `credential_id` (`String(255)`, unique), `public_key_b64` (`Text`), `sign_count` (`Integer`), `aaguid` (`String(64)`, nullable), `transports_json` (`JSON`), `device_label` (`String(80)`), `last_used_at` (nullable), `created_at`. Deleted on erasure. |
 | `auth_challenges` | **CREATE** | `user_id` (`FK -> users.id CASCADE`, nullable, indexed), `challenge_type` (`String(32)`), `challenge_hash` (`String(128)`, unique), `target_identifier` (`String(255)`, nullable), `payload_json` (`JSON`), `expires_at`, `consumed_at` (nullable), `created_at`. Deleted on erasure. |
+
+---
+
+## 11. Phase 10 Product Requirements & Architecture (`US-10.1`–`US-10.7`)
+
+**Source:** [01-psych-research.md](file:///c:/Users/keert/Documents/vital/docs/01-psych-research.md) (§14)  
+**Target Schema Revision:** Alembic `d9a3e5f1b208` (from `c4f8a2d9e607`)  
+**Feature Flags:** `telemetry_ingestion_enabled` (`True`), `wellbeing_pulse_enabled` (`True`), `staged_rollout_gate_enabled` (`True`), `locale_switcher_enabled` (`True`)  
+**Runtime Config (`VITAL_*`):** `launch_crash_free_halt_pct = 99.5` (`90.0 <= pct <= 100.0`), `api_p95_read_budget_ms = 300` (`>= 50`), `api_p95_write_budget_ms = 500` (`>= 50`), `telemetry_retention_days = 180` (`>= 1`)  
+**Policy:** Zero dark-pattern experimentation, consent-gated keyed pseudonymous telemetry without raw `user_id` or health metrics, complete DPDP export/erasure closure, `p95 < 300ms` read / `< 500ms` write budgets, `>= 99.5%` crash-free rollout halt rule, 3-locale (`en`/`hi`/`ta`) parity, EAS & app-store compliance packs, and `<= 250` lines per `.py` module.
+
+### 11.1 User Stories & Acceptance Criteria (`US-10.1` – `US-10.7`)
+
+#### `US-10.1` — Consent-Gated Pseudonymous Product Telemetry (`TelemetryEvent`)
+As a privacy-conscious user, product reliability telemetry only records non-health event metadata under a keyed non-reversible `pseudonymous_user_id` when analytics consent and `telemetry_ingestion_enabled` are active.
+- **AC:**
+  - `app/core/encryption.py` exposes deterministic `pseudonymize_user_id(user_id, *, key_material=None) -> str` via HMAC-SHA256 keyed by `field_encryption_key` (fallback `secret_key`), returning a 64-character hex digest distinct from and non-reversible to `user_id`.
+  - `telemetry_events` stores `id`, indexed `pseudonymous_user_id` (`String(64)`), indexed `event_name` (`String(80)`), `app_version` (`String(32)`), `locale` (`String(16)`), `plan_tier` (`String(24)`), nullable `duration_ms` (`Integer`), `properties_json` (`JSONVariant`), and indexed `created_at` (`DateTime(timezone=True)`).
+  - Analytics payloads exclude weight, waist, BMI, meal macros, medications, email, phone, and raw `user_id`, bounded by `telemetry_retention_days = 180`.
+
+#### `US-10.2` — Opt-In 2-Question Calm Wellbeing Pulse (`WellbeingPulse`)
+As a user, I can voluntarily share a calm 2-question check-in (`energy_score` and `calmness_score`) without guilt copy or mandatory daily friction.
+- **AC:**
+  - `wellbeing_pulses` stores `id`, indexed `pseudonymous_user_id` (`String(64)`), `energy_score` (`Integer`), `calmness_score` (`Integer`), `locale` (`String(16)`), `local_date` (`String(10)`), and indexed `created_at` (`DateTime(timezone=True)`).
+  - Feature-gated via `wellbeing_pulse_enabled` (`True` default) with zero penalty or shame nudges when skipped.
+
+#### `US-10.3` — DPDP Export & Complete Erasure Closure for Pseudonymous Analytics
+As a user exercising DPDP Act 2023 portability or erasure rights, my pseudonymous `TelemetryEvent` and `WellbeingPulse` records are included in my portable export bundle and permanently purged upon account deletion.
+- **AC:**
+  - `platform/dpdp_analytics.py` provides `export_user_analytics_sections(db, user_id)` returning `telemetry_events` and `wellbeing_pulses` matched by `pseudonymize_user_id(user_id)`, merged into `build_secondary_export_sections`.
+  - `erase_user_analytics_data(db, user_id)` deletes all `TelemetryEvent` and `WellbeingPulse` rows matching `pseudonymize_user_id(user_id)` and increments `derived_records_purged` in `delete_user_account_dpdp` without affecting other users' analytics or `release_rollouts`.
+
+#### `US-10.4` — Staged Rollout Gate & Crash-Free / Latency Halt Rule (`ReleaseRolloutRecord`)
+As a release operator, staged rollouts automatically enforce crash-free stability and latency thresholds before advancing rollout percentage.
+- **AC:**
+  - `release_rollouts` stores `id`, `version` (`String(32)`), `channel` (`String(24)`), `rollout_pct` (`Integer`), `crash_free_rate_pct` (`Float`), `p95_read_ms` (`Float`), `p95_write_ms` (`Float`), `status` (`String(24)`), `halt_reason` (`Text`, nullable), `updated_by` (`String(36)`, nullable), `created_at`, and `updated_at`, with `UniqueConstraint("version", "channel", name="uq_release_rollout_version_channel")`.
+  - Gated by `staged_rollout_gate_enabled` (`True` default), any build with `crash_free_rate_pct < launch_crash_free_halt_pct` (`99.5%`) or breached latency budgets transitions to halted with explicit `halt_reason`.
+
+#### `US-10.5` — API Performance Budgets & Load-Readiness Verification
+As an engineering team preparing for launch, read and write endpoints stay within explicit p95 latency budgets (`< 300ms` read, `< 500ms` write) enforced by validated runtime configuration.
+- **AC:**
+  - `launch_defaults.py` + `Settings` configure `api_p95_read_budget_ms = 300`, `api_p95_write_budget_ms = 500`, `launch_crash_free_halt_pct = 99.5`, and `telemetry_retention_days = 180`.
+  - `Settings` rejects invalid bounds (`launch_crash_free_halt_pct` outside `[90.0, 100.0]`, latency budgets `< 50`, or `telemetry_retention_days < 1`) in all environments and in production validation.
+
+#### `US-10.6` — 3-Locale (`en` / `hi` / `ta`) Parity & WCAG 2.2 AA 200% Scaling
+As a multilingual or accessibility-reliant user, English, Hindi, and Tamil deliver full functional parity, ethical tone compliance, and unbroken 200% font-scale layouts.
+- **AC:**
+  - `locale_switcher_enabled` (`True` default) enables runtime language switching across `en`, `hi`, and `ta` locale catalogs (`apps/mobile/src/locales/{en,hi,ta}.json`) and notification copy matrices.
+  - `scripts/ci/check_tone_copy_lint.py` passes with zero guilt, FOMO, or diet-culture strings across backend and all 3 locale files; interactive controls maintain `44x44` dp touch targets, `>= 4.5:1` contrast, and 200% font-scale reflow.
+
+#### `US-10.7` — EAS Build Profiles & App Store / Play Store Compliance Packs
+As a release manager, production EAS profiles, CI quality gates, and App Store Privacy Nutrition / Google Play Data Safety disclosures align truthfully with VITAL's codebase and DPDP posture.
+- **AC:**
+  - EAS build profiles (`preview`, `production`) exclude dev/demo providers and wire fail-closed `VITAL_*` production configs.
+  - Release readiness bundles verified CI gates (`ruff`, `lint-imports`, `pytest`, `check_security_baseline.py`, `check_tone_copy_lint.py`, `check_hygiene.py`) alongside store privacy, grievance officer, and non-diagnostic wellness declarations.
+
+---
+
+### 11.2 Phase 10 Architectural Decision Records (`ADR-041`–`ADR-043`)
+
+- **`ADR-041` (Keyed HMAC-SHA256 Pseudonymization for DPDP-Closable Analytics)**:
+  - `pseudonymize_user_id` computes a domain-separated HMAC-SHA256 hex digest using `field_encryption_key` (falling back to `secret_key` in dev/test). Analytics tables never persist raw `user_id` or health metrics, yet DPDP export and erasure deterministically locate and purge every row belonging to an erased user.
+- **`ADR-042` (Explicit Launch Budgets & Automated Staged Rollout Halt Gate)**:
+  - `launch_defaults.py` centralizes typed launch bounds (`launch_crash_free_halt_pct`, `api_p95_read_budget_ms`, `api_p95_write_budget_ms`, `telemetry_retention_days`) checked by `Settings.validate_production_safety`, paired with `ReleaseRolloutRecord` to persist channel rollout progression and deterministic halt states when crash-free `< 99.5%` or p95 latency exceeds budget.
+- **`ADR-043` (Dedicated Analytics Storage & DPDP Helper Separation)**:
+  - Separating `platform/models_analytics.py`, `platform/dpdp_analytics.py`, and `core/launch_defaults.py` preserves strict module boundaries (`import-linter` 3 contracts) and keeps every backend module below the 250-line maintainability ceiling.
+
+---
+
+### 11.3 Alembic Migration `d9a3e5f1b208` Specification
+
+**Revision:** `d9a3e5f1b208_phase10_analytics_launch_hardening.py` (`down_revision = "c4f8a2d9e607"`) — reversible DDL with zero `compare_metadata` drift.
+
+| Table | Change | Key Columns, Indexes, Constraints & DPDP Behavior |
+|---|---|---|
+| `telemetry_events` | **CREATE** | `id` (`String(36)` PK), `pseudonymous_user_id` (`String(64)`, indexed), `event_name` (`String(80)`, indexed), `app_version` (`String(32)`), `locale` (`String(16)`), `plan_tier` (`String(24)`), `duration_ms` (`Integer`, nullable), `properties_json` (`JSONVariant`), `created_at` (`DateTime(timezone=True)`, indexed). Exported & deleted on DPDP erasure via `pseudonymize_user_id(user_id)`. |
+| `wellbeing_pulses` | **CREATE** | `id` (`String(36)` PK), `pseudonymous_user_id` (`String(64)`, indexed), `energy_score` (`Integer`), `calmness_score` (`Integer`), `locale` (`String(16)`), `local_date` (`String(10)`), `created_at` (`DateTime(timezone=True)`, indexed). Exported & deleted on DPDP erasure via `pseudonymize_user_id(user_id)`. |
+| `release_rollouts` | **CREATE** | `id` (`String(36)` PK), `version` (`String(32)`), `channel` (`String(24)`), `rollout_pct` (`Integer`), `crash_free_rate_pct` (`Float`), `p95_read_ms` (`Float`), `p95_write_ms` (`Float`), `status` (`String(24)`), `halt_reason` (`Text`, nullable), `updated_by` (`String(36)`, nullable), `created_at` (`DateTime(timezone=True)`), `updated_at` (`DateTime(timezone=True)`), `UniqueConstraint("version", "channel", name="uq_release_rollout_version_channel")`. Operational release state; unaffected by user erasure. |
 ```

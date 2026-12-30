@@ -7,7 +7,10 @@ import {
   type WorkoutSessionDetailResponse,
 } from "@/src/lib/api";
 import { triggerHaptic } from "@/src/lib/haptics";
+import { trackTelemetryEvent } from "@/src/lib/telemetry";
 import {
+  buildSetPatchPayload,
+  buildShareFlexPostInput,
   type ExerciseSetDraft,
   formatPersonalRecordMetric,
   resolveInitialExerciseDraft,
@@ -95,21 +98,15 @@ export function useWorkoutPlayer(sessionId: string | undefined) {
     setBusy(true);
     setErrorMsg(null);
     try {
-      const res = await vitalClient.updateWorkoutSession(detail.id, {
-        status: "in_progress",
-        sets: [
-          {
-            exercise_id: ex.exercise_id ?? null,
-            exercise_name: ex.name,
-            set_number: draft.nextSetNumber,
-            reps: draft.reps,
-            weight_kg: draft.weightKg,
-            duration_seconds: draft.durationSeconds,
-            completed: true,
-            ...(perceivedRpe !== null ? { rpe: perceivedRpe } : {}),
-          },
-        ],
-      });
+      const res = await vitalClient.updateWorkoutSession(
+        detail.id,
+        buildSetPatchPayload({
+          exerciseId: ex.exercise_id,
+          exerciseName: ex.name,
+          draft,
+          perceivedRpe,
+        })
+      );
       const newSetPrs = res.new_prs ?? [];
       if (newSetPrs.length > 0) {
         setEarnedPrs((prev) => [...prev, ...newSetPrs]);
@@ -178,6 +175,10 @@ export function useWorkoutPlayer(sessionId: string | undefined) {
         ...(perceivedRpe !== null ? { perceived_rpe: perceivedRpe } : {}),
         ...(sessionNotes.trim() ? { session_notes: sessionNotes.trim() } : {}),
       });
+      trackTelemetryEvent("workout_completed", {
+        surface: "workout_player",
+        modality: detail.training_style,
+      });
       const finishPrs = res.new_prs ?? [];
       if (finishPrs.length > 0) setEarnedPrs((prev) => [...prev, ...finishPrs]);
       triggerHaptic(finishPrs.length > 0 || earnedPrs.length > 0 ? "levelUp" : "success");
@@ -197,16 +198,13 @@ export function useWorkoutPlayer(sessionId: string | undefined) {
     setErrorMsg(null);
     try {
       const completedCount = detail.sets.filter((s) => s.completed).length;
-      await vitalClient.createPost({
-        post_type: "flex",
-        caption: `Completed ${detail.title} (${completedCount} sets).`,
-        visibility: "friends",
-        achievement_card: {
+      await vitalClient.createPost(
+        buildShareFlexPostInput({
           title: detail.title,
-          metric: `${completedCount} sets · ${earnedPrs.length} PR(s)`,
-          template: "aura_train",
-        },
-      });
+          completedCount,
+          earnedPrsCount: earnedPrs.length,
+        })
+      );
       setFinishSummaryOpen(false);
       setStatusMsg("Shared Flex Card with your Chasers on Pulse.");
     } catch (err) {
@@ -217,34 +215,14 @@ export function useWorkoutPlayer(sessionId: string | undefined) {
   }
 
   return {
-    detail,
-    drafts,
-    loading,
-    busy,
-    errorMsg,
-    statusMsg,
-    restRemainingSec: rest.restRemainingSec,
-    restTotalSec: rest.restTotalSec,
-    restRunning: rest.restRunning,
-    setRestRunning: rest.setRestRunning,
-    addRestSeconds: rest.addRestSeconds,
-    skipRestTimer: rest.skipRestTimer,
-    supersetMode,
-    toggleSupersetMode: () => setSupersetMode((prev) => !prev),
-    perceivedRpe,
-    setPerceivedRpe,
-    sessionNotes,
-    setSessionNotes,
-    earnedPrs,
-    finishSummaryOpen,
-    setFinishSummaryOpen,
-    sharingFlex,
-    loadSession,
-    adjustDraft,
-    completeSet,
-    applyProgression,
-    swapExercise,
-    finishWorkout,
-    shareFlexCard,
+    detail, drafts, loading, busy, errorMsg, statusMsg,
+    restRemainingSec: rest.restRemainingSec, restTotalSec: rest.restTotalSec,
+    restRunning: rest.restRunning, setRestRunning: rest.setRestRunning,
+    addRestSeconds: rest.addRestSeconds, skipRestTimer: rest.skipRestTimer,
+    supersetMode, toggleSupersetMode: () => setSupersetMode((prev) => !prev),
+    perceivedRpe, setPerceivedRpe, sessionNotes, setSessionNotes,
+    earnedPrs, finishSummaryOpen, setFinishSummaryOpen, sharingFlex,
+    loadSession, adjustDraft, completeSet, applyProgression, swapExercise,
+    finishWorkout, shareFlexCard,
   };
 }

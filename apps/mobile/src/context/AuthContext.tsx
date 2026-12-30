@@ -9,6 +9,7 @@ import {
 } from "@/src/lib/api";
 import { vitalQueryClient } from "@/src/lib/queryClient";
 import { setTelemetryConsent } from "@/src/lib/telemetry";
+import { syncTelemetryConsentFromServer } from "@/src/lib/telemetryConsentSync";
 
 const KEY_REFRESH = "vital_refresh_token";
 const KEY_BASE_URL = "vital_api_base_url";
@@ -69,6 +70,7 @@ export function AuthProvider({ children }: { readonly children: React.ReactNode 
     const profile = await vitalClient.getMe();
     setMe(profile);
     setNeedsSetup(forceNeedsSetup ?? !profile.onboarding_completed);
+    await syncTelemetryConsentFromServer();
   }
 
   useEffect(() => {
@@ -124,6 +126,7 @@ export function AuthProvider({ children }: { readonly children: React.ReactNode 
   async function refreshMe(): Promise<void> {
     const profile = await vitalClient.getMe();
     setMe(profile);
+    await syncTelemetryConsentFromServer();
   }
 
   async function signIn(
@@ -212,26 +215,18 @@ export function AuthProvider({ children }: { readonly children: React.ReactNode 
   return (
     <AuthContext.Provider
       value={{
-        token,
-        userId,
-        me,
-        displayName: me?.display_name || "Athlete",
-        needsSetup,
-        hydrating,
-        apiBaseUrl,
-        signIn,
-        completeMfaSignIn,
-        signInWithOtp,
-        register,
-        refreshMe,
-        completeSetup,
-        signOut,
-        setApiBaseUrl,
+        token, userId, me, displayName: me?.display_name || "Athlete",
+        needsSetup, hydrating, apiBaseUrl, signIn, completeMfaSignIn,
+        signInWithOtp, register, refreshMe, completeSetup, signOut, setApiBaseUrl,
       }}
     >
       {children}
     </AuthContext.Provider>
   );
+}
+
+export function useOptionalAuth(): AuthState | null {
+  return useContext(AuthContext);
 }
 
 export function useAuth(): AuthState {

@@ -15,7 +15,8 @@
     "inbox": "Inbox",
     "vita": "VITA",
     "pulse": "Pulse",
-    "you": "You"
+    "you": "You",
+    "openVitaCoach": "Open VITA AI Coach"
   },
   "missions": {
     "upcoming": "Upcoming",
@@ -171,7 +172,18 @@
     "momentumDignity": "Planned recovery days count at 100% Momentum and protect your Rhythm without shame.",
     "recentSessions": "Recent Recovery Sessions",
     "emptySleep": "Log last night's sleep to start tracking your AASM 7–9 h consistency.",
-    "emptySessions": "Try a guided breathwork or mobility reset above."
+    "emptySessions": "Try a guided breathwork or mobility reset above.",
+    "wellbeingPulseTitle": "Calm Wellbeing Pulse",
+    "wellbeingPulseSubtitle": "Optional 2-question reflection on energy and calm. Non-diagnostic; shared only with analytics consent.",
+    "wellbeingEnergyLabel": "Energy today (1 = Low, 5 = High)",
+    "wellbeingCalmnessLabel": "Calmness today (1 = Tense, 5 = Calm)",
+    "wellbeingScoreHint": "Selected {{score}} of 5",
+    "wellbeingSubmit": "Save Calm Check-In",
+    "wellbeingSaved": "Thank you for checking in. Your calm reflection is saved.",
+    "wellbeingConsentNotice": "Reflected privately for you. Optional analytics sharing is off in your DPDP Privacy Ledger.",
+    "wellbeingSavedLocal": "Calm reflection noted locally for today.",
+    "wellbeingOfflineError": "Could not reach the server right now. Your reflection stays private on this device.",
+    "wellbeingFooterDisclaimer": "Non-diagnostic adult 18+ recovery guidance anchored to AASM & ACSM references."
   },
   "train": {
     "title": "TRAIN · Personal Engine",
@@ -207,11 +219,6 @@
     "readinessAdjusted": "Readiness Adjusted",
     "recoverAlertTitle": "Recovery Band Notice",
     "recoverAlertBody": "Morning readiness is in the Recover band. Consider switching to Express Home or adjusting volume."
-  },
-  "auth": {
-    "dpdpConsentTitle": "DPDP Health-Data Consent (Required)",
-    "signIn": "Sign In",
-    "createAccount": "Create Account"
   },
   "welcome": {
     "brandTag": "VITAL · AURA",
@@ -355,10 +362,17 @@
     "typing": "Typing...",
     "requestPendingNotice": "Accept this message request above before replying.",
     "muteThread": "Mute conversation",
-    "unmuteThread": "Unmute conversation"
+    "unmuteThread": "Unmute conversation",
+    "allChats": "All Chats",
+    "emptyRequestsTitle": "No pending message requests",
+    "emptyMessagesTitle": "No messages yet"
   },
   "you": {
     "showcaseTab": "Showcase",
+    "postsTab": "Posts",
+    "achievementsTab": "Achievements",
+    "workoutsTab": "Workouts",
+    "progressTab": "Progress",
     "qrShareTitle": "Profile QR & Invite",
     "createInviteLink": "Create Invite Link",
     "shareProfile": "Share Profile",
@@ -569,6 +583,9 @@
     "biometricToggleSubtitle": "Require Face ID, Touch ID, or device fingerprint before opening sensitive tools."
   },
   "auth": {
+    "dpdpConsentTitle": "DPDP Health-Data Consent (Required)",
+    "signIn": "Sign In",
+    "createAccount": "Create Account",
     "useOtpSignIn": "Sign in with one-time code (Email / Phone)",
     "mfaTitle": "Two-Factor Verification",
     "mfaSubtitle": "Enter the 6-digit code from your authenticator app or a single-use backup code.",
@@ -592,5 +609,27 @@
     "securityCentreSubtitle": "TOTP authenticator, backup codes, FIDO2 passkeys & biometric lock",
     "privacyLedgerTitle": "DPDP Consent Ledger & Privacy Controls",
     "privacyLedgerSubtitle": "Manage all 7 consents, JSON/CSV file export & cooling-off deletion"
+  },
+  "accountAppearance": {
+    "sectionTitle": "APPEARANCE & ACCESSIBILITY",
+    "themeTitle": "Theme",
+    "languageTitle": "Language",
+    "languageSubtitle": "Choose your preferred app language",
+    "reducedMotionTitle": "Reduced Motion",
+    "reducedMotionSubtitle": "Minimize non-essential transitions",
+    "hapticsTitle": "Haptics Feedback",
+    "hapticsSubtitle": "Tactile responses on taps and completed missions",
+    "noNumbersTitle": "No-Numbers Mode",
+    "noNumbersSubtitle": "Hide numeric calorie and weight targets across Aura",
+    "hideWeightTrendsTitle": "Hide Weight Trends",
+    "hideWeightTrendsSubtitle": "Keep body-weight history charts hidden"
+  },
+  "today": {
+    "greetingMorning": "Good morning",
+    "greetingAfternoon": "Good afternoon",
+    "greetingEvening": "Good evening",
+    "restSubtitle": "Planned recovery protects consistency.",
+    "steadySubtitle": "Steadiness builds over time.",
+    "accountCentreTitle": "Account Centre"
   }
 }

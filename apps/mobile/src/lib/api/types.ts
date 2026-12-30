@@ -14,3 +14,4 @@ export * from "@/src/lib/api/notificationsPhase7Types";
 export * from "@/src/lib/api/membershipsPhase8Types";
 export * from "@/src/lib/api/marketplacePhase8Types";
 export * from "@/src/lib/api/securityPhase9Types";
+export * from "@/src/lib/api/telemetryPhase10Types";

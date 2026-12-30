@@ -1,8 +1,10 @@
 import { VitalPhase8ClientBase } from "@/src/lib/api/phase8ClientBase";
 import { createSecurityPhase9Methods } from "@/src/lib/api/securityPhase9";
+import { createTelemetryPhase10Methods } from "@/src/lib/api/telemetryPhase10";
 
 export class VitalPhase9ClientBase extends VitalPhase8ClientBase {
   protected readonly securityPhase9 = createSecurityPhase9Methods(this.transport);
+  protected readonly telemetryPhase10 = createTelemetryPhase10Methods(this.transport);
 
   loginWithMfa = this.securityPhase9.loginWithMfa;
   verifyMfaLogin = this.securityPhase9.verifyMfaLogin;
@@ -34,4 +36,8 @@ export class VitalPhase9ClientBase extends VitalPhase8ClientBase {
   cancelScheduledDeletion = this.securityPhase9.cancelScheduledDeletion;
   getAccountDeletionStatus = this.securityPhase9.getAccountDeletionStatus;
   deleteMyAccount = this.securityPhase9.deleteMyAccount;
+
+  getTelemetryConsentStatus = this.telemetryPhase10.getTelemetryConsentStatus;
+  ingestTelemetryEvent = this.telemetryPhase10.ingestTelemetryEvent;
+  submitWellbeingPulse = this.telemetryPhase10.submitWellbeingPulse;
 }

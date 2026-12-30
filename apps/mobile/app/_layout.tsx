@@ -23,6 +23,7 @@ import { BiometricLockGate } from "@/src/components/auth/BiometricLockGate";
 import { OnboardingFlow } from "@/src/components/auth/OnboardingFlow";
 import { ToastProvider } from "@/src/components/ui/Toast";
 import { AuthProvider, useAuth } from "@/src/context/AuthContext";
+import { LocaleProvider, useLocale } from "@/src/context/LocaleContext";
 import { ThemeProvider, useTheme } from "@/src/context/ThemeContext";
 import { vitalQueryClient } from "@/src/lib/queryClient";
 import { initTelemetry } from "@/src/lib/telemetry";
@@ -39,6 +40,7 @@ function UnauthenticatedGate() {
 function RootNavigator({ fontsReady }: { readonly fontsReady: boolean }) {
   const { token, needsSetup, hydrating, completeSetup } = useAuth();
   const { palette } = useTheme();
+  const { t } = useLocale();
 
   if (hydrating || !fontsReady) {
     return (
@@ -83,24 +85,24 @@ function RootNavigator({ fontsReady }: { readonly fontsReady: boolean }) {
             <Stack.Screen name="welcome" options={{ headerShown: false }} />
             <Stack.Screen name="onboarding" options={{ headerShown: false }} />
             <Stack.Screen name="scientific-references" options={{ headerShown: false }} />
-            <Stack.Screen name="fuel/index" options={{ title: "FUEL · Nutrition" }} />
-            <Stack.Screen name="fuel/nutrients" options={{ title: "FUEL · 24 Nutrients" }} />
-            <Stack.Screen name="fuel/plan" options={{ title: "FUEL · Meal Plan" }} />
+            <Stack.Screen name="fuel/index" options={{ title: t("fuel.title") }} />
+            <Stack.Screen name="fuel/nutrients" options={{ title: t("fuel.nutrients24Title") }} />
+            <Stack.Screen name="fuel/plan" options={{ title: t("fuel.weeklyPlanTitle") }} />
             <Stack.Screen name="fuel/meal/[id]" options={{ title: "FUEL · Meal Detail" }} />
-            <Stack.Screen name="flow" options={{ title: "FLOW · Hydration" }} />
-            <Stack.Screen name="rest" options={{ title: "REST · Sleep & Recovery" }} />
-            <Stack.Screen name="train/index" options={{ title: "TRAIN · Fitness Engine" }} />
-            <Stack.Screen name="train/library" options={{ title: "TRAIN · Exercise Library" }} />
+            <Stack.Screen name="flow" options={{ title: t("flow.title") }} />
+            <Stack.Screen name="rest" options={{ title: t("rest.title") }} />
+            <Stack.Screen name="train/index" options={{ title: t("train.title") }} />
+            <Stack.Screen name="train/library" options={{ title: t("train.exerciseLibrary") }} />
             <Stack.Screen name="train/exercise/[id]" options={{ title: "TRAIN · Exercise Guide" }} />
             <Stack.Screen name="train/workout/[id]" options={{ title: "TRAIN · Workout Player" }} />
-            <Stack.Screen name="battles" options={{ title: "Battles & Trophies" }} />
+            <Stack.Screen name="battles" options={{ title: t("battles.title") }} />
             <Stack.Screen name="trophies" options={{ headerShown: false }} />
             <Stack.Screen name="flex-card" options={{ headerShown: false }} />
             <Stack.Screen name="notifications" options={{ headerShown: false }} />
             <Stack.Screen name="widgets-preview" options={{ headerShown: false }} />
             <Stack.Screen name="crews/index" options={{ headerShown: false }} />
             <Stack.Screen name="moderation-status" options={{ headerShown: false }} />
-            <Stack.Screen name="account-centre" options={{ title: "Account Centre" }} />
+            <Stack.Screen name="account-centre" options={{ title: t("today.accountCentreTitle") }} />
             <Stack.Screen name="privacy-ledger" options={{ headerShown: false }} />
             <Stack.Screen name="security-centre" options={{ headerShown: false }} />
             <Stack.Screen name="plans" options={{ headerShown: false }} />
@@ -110,7 +112,7 @@ function RootNavigator({ fontsReady }: { readonly fontsReady: boolean }) {
             <Stack.Screen name="social-profile" options={{ title: "Athlete Profile" }} />
             <Stack.Screen
               name="vita/index"
-              options={{ presentation: "modal", title: "VITA · Health Intelligence" }}
+              options={{ presentation: "modal", title: t("vita.title") }}
             />
             <Stack.Screen
               name="vita/memory"
@@ -150,11 +152,13 @@ export default function RootLayout() {
       <QueryClientProvider client={vitalQueryClient}>
         <ThemeProvider>
           <AuthProvider>
-            <BottomSheetModalProvider>
-              <ToastProvider>
-                <RootNavigator fontsReady={fontsReady} />
-              </ToastProvider>
-            </BottomSheetModalProvider>
+            <LocaleProvider>
+              <BottomSheetModalProvider>
+                <ToastProvider>
+                  <RootNavigator fontsReady={fontsReady} />
+                </ToastProvider>
+              </BottomSheetModalProvider>
+            </LocaleProvider>
           </AuthProvider>
         </ThemeProvider>
       </QueryClientProvider>

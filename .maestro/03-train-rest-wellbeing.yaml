@@ -1,0 +1,57 @@
+appId: com.vital.health
+name: "03 - TRAIN Engine, Exercise Library, REST Readiness and Calm Wellbeing Pulse"
+tags:
+  - phase10
+  - train
+  - rest
+---
+- launchApp
+- assertVisible:
+    id: "today-scroll-view"
+- scrollUntilVisible:
+    element:
+      id: "summary-train-card"
+    direction: DOWN
+- tapOn: "Open TRAIN fitness engine"
+- assertVisible:
+    id: "modality-chip-calisthenics"
+- tapOn:
+    id: "modality-chip-calisthenics"
+- tapOn:
+    id: "train-link-library"
+- assertVisible:
+    id: "library-search-input"
+- assertVisible:
+    id: "library-flash-list"
+- back
+- back
+- scrollUntilVisible:
+    element:
+      id: "summary-rest-card"
+    direction: DOWN
+- tapOn: "Open REST sleep and readiness"
+- assertVisible:
+    id: "rest-readiness-ring"
+- tapOn:
+    id: "rest-open-readiness-btn"
+- assertVisible:
+    id: "submit-readiness-btn"
+- tapOn:
+    id: "submit-readiness-btn"
+- assertVisible:
+    id: "rest-planned-day-btn"
+- scrollUntilVisible:
+    element:
+      id: "wellbeing-pulse-card"
+    direction: DOWN
+- tapOn:
+    id: "wellbeing-energy-4"
+- tapOn:
+    id: "wellbeing-calmness-5"
+- tapOn:
+    id: "wellbeing-pulse-submit-btn"
+- assertVisible:
+    id: "wellbeing-pulse-feedback"
+- back
+- assertVisible:
+    id: "today-scroll-view"

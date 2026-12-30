@@ -16,6 +16,7 @@ from app.modules.nutrition.models import (
     SupplementAndFastingLog,
     UserUtensilPreset,
 )
+from app.modules.platform.dpdp_analytics import export_user_analytics_sections
 from app.modules.platform.dpdp_export_coach import build_coach_and_preferences_export_sections
 from app.modules.platform.dpdp_export_fitness import build_fitness_recovery_export_sections
 from app.modules.platform.dpdp_export_gamification import (
@@ -206,4 +207,5 @@ def build_secondary_export_sections(db: Session, user_id: str) -> dict[str, Any]
         **build_social_export_sections(db, user_id),
         **build_gamification_and_notifications_export_sections(db, user_id),
         **build_marketplace_and_billing_export_sections(db, user_id),
+        **export_user_analytics_sections(db, user_id),
     }

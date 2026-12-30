@@ -1,0 +1,83 @@
+appId: com.vital.health
+name: "05 - Account Centre Locale Switch, DPDP Privacy Ledger, Security Centre and Coach Marketplace"
+tags:
+  - phase10
+  - privacy
+  - i18n
+  - marketplace
+---
+- launchApp
+- assertVisible:
+    id: "today-settings-btn"
+- tapOn:
+    id: "today-settings-btn"
+- assertVisible:
+    id: "account-language-selector"
+- tapOn:
+    id: "language-option-hi"
+- tapOn:
+    id: "language-option-ta"
+- tapOn:
+    id: "language-option-en"
+- scrollUntilVisible:
+    element:
+      id: "account-plans-row"
+    direction: DOWN
+- tapOn:
+    id: "account-plans-row"
+- assertVisible:
+    id: "plans-free-core-card"
+- assertVisible:
+    id: "plans-student-toggle"
+- assertVisible:
+    id: "plan-card-free"
+- tapOn:
+    id: "plans-coaches-link-btn"
+- assertVisible:
+    id: "coaches-search-input"
+- assertVisible:
+    id: "coaches-flash-list"
+- tapOn:
+    id: "coaches-back-btn"
+- tapOn:
+    id: "plans-back-btn"
+- scrollUntilVisible:
+    element:
+      id: "account-privacy-ledger-row"
+    direction: DOWN
+- tapOn:
+    id: "account-privacy-ledger-row"
+- assertVisible:
+    id: "dpdp-consents-section"
+- tapOn:
+    id: "consent-toggle-analytics_telemetry"
+- scrollUntilVisible:
+    element:
+      id: "dpdp-export-card"
+    direction: DOWN
+- assertVisible:
+    id: "privacy-export-generate-btn"
+- scrollUntilVisible:
+    element:
+      id: "dpdp-deletion-card"
+    direction: DOWN
+- tapOn:
+    id: "privacy-ledger-security-link"
+- assertVisible:
+    id: "totp-status-card"
+- assertVisible:
+    id: "open-totp-setup-btn"
+- scrollUntilVisible:
+    element:
+      id: "sessions-list-section"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "passkeys-biometric-panel"
+    direction: DOWN
+- assertVisible:
+    id: "biometric-lock-toggle"
+- tapOn:
+    id: "security-centre-back-btn"
+- tapOn:
+    id: "privacy-ledger-back-btn"
