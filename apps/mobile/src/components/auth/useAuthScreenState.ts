@@ -1,25 +1,20 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AuthChallengeState } from "@/src/components/auth/AuthChallengePanel";
 import { calculateExactAge, MINIMUM_ADULT_AGE } from "@/src/components/auth/ageGate";
 import { useAuth } from "@/src/context/AuthContext";
 import { vitalClient } from "@/src/lib/api";
+import { detectDefaultApiBase } from "@/src/lib/api/baseUrlResolver";
 
 export function useAuthScreenState() {
   const {
-    token,
-    needsSetup,
-    apiBaseUrl,
-    signIn,
-    completeMfaSignIn,
-    signInWithOtp,
-    register,
-    completeSetup,
-    setApiBaseUrl,
+    token, needsSetup, apiBaseUrl, signIn, completeMfaSignIn,
+    signInWithOtp, register, completeSetup, setApiBaseUrl,
   } = useAuth();
 
   const [mode, setMode] = useState<"register" | "login">("register");
   const [showDevServer, setShowDevServer] = useState(false);
-  const [serverUrl, setServerUrl] = useState(apiBaseUrl);
+  const [serverUrl, setServerUrlState] = useState(apiBaseUrl);
+  const hasEditedServerUrlRef = useRef(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -30,6 +25,22 @@ export function useAuthScreenState() {
   const [challengeCode, setChallengeCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!hasEditedServerUrlRef.current) setServerUrlState(apiBaseUrl);
+  }, [apiBaseUrl]);
+
+  function setServerUrl(val: string): void {
+    hasEditedServerUrlRef.current = true;
+    setServerUrlState(val);
+  }
+
+  async function resetServerUrl(): Promise<void> {
+    const detected = detectDefaultApiBase();
+    hasEditedServerUrlRef.current = false;
+    setServerUrlState(detected);
+    await setApiBaseUrl(detected);
+  }
 
   function changeMode(next: "register" | "login"): void {
     setError(null);
@@ -75,9 +86,7 @@ export function useAuthScreenState() {
   }
 
   function updateOtpIdentifier(val: string): void {
-    setChallengeState((prev) =>
-      prev?.kind === "otp" ? { ...prev, identifier: val } : prev
-    );
+    setChallengeState((prev) => (prev?.kind === "otp" ? { ...prev, identifier: val } : prev));
   }
 
   async function handleAuth(): Promise<void> {
@@ -121,11 +130,7 @@ export function useAuthScreenState() {
         const res = await signIn(email.trim(), password, serverUrl);
         if (res.mfaRequired) {
           setChallengeCode("");
-          setChallengeState({
-            kind: "mfa",
-            mfaChallengeToken: res.mfaChallengeToken,
-            factors: res.factors,
-          });
+          setChallengeState({ kind: "mfa", mfaChallengeToken: res.mfaChallengeToken, factors: res.factors });
         }
       }
     } catch (err) {
@@ -175,7 +180,7 @@ export function useAuthScreenState() {
     setError(null);
     setLoading(true);
     try {
-      if (serverUrl.trim()) await setApiBaseUrl(serverUrl);
+      if (serverUrl.trim()) await setApiBaseUrl(serverUrl, false);
       const res = await vitalClient.requestOtpChallenge({
         channel: challengeState.channel,
         identifier,
@@ -220,7 +225,7 @@ export function useAuthScreenState() {
 
   return {
     token, needsSetup, completeSetup, mode, changeMode, showDevServer, setShowDevServer,
-    serverUrl, setServerUrl, email, setEmail, password, setPassword, displayName,
+    serverUrl, setServerUrl, resetServerUrl, email, setEmail, password, setPassword, displayName,
     setDisplayName, dob, setDob, dpdpConsent, setDpdpConsent, ageBlocked, setAgeBlocked,
     challengeState, challengeCode, setChallengeCode, loading, error, startOtpMode,
     cancelChallenge, selectOtpChannel, updateOtpIdentifier, handleAuth, handleMfaSubmit,

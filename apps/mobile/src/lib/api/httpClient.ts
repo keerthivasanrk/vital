@@ -1,50 +1,15 @@
-import Constants from "expo-constants";
 import createClient, { type Client } from "openapi-fetch";
-import { NativeModules } from "react-native";
 import type { paths } from "@/src/lib/api-generated";
-import {
-  parseApiErrorResponse,
-  VitalApiError,
-} from "@/src/lib/api/errors";
+import { detectDefaultApiBase, toRootOrigin } from "@/src/lib/api/baseUrlResolver";
+import { parseApiErrorResponse, VitalApiError } from "@/src/lib/api/errors";
 import type { TokenPair } from "@/src/lib/api/types";
 
+export { detectDefaultApiBase };
 export const REQUEST_TIMEOUT_MS = 15_000;
 
 export interface AuthLifecycleHandlers {
   readonly onTokensUpdated?: (pair: TokenPair) => Promise<void> | void;
   readonly onAuthCleared?: () => Promise<void> | void;
-}
-
-export function detectDefaultApiBase(): string {
-  const envUrl =
-    process.env.EXPO_PUBLIC_API_BASE_URL ?? process.env.EXPO_PUBLIC_VITAL_API_URL;
-  if (envUrl && envUrl.trim().length > 0) {
-    return envUrl.trim().replace(/\/+$/, "");
-  }
-
-  // Derive dev bundler host dynamically from Expo runtime (never hardcode LAN IPs)
-  const hostUri = Constants.expoConfig?.hostUri;
-  if (hostUri) {
-    const host = hostUri.split(":")[0];
-    if (host) {
-      return `http://${host}:8000/api/v1`;
-    }
-  }
-
-  const scriptURL: string | undefined =
-    (NativeModules as { SourceCode?: { scriptURL?: string } } | undefined)?.SourceCode?.scriptURL;
-  if (scriptURL) {
-    const match = scriptURL.match(/^https?:\/\/([^/:]+)(?::\d+)?/);
-    if (match?.[1]) {
-      return `http://${match[1]}:8000/api/v1`;
-    }
-  }
-
-  return "http://localhost:8000/api/v1";
-}
-
-function toRootOrigin(baseUrl: string): string {
-  return baseUrl.replace(/\/api\/v1\/?$/, "");
 }
 
 function isAbortError(error: unknown): boolean {
@@ -129,18 +94,23 @@ export class VitalHttpTransport {
         signal: controller.signal,
       });
     } catch (error) {
+      const origin = toRootOrigin(this.baseUrl);
       if (isAbortError(error)) {
         throw new VitalApiError({
           status: 408,
           title: "Request Timed Out",
-          detail: "The server took too long to respond. Please retry.",
+          detail: `Timed out reaching ${origin} after ${REQUEST_TIMEOUT_MS / 1000}s. Check Wi-Fi and API server settings.`,
           isTimeout: true,
         });
       }
+      const rawMsg =
+        error instanceof Error && error.message.trim()
+          ? error.message.trim()
+          : "Network request failed";
       throw new VitalApiError({
         status: 0,
         title: "Network Unavailable",
-        detail: error instanceof Error ? error.message : "Network request failed.",
+        detail: `Failed to reach ${origin} — ${rawMsg}. Check Wi-Fi and API server settings.`,
         isNetworkError: true,
       });
     } finally {
@@ -150,12 +120,9 @@ export class VitalHttpTransport {
   }
 
   private async refreshSingleFlight(): Promise<TokenPair | null> {
-    if (!this.refreshTokenValue) {
-      return null;
-    }
-    if (this.inflightRefresh) {
-      return this.inflightRefresh;
-    }
+    if (!this.refreshTokenValue) return null;
+    if (this.inflightRefresh) return this.inflightRefresh;
+
     const activeRefresh = this.refreshTokenValue;
     this.inflightRefresh = (async () => {
       try {
@@ -164,9 +131,7 @@ export class VitalHttpTransport {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ refresh_token: activeRefresh }),
         });
-        if (!res.ok) {
-          return null;
-        }
+        if (!res.ok) return null;
         const pair = (await res.json()) as TokenPair;
         this.token = pair.access_token;
         this.refreshTokenValue = pair.refresh_token;
@@ -241,18 +206,12 @@ export class VitalHttpTransport {
       throw parseApiErrorResponse(res.status, text, res.headers.get("X-Request-Id"));
     }
 
-    if (res.status === 204) {
-      return undefined as T;
-    }
+    if (res.status === 204) return undefined as T;
     return (await res.json()) as T;
   }
 
   async requestOpenApi<T>(
-    promise: Promise<{
-      data?: T;
-      error?: unknown;
-      response: Response;
-    }>
+    promise: Promise<{ data?: T; error?: unknown; response: Response }>
   ): Promise<T> {
     const { data, error, response } = await promise;
     if (!response.ok) {
@@ -262,11 +221,7 @@ export class VitalHttpTransport {
           : error !== undefined
             ? JSON.stringify(error)
             : await response.text().catch(() => "");
-      throw parseApiErrorResponse(
-        response.status,
-        rawText,
-        response.headers.get("X-Request-Id")
-      );
+      throw parseApiErrorResponse(response.status, rawText, response.headers.get("X-Request-Id"));
     }
     return data as T;
   }

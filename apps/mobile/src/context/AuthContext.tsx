@@ -1,12 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import * as SecureStore from "expo-secure-store";
-import {
-  type LoginOrMfaResponse,
-  type MfaChallengeResponse,
-  type TokenPair,
-  type UserMe,
-  vitalClient,
-} from "@/src/lib/api";
+import { type LoginOrMfaResponse, type MfaChallengeResponse, type TokenPair, type UserMe, vitalClient } from "@/src/lib/api";
+import { detectDefaultApiBase, shouldDiscardStaleSavedBaseUrl } from "@/src/lib/api/baseUrlResolver";
 import { vitalQueryClient } from "@/src/lib/queryClient";
 import { setTelemetryConsent } from "@/src/lib/telemetry";
 import { syncTelemetryConsentFromServer } from "@/src/lib/telemetryConsentSync";
@@ -24,6 +19,17 @@ export type SignInResult =
 
 function isMfaChallengeResponse(res: LoginOrMfaResponse): res is MfaChallengeResponse {
   return "mfa_required" in res && res.mfa_required === true;
+}
+
+async function syncPersistedBaseUrl(resolvedUrl: string): Promise<void> {
+  const normalized = resolvedUrl.trim().replace(/\/+$/, "");
+  if (!normalized) return;
+  const defaultNormalized = detectDefaultApiBase().trim().replace(/\/+$/, "");
+  if (normalized === defaultNormalized) {
+    await SecureStore.deleteItemAsync(KEY_BASE_URL).catch(() => {});
+    return;
+  }
+  await SecureStore.setItemAsync(KEY_BASE_URL, normalized).catch(() => {});
 }
 
 interface AuthState {
@@ -48,7 +54,7 @@ interface AuthState {
   readonly refreshMe: () => Promise<void>;
   readonly completeSetup: () => void;
   readonly signOut: () => Promise<void>;
-  readonly setApiBaseUrl: (url: string) => Promise<void>;
+  readonly setApiBaseUrl: (url: string, persist?: boolean) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -71,6 +77,7 @@ export function AuthProvider({ children }: { readonly children: React.ReactNode 
     setMe(profile);
     setNeedsSetup(forceNeedsSetup ?? !profile.onboarding_completed);
     await syncTelemetryConsentFromServer();
+    await syncPersistedBaseUrl(vitalClient.getBaseUrl());
   }
 
   useEffect(() => {
@@ -95,11 +102,17 @@ export function AuthProvider({ children }: { readonly children: React.ReactNode 
   useEffect(() => {
     (async () => {
       try {
+        const liveDefault = detectDefaultApiBase();
         const savedBase = await SecureStore.getItemAsync(KEY_BASE_URL);
-        if (savedBase) {
-          vitalClient.setBaseUrl(savedBase);
-          setApiBaseState(vitalClient.getBaseUrl());
+        const trimmedSaved = savedBase?.trim() ?? "";
+        if (trimmedSaved && !shouldDiscardStaleSavedBaseUrl(trimmedSaved, liveDefault)) {
+          vitalClient.setBaseUrl(trimmedSaved);
+        } else {
+          if (savedBase !== null) await SecureStore.deleteItemAsync(KEY_BASE_URL).catch(() => {});
+          vitalClient.setBaseUrl(liveDefault);
         }
+        setApiBaseState(vitalClient.getBaseUrl());
+
         const savedRefresh = await SecureStore.getItemAsync(KEY_REFRESH);
         if (savedRefresh) {
           const pair = await vitalClient.refreshToken(savedRefresh);
@@ -116,11 +129,11 @@ export function AuthProvider({ children }: { readonly children: React.ReactNode 
     })();
   }, []);
 
-  async function setApiBaseUrl(url: string): Promise<void> {
+  async function setApiBaseUrl(url: string, persist = true): Promise<void> {
     vitalClient.setBaseUrl(url);
     const resolved = vitalClient.getBaseUrl();
     setApiBaseState(resolved);
-    await SecureStore.setItemAsync(KEY_BASE_URL, resolved).catch(() => {});
+    if (persist) await syncPersistedBaseUrl(resolved);
   }
 
   async function refreshMe(): Promise<void> {
@@ -129,42 +142,24 @@ export function AuthProvider({ children }: { readonly children: React.ReactNode 
     await syncTelemetryConsentFromServer();
   }
 
-  async function signIn(
-    email: string,
-    password: string,
-    baseUrl?: string
-  ): Promise<SignInResult> {
-    if (baseUrl) await setApiBaseUrl(baseUrl);
+  async function signIn(email: string, password: string, baseUrl?: string): Promise<SignInResult> {
+    if (baseUrl?.trim()) await setApiBaseUrl(baseUrl, false);
     const res = await vitalClient.loginWithMfa({ email, password });
     if (isMfaChallengeResponse(res)) {
-      return {
-        mfaRequired: true,
-        mfaChallengeToken: res.mfa_challenge_token,
-        factors: res.factors,
-      };
+      return { mfaRequired: true, mfaChallengeToken: res.mfa_challenge_token, factors: res.factors };
     }
     await applyTokenPair(res);
     return { mfaRequired: false };
   }
 
   async function completeMfaSignIn(mfaChallengeToken: string, code: string): Promise<void> {
-    const pair = await vitalClient.verifyMfaLogin({
-      mfa_challenge_token: mfaChallengeToken,
-      code: code.trim(),
-    });
+    const pair = await vitalClient.verifyMfaLogin({ mfa_challenge_token: mfaChallengeToken, code: code.trim() });
     await applyTokenPair(pair);
   }
 
-  async function signInWithOtp(
-    challengeId: string,
-    code: string,
-    baseUrl?: string
-  ): Promise<void> {
-    if (baseUrl) await setApiBaseUrl(baseUrl);
-    const res = await vitalClient.verifyOtpChallenge({
-      challenge_id: challengeId,
-      code: code.trim(),
-    });
+  async function signInWithOtp(challengeId: string, code: string, baseUrl?: string): Promise<void> {
+    if (baseUrl?.trim()) await setApiBaseUrl(baseUrl, false);
+    const res = await vitalClient.verifyOtpChallenge({ challenge_id: challengeId, code: code.trim() });
     if (!("access_token" in res) || typeof res.access_token !== "string") {
       throw new Error("OTP verification did not issue a session token.");
     }
@@ -179,7 +174,7 @@ export function AuthProvider({ children }: { readonly children: React.ReactNode 
     readonly dpdpHealthConsent?: boolean;
     readonly baseUrl?: string;
   }): Promise<void> {
-    if (payload.baseUrl) await setApiBaseUrl(payload.baseUrl);
+    if (payload.baseUrl?.trim()) await setApiBaseUrl(payload.baseUrl, false);
     const pair = await vitalClient.register({
       email: payload.email,
       password: payload.password,

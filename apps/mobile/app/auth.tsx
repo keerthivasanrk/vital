@@ -100,6 +100,7 @@ export default function AuthAndSetupScreen({ onBackToWelcome }: AuthAndSetupScre
             onToggleDevServer={() => state.setShowDevServer(!state.showDevServer)}
             serverUrl={state.serverUrl}
             onChangeServerUrl={state.setServerUrl}
+            onResetServerUrl={() => void state.resetServerUrl()}
           />
         )}
       </ScrollView>

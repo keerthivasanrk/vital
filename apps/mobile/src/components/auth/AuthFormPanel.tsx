@@ -32,6 +32,7 @@ export interface AuthFormPanelProps {
   readonly onToggleDevServer: () => void;
   readonly serverUrl: string;
   readonly onChangeServerUrl: (val: string) => void;
+  readonly onResetServerUrl?: () => void;
 }
 
 export function AuthFormPanel(props: AuthFormPanelProps) {
@@ -156,6 +157,7 @@ export function AuthFormPanel(props: AuthFormPanelProps) {
       </VitalSurface>
 
       <Pressable
+        testID="auth-dev-server-toggle-btn"
         onPress={props.onToggleDevServer}
         accessibilityRole="button"
         accessibilityLabel={
@@ -173,14 +175,24 @@ export function AuthFormPanel(props: AuthFormPanelProps) {
       </Pressable>
 
       {props.showDevServer ? (
-        <VitalSurface elevated>
+        <VitalSurface elevated style={styles.devCard}>
           <VitalInput
+            testID="auth-server-url-input"
             label="EXPO_PUBLIC_API_BASE_URL"
             value={props.serverUrl}
             onChangeText={props.onChangeServerUrl}
             autoCapitalize="none"
             helper="Resolved automatically from environment or Expo bundler host."
           />
+          {props.onResetServerUrl ? (
+            <GhostButton
+              testID="auth-reset-server-btn"
+              compact
+              label="Use Auto-Detected Server"
+              disabled={props.loading}
+              onPress={props.onResetServerUrl}
+            />
+          ) : null}
         </VitalSurface>
       ) : null}
     </>
@@ -207,4 +219,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 12,
   },
+  devCard: { gap: SPACING.sm },
 });
